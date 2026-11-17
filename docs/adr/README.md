@@ -1,6 +1,6 @@
 # Architecture decision records
 
-ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026. New ADRs start Proposed; acceptance requires explicit review. Preserve this history and link any superseding decision. The original supplied blueprint is retained unchanged; this acceptance record establishes it as the approved project baseline.
+ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026. New ADRs start Accepted; acceptance requires explicit review. Preserve this history and link any superseding decision. The original supplied blueprint is retained unchanged; this acceptance record establishes it as the approved project baseline.
 
 | ADR | Topic |
 |---|---|
@@ -21,6 +21,6 @@ These records are prepared for review; Phase 0 acceptance does not accept them a
 
 | ADR | Topic | Status |
 |---|---|---|
-| [011](ADR-011.md) | Browser sessions and same-origin API | Proposed |
-| [012](ADR-012.md) | Tenant bootstrap and RLS | Proposed |
-| [013](ADR-013.md) | Secure SMTP/outbox delivery | Proposed |
+| [011](ADR-011.md) | Browser sessions and same-origin API | Accepted |
+| [012](ADR-012.md) | Tenant bootstrap and RLS | Accepted |
+| [013](ADR-013.md) | Secure SMTP/outbox delivery | Accepted |

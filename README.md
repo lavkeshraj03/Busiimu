@@ -6,7 +6,7 @@ AI-native, multi-tenant, modular business operating system.
 
 Phase 0 was approved on 17 November 2026. Phase 1 is implemented and all four hosted CI jobs pass: backend, frontend, database integration and containers. Image/secret scans, clean Docker Compose startup, migrations, readiness and restart persistence passed in GitHub Actions. Local desktop/mobile browser checks also passed. See [verification evidence and remaining environment/account setup](docs/development/PHASE_1_STATUS.md).
 
-Phase 2 authentication, tenant model and security designs are [prepared for review](docs/development/PHASE_2_PLAN.md). Authentication and organizations are not implemented yet. Module installation and business applications remain later milestones. This is not Core Platform v0.1 yet.
+Phase 2 implements server sessions, verified accounts, organizations, memberships, permissions, invitations, audit history and encrypted SMTP delivery. See [Phase 2 verification status](docs/development/PHASE_2_STATUS.md). Live email delivery is disabled; the user selected controlled SMTP verification. Module installation and business applications remain later milestones. This is not Core Platform v0.1 yet.
 
 ## Local startup
 
@@ -21,11 +21,11 @@ docker compose run --rm migrate
 docker compose up -d --wait platform-api web
 ```
 
-Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web checks actual API/database/cache readiness. The environment generator refuses to overwrite .env and never prints generated passwords. Do not commit .env. `docker compose down` preserves PostgreSQL data.
+Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web opens the organization/account UI; the diagnostic readiness screen remains at /foundation. The environment generator refuses to overwrite .env and never prints generated passwords. Do not commit .env. `docker compose down` preserves PostgreSQL data.
 
 ## Documentation
 
-- [Phase 2 plan and design review](docs/development/PHASE_2_PLAN.md)
+- [Phase 2 implementation plan](docs/development/PHASE_2_PLAN.md)
 
 - [Setup, checks and troubleshooting](docs/development/LOCAL_SETUP.md)
 - [Phase 1 evidence](docs/development/PHASE_1_STATUS.md)

@@ -1,6 +1,6 @@
 # Phase 2 threat model and verification gate
 
-Status: proposed verification requirements, not passing test results. Assets: credentials, sessions/proofs, organization membership/roles/settings, audit history and delivery secrets. Trust boundaries: browser/web forwarding, Platform API, its domain interfaces and database pools, Redis, PostgreSQL helper functions/RLS, SMTP and administrative migration access.
+Status: release verification requirements. Actual evidence and any gaps are recorded in docs/development/PHASE_2_STATUS.md. Assets: credentials, sessions/proofs, organization membership/roles/settings, audit history and delivery secrets. Trust boundaries: browser/web forwarding, Platform API, its domain interfaces and database pools, Redis, PostgreSQL helper functions/RLS, SMTP and administrative migration access.
 
 | Threat/failure | Required control | Verification evidence before release |
 |---|---|---|

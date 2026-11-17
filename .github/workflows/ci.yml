@@ -81,6 +81,12 @@ jobs:
       MIGRATION_DATABASE_URL: postgresql+psycopg://busiimu_migrator:ci-only-migration@localhost:5432/busiimu_test
       REDIS_URL: redis://localhost:6379/0
       RUN_INTEGRATION: '1'
+      IDENTITY_DATABASE_PASSWORD: ci-only-identity-password
+      MAIL_DATABASE_PASSWORD: ci-only-mail-password
+      IDENTITY_DATABASE_URL: postgresql+psycopg://busiimu_identity_runtime:ci-only-identity-password@localhost:5432/busiimu_test
+      MAIL_DATABASE_URL: postgresql+psycopg://busiimu_mail_runtime:ci-only-mail-password@localhost:5432/busiimu_test
+      OUTBOX_KEYS: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      RATE_KEY: ci-only-rate-key-at-least-32-bytes
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -95,12 +101,34 @@ jobs:
         run: |
           uv run --frozen alembic upgrade head
           uv run --frozen alembic upgrade head
+          uv run --frozen python -m busiimu_platform.provision
           uv run --frozen pytest -m integration
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Build production web and install controlled browser
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Browser journey with real database, Redis and isolated SMTP
+        working-directory: services/platform-api
+        env:
+          RUN_BROWSER: '1'
+        run: uv run --frozen pytest tests/test_browser_integration.py -m integration
+      - name: Restore disposable backup and verify data/policies
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: python scripts/check-backup.py
       - name: Rehearse baseline downgrade and upgrade on disposable database
         working-directory: services/platform-api
         run: |
           uv run --frozen alembic downgrade base
           uv run --frozen alembic upgrade head
+          uv run --frozen python -m busiimu_platform.provision
           uv run --frozen pytest -m integration
   containers:
     runs-on: ubuntu-latest

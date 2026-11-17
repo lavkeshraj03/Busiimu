@@ -1,6 +1,6 @@
 # Phase 2 data ownership and tenant isolation
 
-Status: proposed design for ADR-012. These are conceptual tables/functions and privileges, not migrations or implemented schema.
+Status: accepted ADR-012. Migration 0002_platform installs these schemas, privileges, RLS policies and narrow helper functions.
 
 ## Tables and owners
 

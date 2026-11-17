@@ -5,7 +5,7 @@ Read README.md, docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md, the current mi
 ## Scope and integrity
 
 - Implement only the user-authorized milestone and its dependencies.
-- Phase 0 and ADR-001 through ADR-010 were accepted on 17 November 2026. Phase 1 is implemented. Phase 2 design preparation is authorized; ADR-011 through ADR-013 remain Proposed. Do not represent the design as implemented or accepted.
+- Phase 0 and ADR-001 through ADR-010 were accepted on 17 November 2026. Phase 1 is implemented. Phase 2 implementation and ADR-011 through ADR-013 were authorized by the user on 17 November 2026. Report actual implementation and verification honestly.
 - Preserve domain ownership, validated tenant context, backend authorization and auditability.
 - A module is not automatically a service. Introduce infrastructure only for a current requirement.
 - Never use LLM output as authoritative financial or inventory calculations.
@@ -27,4 +27,4 @@ Run `sh scripts/install-git-hooks.sh` after cloning for the local main-push guar
 
 ## Phase 2 design review
 
-Read docs/development/PHASE_2_PLAN.md and its linked auth, database, API and threat documents before Phase 2 runtime work. The design package is prepared for review; new ADRs remain Proposed until explicitly accepted. No authentication dependency, migration or product endpoint is implemented by these documents.
+Read docs/development/PHASE_2_PLAN.md and its linked auth, database, API and threat documents before Phase 2 runtime work. ADRs 011–013 are accepted for implementation. Follow their security boundaries and complete the acceptance tests; documentation alone is not implemented functionality.

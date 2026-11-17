@@ -36,6 +36,11 @@ services:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
       REDIS_URL: ${REDIS_URL:?Set REDIS_URL}
       CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+      IDENTITY_DATABASE_URL: ${IDENTITY_DATABASE_URL:?Set IDENTITY_DATABASE_URL}
+      OUTBOX_KEYS: ${OUTBOX_KEYS:?Set OUTBOX_KEYS}
+      RATE_KEY: ${RATE_KEY:?Set RATE_KEY}
+      WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+      MAIL_DELIVERY_ENABLED: ${MAIL_DELIVERY_ENABLED:-false}
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -52,6 +57,8 @@ services:
       context: ./apps/web
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?Set NEXT_PUBLIC_API_BASE_URL}
+    environment:
+      PLATFORM_API_ORIGIN: ${PLATFORM_API_ORIGIN:-http://platform-api:8000}
     ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"]
     depends_on:
       platform-api: {condition: service_healthy}
@@ -65,12 +72,32 @@ services:
     profiles: [tools]
     image: busiimu-platform:local
     build: ./services/platform-api
-    command: [".venv/bin/alembic", "upgrade", "head"]
+    command: ["sh", "-c", ".venv/bin/alembic upgrade head && .venv/bin/python -m busiimu_platform.provision"]
     environment:
       MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
+      IDENTITY_DATABASE_PASSWORD: ${IDENTITY_DATABASE_PASSWORD:?Set IDENTITY_DATABASE_PASSWORD}
+      MAIL_DATABASE_PASSWORD: ${MAIL_DATABASE_PASSWORD:?Set MAIL_DATABASE_PASSWORD}
     depends_on:
       postgres: {condition: service_healthy}
     networks: [data]
+  notification-worker:
+    profiles: [mail]
+    image: busiimu-platform:local
+    command: [".venv/bin/python", "-m", "busiimu_platform.notifications.worker"]
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      MAIL_DATABASE_URL: ${MAIL_DATABASE_URL:?Set MAIL_DATABASE_URL}
+      OUTBOX_KEYS: ${OUTBOX_KEYS:?Set OUTBOX_KEYS}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-noreply@example.test}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [data, edge]
 volumes:
   postgres_data:
 networks:

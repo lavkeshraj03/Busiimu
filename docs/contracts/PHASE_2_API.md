@@ -1,6 +1,6 @@
 # Phase 2 proposed API contract
 
-Status: design only; these endpoints do not exist yet. Apply the accepted /api/v1, error-envelope, pagination and request-ID conventions. Mutation schemas reject unknown fields. All browser mutations validate Origin and the applicable CSRF token; every tenant route also validates current membership, role and active organization.
+Status: implemented API contract for Phase 2. Apply the accepted /api/v1, error-envelope, pagination and request-ID conventions. Mutation schemas reject unknown fields. All browser mutations validate Origin and the applicable CSRF token; every tenant route also validates current membership, role and active organization.
 
 ## Identity and session
 
@@ -46,3 +46,15 @@ Invitation default expiry: 72 hours. Reissue rotates proof and invalidates the o
 Use 401 for missing/invalid authentication, 403 for denied in-tenant capability/CSRF or unverified account, 404 for foreign/missing resources, 409 for state/version/ownership conflicts, 422 for malformed schemas, 429 for enforceable rate limits and 503 when required security dependencies fail. Do not return validation details containing passwords or proofs. Concurrent settings changes fail with 409 and preserve the prior value; timestamps and IDs remain accepted canonical types.
 
 Permission registration is a documented fixed platform catalogue in Phase 2; dynamic module permission registration belongs to Phase 3. OpenAPI examples use synthetic identities only and never copy local .env credentials or live proofs.
+
+## Implemented details
+
+Organization creation, invitation issue and ownership transfer require `Idempotency-Key` (1–128 characters). Reusing a key with a different payload fails with 409. Keys are scoped to actor, operation and organization; organization creation scopes to its creator. Ownership-transfer replay returns the original success after the previous owner becomes Admin, without granting new authority. Use a fresh key for a new command, and retain the existing key when retrying an uncertain response.
+
+Settings reads return an ETag containing the integer version. PATCH requires matching `If-Match`; stale values fail with 409. Only display name, timezone and locale are accepted. Role, status, ownership and arbitrary extra fields cannot be patched through settings.
+
+Membership/invitation/audit lists accept `limit` (1–100, default 25) and nonnegative `offset`, and return `items`, `limit`, `offset`, `total`. Organization discovery currently returns all of the actor's active organizations in this same envelope. No other actor's directory is exposed.
+
+Current session includes `email_delivery_configured`, reflecting the operator's deployment flag; it does not guarantee SMTP delivery. Proof-issue responses state that email is queued, and never state that it was sent. Verification/reset/invitation proofs are never returned by APIs. Bodies are bounded to 16 KiB at the web and API boundaries, including actual bytes rather than only trusting Content-Length. Streaming browser mutations require a bounded JSON body; direct chunked API mutations are rejected.
+
+The Phase 2 fixed permission catalogue is in `authorization/service.py`, with these version-1 strings: `platform.organization.read`, `platform.organization.update`, `platform.membership.read`, `platform.membership.manage`, `platform.invitation.manage`, `platform.owner.transfer`, `platform.audit.read`. This is a fixed catalogue, not the future module registration system.

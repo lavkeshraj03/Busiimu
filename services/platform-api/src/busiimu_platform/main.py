@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse, Response
 
-from busiimu_platform.config import Settings
+from busiimu_platform.config import PlatformSettings, Settings
 from busiimu_platform.dependencies import Dependencies
 from busiimu_platform.observability import configure_logging
 
@@ -47,9 +47,12 @@ def error_response(request: Request, status: int, code: str, message: str) -> JS
 
 
 def create_app(settings: Settings | None = None, readiness: Readiness | None = None) -> FastAPI:
-    config = settings or Settings()
+    config = settings or PlatformSettings()
     configure_logging(config.log_level)
     dependencies = Dependencies(config)
+    from busiimu_platform.services import Services
+
+    platform_services = Services(config) if isinstance(config, PlatformSettings) else None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -57,16 +60,26 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
             yield
         finally:
             await dependencies.close()
+            if platform_services is not None:
+                await platform_services.close()
 
     app = FastAPI(
         title="Busiimu Platform API",
         version="0.1.0-dev",
-        description="Phase 1 foundation. Business capabilities are not implemented.",
+        description="Phase 2 identity, organizations, memberships and audit.",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
         lifespan=lifespan,
     )
+    if platform_services is not None:
+        from busiimu_platform.identity.routes import router as identity_router
+        from busiimu_platform.tenancy.routes import router as tenancy_router
+
+        app.state.services = platform_services
+        app.include_router(identity_router)
+        app.include_router(tenancy_router)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.cors_origins,
@@ -83,8 +96,38 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         supplied = request.headers.get("x-request-id", "")
         request.state.request_id = supplied if REQUEST_ID.fullmatch(supplied) else uuid4().hex
         started = perf_counter()
+        early: Response | None = None
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+            if request.headers.get("transfer-encoding"):
+                early = error_response(request, 411, "length_required", "Content-Length required")
+            try:
+                length = int(request.headers.get("content-length", "0"))
+            except ValueError:
+                length = -1
+            if length > 16384 or length < 0:
+                early = error_response(request, 413, "payload_too_large", "Request is too large")
+            if early is None:
+                chunks: list[bytes] = []
+                size = 0
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > 16384:
+                        early = error_response(
+                            request, 413, "payload_too_large", "Request is too large"
+                        )
+                        break
+                    chunks.append(chunk)
+                if (
+                    early is None
+                    and size
+                    and request.headers.get("content-type", "").split(";")[0] != "application/json"
+                ):
+                    early = error_response(request, 415, "unsupported_media_type", "JSON required")
+                if early is None:
+                    # Starlette's cached request replays this bounded body to the route parser.
+                    request._body = b"".join(chunks)
         try:
-            response = await call_next(request)
+            response = early if early is not None else await call_next(request)
         except Exception:
             response = error_response(request, 500, "internal_error", "Internal server error")
         response.headers["X-Request-ID"] = request.state.request_id
@@ -103,14 +146,32 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exception: HTTPException) -> JSONResponse:
-        codes = {404: "resource_not_found", 405: "method_not_allowed"}
+        codes = {
+            400: "invalid_request",
+            401: "unauthenticated",
+            403: "forbidden",
+            404: "resource_not_found",
+            405: "method_not_allowed",
+            409: "conflict",
+            415: "unsupported_media_type",
+            422: "validation_error",
+            429: "rate_limited",
+            503: "dependencies_unavailable",
+        }
         messages = {404: "Resource not found", 405: "Method not allowed"}
-        return error_response(
+        response = error_response(
             request,
             exception.status_code,
             codes.get(exception.status_code, "request_failed"),
-            messages.get(exception.status_code, "Request failed"),
+            messages.get(
+                exception.status_code,
+                str(exception.detail) if isinstance(exception.detail, str) else "Request failed",
+            ),
         )
+        for key, value in (exception.headers or {}).items():
+            if key.lower() in {"retry-after", "allow"}:
+                response.headers[key] = value
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exception: RequestValidationError) -> JSONResponse:
@@ -127,8 +188,21 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         responses={503: {"model": ErrorResponse}},
     )
     async def ready(request: Request) -> Health | JSONResponse:
-        if not await (readiness or dependencies.readiness)():
+        healthy = await (readiness or dependencies.readiness)()
+        if healthy and platform_services is not None:
+            healthy = await platform_services.identity_ready()
+        if not healthy:
             return error_response(request, 503, "dependencies_unavailable", "Service is not ready")
         return Health(status="ok")
+
+    from sqlalchemy.exc import IntegrityError, OperationalError
+
+    @app.exception_handler(IntegrityError)
+    async def conflict(request: Request, exception: IntegrityError) -> JSONResponse:
+        return error_response(request, 409, "conflict", "Operation conflicts with current state")
+
+    @app.exception_handler(OperationalError)
+    async def unavailable(request: Request, exception: OperationalError) -> JSONResponse:
+        return error_response(request, 503, "dependencies_unavailable", "Service is not ready")
 
     return app

@@ -28,3 +28,7 @@ coverage/
 *.log
 .codex/
 .agents/
+
+# Local browser verification artifacts
+apps/web/test-results/
+apps/web/playwright-report/

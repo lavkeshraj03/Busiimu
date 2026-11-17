@@ -126,3 +126,10 @@ If readiness is 503, inspect `docker compose ps` and dependency logs locally, en
 After cloning, install the optional local guard with `sh scripts/install-git-hooks.sh`. Use feature branches and reviewed PRs; manually require all four CI jobs to pass on the current head before merging. GitHub Free runs the CI for this private repository, but does not provide native private-branch enforcement. The local guard is limited to this checkout and can be bypassed; see WORKFLOW.md for the exact merge gate.
 
 Test the guard without contacting GitHub: `python3 -m unittest discover -s tests/tooling -v`. These tests create and remove only their own temporary repositories.
+
+
+## Phase 2 environment upgrade
+
+Fresh checkouts use `python3 scripts/configure-local.py`, which generates distinct migration, tenant-runtime, identity and mail credentials plus private outbox/rate keys. It refuses to overwrite `.env`. Existing checkouts need the additional settings in `.env.example`; preserve their existing database passwords and volume, generate distinct new URL-safe role passwords and a Fernet encryption key, and keep `.env` private (mode 0600). Never copy demonstration keys into a shared deployment.
+
+`docker compose run --rm migrate` now also provisions the restricted identity/mail logins on existing volumes. Rebuild and restart the API/web afterward. The API has no migration credential; the web only has its fixed internal API origin. Open `/organizations` for the application and `/foundation` for diagnostics. Email delivery is disabled by default; controlled tests and the deliberate mail-worker startup are documented in [Phase 2 status](PHASE_2_STATUS.md).
