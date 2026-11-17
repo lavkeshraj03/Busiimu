@@ -4,7 +4,7 @@ Phase 1 provides the web/API foundation only. There is no login, organization ma
 
 ## Prerequisites
 
-Docker Engine/Desktop running and Docker Compose v2+; Python 3.12 and uv 0.9.30 for host backend checks; Node 24 LTS and npm for host frontend checks. Docker builds use Python 3.12 and Node 24 regardless of host versions. Keep several GB free for dependencies, image layers and PostgreSQL data. macOS Desktop/iCloud optimization can offload files when storage is exhausted; restore them before retrying checks.
+Docker Engine/Desktop running and Docker Compose v2+; Python 3.12 and uv 0.13.4 for host backend checks; Node 24 LTS and npm for host frontend checks. Docker builds use Python 3.12 and Node 24 regardless of host versions. Keep several GB free for dependencies, image layers and PostgreSQL data. macOS Desktop/iCloud optimization can offload files when storage is exhausted; restore them before retrying checks.
 
 Run all root commands from the Busiimu directory. No remote repository or hosting account is required for local use.
 
