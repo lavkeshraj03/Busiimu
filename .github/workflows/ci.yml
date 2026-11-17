@@ -1,0 +1,130 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/platform-api
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.9.30
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen mypy
+      - run: uv run --frozen pytest -m 'not integration'
+      - name: Audit locked runtime dependencies
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/runtime-requirements.txt
+          uv run --frozen pip-audit -r /tmp/runtime-requirements.txt --require-hashes --disable-pip
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_DB: busiimu_test
+          POSTGRES_USER: busiimu_migrator
+          POSTGRES_PASSWORD: ci-only-migration
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U busiimu_migrator -d busiimu_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8.2-bookworm
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      APP_ENV: test
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGPASSWORD: ci-only-migration
+      POSTGRES_DB: busiimu_test
+      POSTGRES_USER: busiimu_migrator
+      RUNTIME_DATABASE_PASSWORD: ci-only-runtime
+      DATABASE_URL: postgresql+psycopg://busiimu_runtime:ci-only-runtime@localhost:5432/busiimu_test
+      MIGRATION_DATABASE_URL: postgresql+psycopg://busiimu_migrator:ci-only-migration@localhost:5432/busiimu_test
+      REDIS_URL: redis://localhost:6379/0
+      RUN_INTEGRATION: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.9.30
+      - run: sh infrastructure/postgres/01-runtime-role.sh
+      - run: uv sync --frozen
+        working-directory: services/platform-api
+      - name: Upgrade clean database and test real clients/privileges
+        working-directory: services/platform-api
+        run: |
+          uv run --frozen alembic upgrade head
+          uv run --frozen alembic upgrade head
+          uv run --frozen pytest -m integration
+      - name: Rehearse baseline downgrade and upgrade on disposable database
+        working-directory: services/platform-api
+        run: |
+          uv run --frozen alembic downgrade base
+          uv run --frozen alembic upgrade head
+          uv run --frozen pytest -m integration
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: docker compose --env-file .env.example config --quiet
+      - run: docker compose --env-file .env.example build
+      - name: Scan application images
+        run: |
+          for image in busiimu-platform:local busiimu-web:local; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "$image"
+          done
+      - name: Secret scan
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.76.2 fs --scanners secret --exit-code 1 /repo
+      - name: Start clean Compose stack, apply migrations and verify health
+        run: |
+          docker compose --env-file .env.example up -d --wait postgres redis
+          docker compose --env-file .env.example run --rm migrate
+          docker compose --env-file .env.example up -d --wait platform-api web
+          curl --fail http://localhost:8000/health/ready
+          curl --fail http://localhost:3000/ > /dev/null
+      - name: Verify persistence across container restart
+        run: |
+          docker compose --env-file .env.example restart postgres redis platform-api web
+          docker compose --env-file .env.example up -d --wait
+          curl --fail http://localhost:8000/health/ready
+      - name: Clean disposable CI volumes
+        if: always()
+        run: docker compose --env-file .env.example down --volumes

@@ -1,0 +1,12 @@
+# Phase 1 toolchain
+
+Selected on 17 November 2026. Exact application dependencies and hashes are recorded in services/platform-api/uv.lock and apps/web/package-lock.json. Install through uv sync --frozen and npm ci; do not hand-edit locks.
+
+- Backend: Python 3.12, FastAPI, Pydantic Settings, SQLAlchemy asyncio, psycopg, Alembic and Redis asyncio. uv 0.9.30 manages reproducible Python dependencies; Ruff, mypy and Pytest supply checks.
+- Frontend: Node 24 LTS, Next.js 16.4.6 App Router, React 19.3.1 and TypeScript. ESLint, Prettier and Vitest supply checks. CSS uses local system fonts; no runtime CDN/font dependency.
+- Compose: PostgreSQL 18.7-bookworm and Redis 8.2-bookworm, with Python 3.12-slim and Node 24-bookworm-slim application bases. Base tags are explicit but mutable patch tags; production release work must record immutable image digests and apply scanned base updates.
+- CI actions are pinned to verified official v6 commit revisions. Trivy 0.76.2 supplies source secret/image scans. No publishing/deployment credentials are required for PR checks.
+
+Framework compatibility and lock practices were checked against [Next.js installation](https://nextjs.org/docs/app/getting-started/installation), [FastAPI version guidance](https://fastapi.tiangolo.com/deployment/versions/) and [uv project documentation](https://docs.astral.sh/uv/guides/projects/). PostgreSQL support policy is documented by [PostgreSQL](https://www.postgresql.org/support/versioning/). Verify updates against official sources and run the existing compatibility/security checks before changing pins.
+
+Tailwind/shadcn, Celery, RabbitMQ, pgvector, object storage and telemetry backends remain deferred until they have an implemented use. Their presence in the long-term stack does not require installing them in Phase 1.

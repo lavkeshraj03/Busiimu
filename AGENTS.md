@@ -1,0 +1,20 @@
+# Repository guidance
+
+Read README.md, docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md, the current milestone plan and relevant ADRs before changing architecture. Inspect existing files first.
+
+## Scope and integrity
+
+- Implement only the user-authorized milestone and its dependencies.
+- Phase 0 and ADR-001 through ADR-010 were accepted on 17 November 2026. Phase 1 is authorized; do not represent later planned features as implemented.
+- Preserve domain ownership, validated tenant context, backend authorization and auditability.
+- A module is not automatically a service. Introduce infrastructure only for a current requirement.
+- Never use LLM output as authoritative financial or inventory calculations.
+- Never commit secrets, real customer data or local environment files.
+- Never execute arbitrary third-party Python packages inside the API process.
+- Review proposed decisions with the user before material architectural departures. Do not mark ADRs accepted without explicit approval.
+
+## Change verification
+
+Document and test new API contracts, permissions, events, migrations and module manifests when implemented. Run checks appropriate to the change and report actual results and remaining gaps. Keep Docker Compose setup instructions accurate. Test tenant isolation and permission failures when those capabilities exist.
+
+Phase 1 implementation scope is in docs/development/PHASE_1_PLAN.md. Do not create future services or empty application directories in advance.

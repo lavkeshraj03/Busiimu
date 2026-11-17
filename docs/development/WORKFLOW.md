@@ -1,0 +1,39 @@
+# Development, testing and release workflow
+
+Status: accepted operating process, 17 November 2026. Actual CI/deployment setup is tracked in PHASE_1_STATUS.md.
+
+## Daily changes
+
+Use feature/* branches and pull requests into main. Use hotfix/* for urgent fixes; develop and release branches remain optional. Keep changes small and describe resulting behavior, validation and limitations. Solo review means an explicit self-review of the diff and CI results, not a fictitious second reviewer. Add independent required reviewers when collaborators exist. Protect main with required CI checks; never bypass a failing required check to release.
+
+## Phase 1 CI proposal
+
+On pull requests and pushes to main, use least-privilege GitHub Actions permissions, pinned action revisions, locked dependencies and cancellation of superseded PR runs. Do not expose deployment secrets to pull requests or execute untrusted PR code with privileged workflow triggers.
+
+Parallel jobs: backend lint/format/type checks and Pytest; frontend lint/format/TypeScript/tests/build; database migration checks against disposable PostgreSQL (Redis available where required); Docker build and image/dependency scanning. Validate Compose configuration without real secrets. Artifacts identify their commit. Configure exact tools/versions after compatibility verification in Phase 1 and document matching local commands.
+
+Tests grow with implementation: API/config/health first; tenancy/permission tests in Phase 2; module contracts/lifecycle in Phase 3; business correctness and browser journeys in Phases 4/5; event contracts/idempotency/recovery in Phase 6; retrieval and agent evaluations in Phases 7/8. Load tests are a gate before significant scale-up. Do not create empty passing suites to imply coverage.
+
+## Environments
+
+Local uses Compose with synthetic data. A shared development deployment is added when integration needs it. Staging validates release candidates before production using isolated databases, secrets and storage; it must not accidentally send real campaigns or payments. UAT is a validation activity, initially performed in staging. A customer sandbox is a later application feature and is not a prerequisite to having staging.
+
+Phase 1 does not provision hosting, GitHub credentials, a registry, production or a customer sandbox. Record those external setup steps as incomplete until actually configured.
+
+## Release procedure before production exists
+
+1. Merge a reviewed passing PR; build immutable commit-tagged images and record image digests.
+2. Deploy candidate digests to staging with environment-specific configuration.
+3. Review migration plan, take required backups, run migrations once as a controlled release job and verify readiness.
+4. Run smoke tests, affected workflow/UAT checks and upgrade/data-preservation tests.
+5. Record release approval with commit, digests, migration revision, evidence and approver.
+6. Promote the same images to production; do not rebuild after staging approval.
+7. Verify health, errors and the affected workflow; monitor workers/queues when introduced.
+
+Use release tags such as v0.1.0 only when their definition of done passes. A documentation milestone is not a working Core Platform release.
+
+## Recovery
+
+Keep the prior image digests and configuration available. Prefer expand/contract migrations; application rollback works only while schema compatibility holds. Never automatically downgrade destructive database changes. Define and rehearse restore or forward repair, with a risk assessment of writes made since backup. Set RPO/RTO, backup schedule/retention and incident ownership before production, then test recovery rather than merely recording commands.
+
+Phase 1 local verification and CI do not substitute for staging release validation.
