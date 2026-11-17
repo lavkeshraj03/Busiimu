@@ -1,6 +1,6 @@
 # Architecture decision records
 
-ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026. New ADRs start Accepted; acceptance requires explicit review. Preserve this history and link any superseding decision. The original supplied blueprint is retained unchanged; this acceptance record establishes it as the approved project baseline.
+ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026. New ADRs start Proposed; acceptance requires explicit review. Preserve this history and link any superseding decision. The original supplied blueprint is retained unchanged; this acceptance record establishes it as the approved project baseline.
 
 | ADR | Topic |
 |---|---|
@@ -15,9 +15,9 @@ ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026
 | [009](ADR-009.md) | Docker Compose deployment |
 | [010](ADR-010.md) | EKS adoption criteria |
 
-## Phase 2 proposals
+## Accepted Phase 2 decisions
 
-These records are prepared for review; Phase 0 acceptance does not accept them automatically.
+ADRs 011–013 were explicitly accepted for Phase 2 implementation on 17 November 2026.
 
 | ADR | Topic | Status |
 |---|---|---|

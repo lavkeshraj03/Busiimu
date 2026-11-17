@@ -1,6 +1,6 @@
 # Phase 2 — platform foundation implementation plan
 
-Date: 17 November 2026. Status: implementation authorized on 17 November 2026; verification in progress. ADRs 011–013 are accepted. The user selected controlled SMTP tests; live email delivery remains disabled.
+Date: 17 November 2026. Status: implemented; controlled SMTP and local security verification completed. See PHASE_2_STATUS.md for release evidence. ADRs 011–013 are accepted. The user selected controlled SMTP tests; live email delivery remains disabled.
 
 ## Repository assessment before Phase 2
 

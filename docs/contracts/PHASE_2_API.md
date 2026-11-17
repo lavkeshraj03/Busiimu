@@ -53,7 +53,7 @@ Organization creation, invitation issue and ownership transfer require `Idempote
 
 Settings reads return an ETag containing the integer version. PATCH requires matching `If-Match`; stale values fail with 409. Only display name, timezone and locale are accepted. Role, status, ownership and arbitrary extra fields cannot be patched through settings.
 
-Membership/invitation/audit lists accept `limit` (1–100, default 25) and nonnegative `offset`, and return `items`, `limit`, `offset`, `total`. Organization discovery currently returns all of the actor's active organizations in this same envelope. No other actor's directory is exposed.
+Organization/membership/invitation/audit lists accept `limit` (1–100, default 25) and nonnegative `offset`, and return `items`, `limit`, `offset`, `total`. Organization discovery sorts the actor's active organizations by case-folded name and ID, and paginates this result. No other actor's directory is exposed.
 
 Current session includes `email_delivery_configured`, reflecting the operator's deployment flag; it does not guarantee SMTP delivery. Proof-issue responses state that email is queued, and never state that it was sent. Verification/reset/invitation proofs are never returned by APIs. Bodies are bounded to 16 KiB at the web and API boundaries, including actual bytes rather than only trusting Content-Length. Streaming browser mutations require a bounded JSON body; direct chunked API mutations are rejected.
 

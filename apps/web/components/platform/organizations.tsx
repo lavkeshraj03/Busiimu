@@ -18,15 +18,28 @@ export function Organizations({
   create?: boolean;
 }) {
   const [items, setItems] = useState<Organization[] | null>(null);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const key = useRef("");
   useEffect(() => {
+    let active = true;
     if (!create)
-      api<Page<Organization>>("organizations")
-        .then((p) => setItems(p.items))
-        .catch((e) => setError(e.message));
-  }, [create]);
+      api<Page<Organization>>(`organizations?offset=${page * 25}`)
+        .then((p) => {
+          if (active) {
+            setItems(p.items);
+            setTotal(p.total);
+          }
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        });
+    return () => {
+      active = false;
+    };
+  }, [create, page]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -62,8 +75,8 @@ export function Organizations({
       <Notice message={error} error />
       {!session.email_delivery_configured && (
         <p className="notice">
-          Live email delivery is disabled. Verification, recovery and invitation
-          emails are currently tested through controlled SMTP.
+          Email delivery is disabled. Queued messages will not be sent until
+          delivery is enabled.
         </p>
       )}
       {create ? (
@@ -121,6 +134,27 @@ export function Organizations({
               )
             )}
           </div>
+          {total > 25 && (
+            <div className="pager">
+              <button
+                className="quiet"
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                Previous
+              </button>
+              <span>
+                {page * 25 + 1}–{Math.min((page + 1) * 25, total)} of {total}
+              </span>
+              <button
+                className="quiet"
+                disabled={(page + 1) * 25 >= total}
+                onClick={() => setPage(page + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </>
       )}
     </Shell>

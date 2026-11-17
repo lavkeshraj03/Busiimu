@@ -46,10 +46,19 @@ class TransferBody(Body):
 
 
 @router.get("/organizations")
-async def list_organizations(svc: Svc, user: User) -> dict[str, Any]:
+async def list_organizations(
+    svc: Svc, user: User, limit: int = 25, offset: int = 0
+) -> dict[str, Any]:
+    require(1 <= limit <= 100 and offset >= 0, 422, "Invalid pagination")
     async with svc.tenancy.begin() as connection:
         rows = await service.organizations(connection, user)
-    return {"items": rows, "limit": len(rows), "offset": 0, "total": len(rows)}
+    rows.sort(key=lambda row: (row["display_name"].casefold(), str(row["id"])))
+    return {
+        "items": rows[offset : offset + limit],
+        "limit": limit,
+        "offset": offset,
+        "total": len(rows),
+    }
 
 
 @router.post("/organizations", status_code=201)

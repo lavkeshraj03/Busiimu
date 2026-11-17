@@ -295,6 +295,11 @@ def test_two_tenants_permissions_invites_and_stale_membership(platform):
 def test_real_runtime_rls_pool_and_grants(platform):
     owner, _ = registered(platform)
     a, b = organization(owner, "A"), organization(owner, "B")
+    first = owner.get("/api/v1/organizations?limit=1&offset=0").json()
+    second = owner.get("/api/v1/organizations?limit=1&offset=1").json()
+    assert first["total"] == second["total"] == 2
+    assert first["items"][0]["id"] == a and second["items"][0]["id"] == b
+    assert owner.get("/api/v1/organizations?limit=0").status_code == 422
     user = owner.get("/api/v1/auth/session").json()["user_id"]
     engine = create_engine(platform[3].database_url.get_secret_value(), pool_size=1, max_overflow=0)
     try:

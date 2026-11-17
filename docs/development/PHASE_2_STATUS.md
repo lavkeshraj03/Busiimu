@@ -1,6 +1,6 @@
 # Phase 2 implementation and verification
 
-Implementation was authorized on 17 November 2026. ADRs 011–013 are accepted. Verification is in progress; this file records results as checks finish.
+Implementation was authorized on 17 November 2026. ADRs 011–013 are accepted. Phase 2 is implemented with controlled SMTP verification. Hosted release evidence is linked below.
 
 Implemented: opaque database-backed sessions, Argon2id passwords, verification/recovery, CSRF and Redis limits, restricted identity and tenant pools, organization bootstrap, FORCE RLS, memberships and fixed permissions, encrypted email outbox and a bounded SMTP worker, owner transfer, audit history and the corresponding web screens.
 
@@ -36,3 +36,8 @@ The default Compose stack does not start a mail worker. Configure SMTP/TLS priva
 Migration `0002_platform` creates the schema and policies transactionally. New roles initially have NOLOGIN; the controlled migration job then provisions distinct identity/mail login passwords. Existing developer volumes use the same `docker compose run --rm migrate` step. Migration credentials are absent from application and web containers. Data-bearing rollback uses a reviewed forward repair; `downgrade base` destroys Phase 2 schemas and is exercised only on disposable test databases.
 
 Before customer onboarding: configure HTTPS and working live mail, verify deployment backups/restore and key escrow, review abuse limits and hashing resource cost, set retention and incident ownership, and define support-assisted recovery. Module installation, CRM, AI features, MFA/SSO and account deletion are outside this milestone.
+
+
+## Hosted release evidence
+
+[CI run 44133816669](https://github.com/lavkeshraj03/Busiimu/actions/runs/44133816669) passed backend, frontend, integration and containers on `f15f76de709ace3439a2f0dcc082602bd2650098`. This includes runtime dependency auditing, image/secret scans, PostgreSQL 18.7 integration, the browser journey, restore rehearsal and clean Compose/restart checks. Subsequent pagination/documentation changes require fresh checks before merge, as required by AGENTS.md. [PR #4](https://github.com/lavkeshraj03/Busiimu/pull/4) records the final head, check runs and merge; main CI is checked again after merge. Repository privacy and the GitHub Free workflow are unchanged.
