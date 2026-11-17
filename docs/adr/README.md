@@ -14,3 +14,13 @@ ADR-001 through ADR-010 were explicitly accepted by the user on 17 November 2026
 | [008](ADR-008.md) | RAG authorization |
 | [009](ADR-009.md) | Docker Compose deployment |
 | [010](ADR-010.md) | EKS adoption criteria |
+
+## Phase 2 proposals
+
+These records are prepared for review; Phase 0 acceptance does not accept them automatically.
+
+| ADR | Topic | Status |
+|---|---|---|
+| [011](ADR-011.md) | Browser sessions and same-origin API | Proposed |
+| [012](ADR-012.md) | Tenant bootstrap and RLS | Proposed |
+| [013](ADR-013.md) | Secure SMTP/outbox delivery | Proposed |
