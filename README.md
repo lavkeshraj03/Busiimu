@@ -4,13 +4,13 @@ AI-native, multi-tenant, modular business operating system.
 
 ## Current status
 
-Phase 0 was approved on 17 November 2026. Phase 1 source is implemented, with passing backend/frontend checks and real PostgreSQL/Redis integration tests. The frontend production build and desktop/mobile browser checks now pass after approved cache cleanup. Acceptance is pending: Docker Desktop recovery and container verification remain pending, and hosted CI has not run. See [actual verification and remaining work](docs/development/PHASE_1_STATUS.md).
+Phase 0 was approved on 17 November 2026. Phase 1 is implemented and all four hosted CI jobs pass: backend, frontend, database integration and containers. Image/secret scans, clean Docker Compose startup, migrations, readiness and restart persistence passed in GitHub Actions. Local desktop/mobile browser checks also passed. See [verification evidence and remaining environment/account setup](docs/development/PHASE_1_STATUS.md).
 
 Authentication, organizations, module installation and business applications are later milestones. This is not Core Platform v0.1 yet.
 
 ## Local startup
 
-Requires Docker running, working registry access and several GB of free disk space. These commands remain unverified end to end until the recorded blockers are resolved.
+Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified on a clean GitHub Linux runner. This Mac still needs additional free disk space for reliable Docker operation.
 
 ```sh
 python3 scripts/configure-local.py
@@ -38,4 +38,4 @@ Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web checks
 - [Approved Phase 1 plan](docs/development/PHASE_1_PLAN.md)
 - [Original blueprint](docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md)
 
-Remote GitHub setup, branch protection, staging and production remain unconfigured.
+Repository: https://github.com/lavkeshraj03/Busiimu (private). Hosted CI is configured and passing. Private branch protection is blocked by the current GitHub plan; its prepared configuration is documented. Staging and production remain outside Phase 1.
