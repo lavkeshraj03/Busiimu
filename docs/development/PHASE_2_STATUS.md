@@ -6,7 +6,7 @@ Implemented: opaque database-backed sessions, Argon2id passwords, verification/r
 
 The user selected **controlled SMTP tests**. Live email is disabled by default. No external mail account is required for development verification, and customer email delivery is not represented as configured.
 
-Verified locally: 23 backend unit tests; strict mypy and Ruff; 16 frontend unit/proxy tests; production frontend build; 23 real PostgreSQL/Redis/SMTP integration tests; the production browser journey (24 integration tests including the browser); database restart and repeated migration/downgrade/rebuild; disposable backup restore including data counts and FORCE RLS. The local PostgreSQL binary is 18.3; Compose/CI use 18.7. API and web Docker images built successfully. Hosted CI and final container health are being checked before merge.
+Verified locally: 23 backend unit tests; strict mypy and Ruff; 16 frontend unit/proxy tests; production frontend build; 24 real PostgreSQL/Redis/SMTP integration tests; the production browser journey (25 integration tests including the browser); database restart and repeated migration/downgrade/rebuild; disposable backup restore including data counts and FORCE RLS. The local PostgreSQL binary is 18.3; Compose/CI use 18.7. API and web Docker images built successfully. All four local Compose services are healthy, including the existing-volume migration and role provisioning; the Docker sign-in page serves successfully. Hosted CI is being checked in [PR #4](https://github.com/lavkeshraj03/Busiimu/pull/4) before merge.
 
 ## Local controlled verification
 

@@ -29,7 +29,7 @@ class OrganizationBody(Body):
 
 class SettingsBody(Body):
     display_name: str | None = Field(default=None, min_length=1, max_length=120)
-    timezone: str | None = Field(default=None, max_length=100)
+    timezone: str | None = Field(default=None, min_length=1, max_length=100)
     locale: str | None = Field(default=None, pattern=r"^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$")
 
 
@@ -117,7 +117,7 @@ async def update_settings(
     if body.timezone:
         try:
             ZoneInfo(body.timezone)
-        except ZoneInfoNotFoundError as error:
+        except (ZoneInfoNotFoundError, ValueError) as error:
             raise HTTPException(422, "Unknown timezone") from error
     async with service.scope(svc, user, organization_id, True) as scope:
         check(scope.role, "platform.organization.update")

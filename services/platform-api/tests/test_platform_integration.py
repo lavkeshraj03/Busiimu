@@ -156,7 +156,19 @@ def test_controlled_smtp_identity_and_reset(platform):
     )
     proof = delivery(address, "Verify")
     assert client.get("/api/v1/auth/email-verifications").status_code == 405
-    assert mutate(client, "auth/email-verifications", {"token": proof}).status_code == 204
+    assert (
+        mutate(client, "auth/password-resets", {"token": proof, "password": PASSWORD}).status_code
+        == 400
+    )
+    anonymous = factory()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(
+            pool.map(
+                lambda c: mutate(c, "auth/email-verifications", {"token": proof}).status_code,
+                [client, anonymous],
+            )
+        )
+    assert sorted(results) == [204, 400]
     assert mutate(client, "auth/email-verifications", {"token": proof}).status_code == 400
     assert mutate(client, "auth/login", body).status_code == 200
     other = factory()
@@ -260,6 +272,15 @@ def test_two_tenants_permissions_invites_and_stale_membership(platform):
         ).status_code
         == 409
     )
+    for invalid_timezone in ["/etc/passwd", "../etc", "Unknown/Zone", ""]:
+        response = mutate(
+            owner,
+            f"organizations/{a}/settings",
+            {"timezone": invalid_timezone},
+            method="PATCH",
+            **{"If-Match": '"2"'},
+        )
+        assert response.status_code == 422
     assert mutate(owner, f"organizations/{a}/membership-departures").status_code == 409
     assert mutate(owner, f"organizations/{a}/memberships/{own}", method="DELETE").status_code == 204
     assert member.get(f"/api/v1/organizations/{a}/settings").status_code == 404
@@ -404,6 +425,9 @@ def test_delivery_outage_and_wrong_key_keep_encrypted_queue(platform):
             == "encryption_key_unavailable"
         )
         conn.execute(text("UPDATE notifications.delivery_outbox SET available_at=now()"))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: deliver_one(mail, engine), range(2)))
+    assert sorted(results) == [False, True]
     assert delivery(address, "Verify")
     assert len(capture.messages) == 1
 
@@ -640,3 +664,16 @@ def test_timeout_and_cancellation_release_tenant_context(platform):
             await engine.dispose()
 
     asyncio.run(exercise())
+
+
+def test_role_provisioning_rejects_unexpected_elevation(platform):
+    from busiimu_platform.provision import main
+
+    with platform[2].begin() as conn:
+        conn.execute(text("ALTER ROLE busiimu_identity_runtime CREATEDB"))
+    try:
+        with pytest.raises(ValueError, match="Unexpected privileges"):
+            main()
+    finally:
+        with platform[2].begin() as conn:
+            conn.execute(text("ALTER ROLE busiimu_identity_runtime NOCREATEDB"))
