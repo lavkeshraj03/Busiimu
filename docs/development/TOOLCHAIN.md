@@ -12,3 +12,5 @@ Framework compatibility and lock practices were checked against [Next.js install
 Tailwind/shadcn, Celery, RabbitMQ, pgvector, object storage and telemetry backends remain deferred until they have an implemented use. Their presence in the long-term stack does not require installing them in Phase 1.
 
 The first hosted image scan caught CVE-2026-85091 in zlib and GHSA-hq85-5cpj-mr62 in uv 0.9.30. Both application images now apply available OS security upgrades, the web base uses Debian trixie with a published zlib fix, and uv is pinned to patched 0.13.4 in CI/build tooling. The API runtime copies only its virtual environment, source and migrations from a build stage; uv is absent from the final runtime. See the [uv advisory](https://github.com/advisories/GHSA-hq85-5cpj-mr62) and [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-85091).
+
+A follow-up scan found vulnerable brace-expansion/undici dependencies in the Node image's global npm installation. The standalone web runtime removes npm and Yarn, while build stages retain the package tools needed for npm ci/build. Runtime startup and health checks use node directly.

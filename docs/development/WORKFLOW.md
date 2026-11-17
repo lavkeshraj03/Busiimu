@@ -37,3 +37,11 @@ Use release tags such as v0.1.0 only when their definition of done passes. A doc
 Keep the prior image digests and configuration available. Prefer expand/contract migrations; application rollback works only while schema compatibility holds. Never automatically downgrade destructive database changes. Define and rehearse restore or forward repair, with a risk assessment of writes made since backup. Set RPO/RTO, backup schedule/retention and incident ownership before production, then test recovery rather than merely recording commands.
 
 Phase 1 local verification and CI do not substitute for staging release validation.
+
+## GitHub configuration status
+
+Repository: https://github.com/lavkeshraj03/Busiimu (private). The user authorized its initial push. Hosted CI runs the backend, frontend, integration and containers checks.
+
+GitHub refused branch-protection access with HTTP 403: "Upgrade to GitHub Pro or make this repository public to enable this feature." The repository remains private; no account plan or visibility change was made. [GitHub documents the plan requirement](https://docs.github.com/en/rest/branches/branch-protection).
+
+[BRANCH_PROTECTION.json](BRANCH_PROTECTION.json) is the prepared configuration to apply after the account supports private-repository protection. It requires all four checks and up-to-date branches, applies to administrators, requires a pull request and resolved conversations, and prevents force pushes/deletion. The initial solo workflow requires zero external approving reviews; self-review remains mandatory. Increase the approving-review count when independent reviewers join. The file is configuration evidence, not a claim that protection is enabled.
