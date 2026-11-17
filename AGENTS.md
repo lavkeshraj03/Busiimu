@@ -18,3 +18,9 @@ Read README.md, docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md, the current mi
 Document and test new API contracts, permissions, events, migrations and module manifests when implemented. Run checks appropriate to the change and report actual results and remaining gaps. Keep Docker Compose setup instructions accurate. Test tenant isolation and permission failures when those capabilities exist.
 
 Phase 1 implementation scope is in docs/development/PHASE_1_PLAN.md. Do not create future services or empty application directories in advance.
+
+## Current GitHub Free workflow
+
+The repository stays private on the existing plan. Native private-branch protection is unavailable; do not claim it is enabled or require Pro to continue development. Use feature branches and PRs, review the complete diff, and verify backend/frontend/integration/containers on the exact current PR head before merging. Recheck after any new commit or base change. Verify CI again on main after merge.
+
+Run `sh scripts/install-git-hooks.sh` after cloning for the local main-push guard. Do not silently bypass it. This hook is a local accident-prevention measure, not GitHub server enforcement. See docs/development/WORKFLOW.md.

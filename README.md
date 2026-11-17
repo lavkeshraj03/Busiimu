@@ -10,7 +10,7 @@ Authentication, organizations, module installation and business applications are
 
 ## Local startup
 
-Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified on a clean GitHub Linux runner. This Mac still needs additional free disk space for reliable Docker operation.
+Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified both on a clean GitHub Linux runner and locally on this Mac (ARM64), including migrations and restart persistence.
 
 ```sh
 python3 scripts/configure-local.py
@@ -38,4 +38,8 @@ Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web checks
 - [Approved Phase 1 plan](docs/development/PHASE_1_PLAN.md)
 - [Original blueprint](docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md)
 
-Repository: https://github.com/lavkeshraj03/Busiimu (private). Hosted CI is configured and passing. Private branch protection is blocked by the current GitHub plan; its prepared configuration is documented. Staging and production remain outside Phase 1.
+Repository: https://github.com/lavkeshraj03/Busiimu (private). Hosted CI is configured and passing. Development continues on GitHub Free using reviewed PRs, passing CI and a local guard against direct main pushes. Native private-branch enforcement is unavailable on Free and is not represented as enabled. Staging and production remain outside Phase 1.
+
+## GitHub Free workflow
+
+After cloning, run `sh scripts/install-git-hooks.sh` to install the local main-push guard. Push feature branches, open PRs, and manually verify all four CI checks on the latest commit before merging. No GitHub Pro subscription is required for development. See [the free workflow and its enforcement limits](docs/development/WORKFLOW.md#current-no-cost-workflow).

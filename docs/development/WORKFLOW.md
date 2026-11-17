@@ -4,9 +4,9 @@ Status: accepted operating process, 17 November 2026. Actual CI/deployment setup
 
 ## Daily changes
 
-Use feature/* branches and pull requests into main. Use hotfix/* for urgent fixes; develop and release branches remain optional. Keep changes small and describe resulting behavior, validation and limitations. Solo review means an explicit self-review of the diff and CI results, not a fictitious second reviewer. Add independent required reviewers when collaborators exist. Protect main with required CI checks; never bypass a failing required check to release.
+Use feature/* branches and pull requests into main. Use hotfix/* for urgent fixes; develop and release branches remain optional. Keep changes small and describe resulting behavior, validation and limitations. Solo review means an explicit self-review of the diff and CI results, not a fictitious second reviewer. Add independent required reviewers when collaborators exist. Use the merge gate below for the current private Free repository; never merge or release with failing required checks.
 
-## Phase 1 CI proposal
+## Phase 1 CI checks
 
 On pull requests and pushes to main, use least-privilege GitHub Actions permissions, pinned action revisions, locked dependencies and cancellation of superseded PR runs. Do not expose deployment secrets to pull requests or execute untrusted PR code with privileged workflow triggers.
 
@@ -45,3 +45,16 @@ Repository: https://github.com/lavkeshraj03/Busiimu (private). The user authoriz
 GitHub refused branch-protection access with HTTP 403: "Upgrade to GitHub Pro or make this repository public to enable this feature." The repository remains private; no account plan or visibility change was made. [GitHub documents the plan requirement](https://docs.github.com/en/rest/branches/branch-protection).
 
 [BRANCH_PROTECTION.json](BRANCH_PROTECTION.json) is the prepared configuration to apply after the account supports private-repository protection. It requires all four checks and up-to-date branches, applies to administrators, requires a pull request and resolved conversations, and prevents force pushes/deletion. The initial solo workflow requires zero external approving reviews; self-review remains mandatory. Increase the approving-review count when independent reviewers join. The file is configuration evidence, not a claim that protection is enabled.
+
+## Current no-cost workflow
+
+GitHub Pro is not required to develop Busiimu, keep this repository private, open pull requests or run the existing CI. Keep the current account plan and private visibility. Native private-branch protection/rulesets remain unavailable on this plan; that feature is not claimed to be enabled.
+
+1. Work on a feature/fix branch and open a pull request into main.
+2. Review the complete diff and verify backend, frontend, integration and containers all pass on the current PR head. Recheck after any new commit; do not rely on an older green run.
+3. If main changes, update/retest the PR before merging. Resolve review conversations and explicitly self-review while working solo.
+4. Squash-merge only after these checks. Verify the post-merge CI run before proceeding to another milestone or release.
+
+After cloning, run `sh scripts/install-git-hooks.sh`. It configures only this checkout and refuses to replace existing custom hook configurations. The tracked pre-push hook blocks direct updates, force pushes and deletion of main from this checkout; feature branches remain usable. GitHub web/API merges and other checkouts are outside its scope, and local hooks can be bypassed. It is an accident-prevention guard, not server-side branch protection.
+
+The guard is tested with disposable local Git remotes by `python3 -m unittest discover -s tests/tooling -v`; CI includes these seven tests in the backend job. The optional BRANCH_PROTECTION.json remains available if native enforcement is chosen later. No subscription upgrade or public-repository conversion is required for the current development workflow.
