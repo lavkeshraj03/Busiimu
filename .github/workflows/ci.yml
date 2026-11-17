@@ -25,6 +25,9 @@ jobs:
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen mypy
       - run: uv run --frozen pytest -m 'not integration'
+      - name: Verify local Git guard with disposable repositories
+        working-directory: .
+        run: python -m unittest discover -s tests/tooling -v
       - name: Audit locked runtime dependencies
         run: |
           uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/runtime-requirements.txt
@@ -120,6 +123,7 @@ jobs:
           docker compose --env-file .env.example up -d --wait platform-api web
           curl --fail http://localhost:8000/health/ready
           curl --fail http://localhost:3000/ > /dev/null
+          python3 -c 'import socket; [socket.create_connection(("127.0.0.1", port), timeout=5).close() for port in (55432, 56379)]'
       - name: Verify persistence across container restart
         run: |
           docker compose --env-file .env.example restart postgres redis platform-api web

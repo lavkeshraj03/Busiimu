@@ -1,0 +1,10 @@
+#!/bin/sh
+# Client-side guard only. GitHub Free does not enforce private-branch protection.
+set -eu
+while read -r busiimu_local_ref busiimu_local_oid busiimu_remote_ref busiimu_remote_oid; do
+    if [ "$busiimu_remote_ref" = "refs/heads/main" ]; then
+        echo "Busiimu: direct updates or deletion of main are blocked in this checkout." >&2
+        echo "Push a feature branch, open a pull request, review it, and verify all four CI checks before merging." >&2
+        exit 1
+    fi
+done

@@ -36,6 +36,8 @@ curl --fail http://localhost:8000/health/ready
 docker compose ps
 ```
 
+PostgreSQL packages its initialization script into the image with mode 0644, avoiding execution of a host bind-mounted script on Docker Desktop. The data network remains internal; a separate host-access bridge enables the loopback-only developer ports without placing the web app on the database network.
+
 The local ports bind to loopback. PostgreSQL is also available to host tools at localhost:55432 and Redis at localhost:56379. Compose URLs use `postgres:5432` and `redis:6379`; these DNS names do not resolve from host tools. Redis is ephemeral, PostgreSQL uses the named postgres_data volume.
 
 ## Configuration
@@ -118,3 +120,9 @@ This preserves PostgreSQL data. Restart using the startup sequence; upgrading an
 For a deliberate fresh start of **disposable local data only**, `docker compose down --volumes` deletes the project's database volume. It permanently removes all local database records. Never use it as a production recovery command.
 
 If readiness is 503, inspect `docker compose ps` and dependency logs locally, ensure the migration job completed, and check configuration without sharing credentials. `docker compose config` without --quiet may print secrets. When macOS reports ENOSPC or unreadable offloaded files, free user-selected space and restore files rather than deleting unrelated caches/data. Remote staging, TLS, backups and production recovery remain later operational work.
+
+## Free Git workflow
+
+After cloning, install the optional local guard with `sh scripts/install-git-hooks.sh`. Use feature branches and reviewed PRs; manually require all four CI jobs to pass on the current head before merging. GitHub Free runs the CI for this private repository, but does not provide native private-branch enforcement. The local guard is limited to this checkout and can be bypassed; see WORKFLOW.md for the exact merge gate.
+
+Test the guard without contacting GitHub: `python3 -m unittest discover -s tests/tooling -v`. These tests create and remove only their own temporary repositories.

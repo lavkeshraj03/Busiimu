@@ -1,7 +1,8 @@
 name: busiimu
 services:
   postgres:
-    image: postgres:18.7-bookworm
+    image: busiimu-postgres:local
+    build: ./infrastructure/postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env first}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
@@ -9,14 +10,13 @@ services:
       RUNTIME_DATABASE_PASSWORD: ${RUNTIME_DATABASE_PASSWORD:?Set RUNTIME_DATABASE_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./infrastructure/postgres/01-runtime-role.sh:/docker-entrypoint-initdb.d/01-runtime-role.sh:ro
     ports: ["127.0.0.1:55432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 3s
       retries: 20
-    networks: [data]
+    networks: [data, host-access]
   redis:
     image: redis:8.2-bookworm
     command: ["redis-server", "--save", "", "--appendonly", "no"]
@@ -26,7 +26,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-    networks: [data]
+    networks: [data, host-access]
   platform-api:
     image: busiimu-platform:local
     build: ./services/platform-api
@@ -76,4 +76,6 @@ volumes:
 networks:
   data:
     internal: true
+  # Separate bridge for loopback-only access from host developer tools.
+  host-access:
   edge:
