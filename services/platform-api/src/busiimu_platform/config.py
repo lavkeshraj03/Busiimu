@@ -52,3 +52,45 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("CORS origins must be explicit HTTP(S) origins without paths")
         return values
+
+
+# Phase 2 settings are separate so operational health can still be tested in isolation.
+class PlatformSettings(Settings):
+    web_origin: str = "http://localhost:3000"
+    identity_database_url: SecretStr
+    outbox_keys: SecretStr
+    rate_key: SecretStr = Field(min_length=32)
+    session_idle_seconds: int = Field(default=1800, ge=60)
+    session_absolute_seconds: int = Field(default=43200, ge=300)
+    reauth_seconds: int = Field(default=300, ge=30)
+    pre_session_seconds: int = Field(default=600, ge=60)
+    mail_delivery_enabled: bool = False
+
+    @field_validator("identity_database_url")
+    @classmethod
+    def identity_scheme(cls, value: SecretStr) -> SecretStr:
+        return Settings.database_scheme(value)
+
+    @field_validator("web_origin")
+    @classmethod
+    def origin_format(cls, value: str) -> str:
+        Settings.explicit_origins([value])
+        return value
+
+    @property
+    def secure_cookie(self) -> bool:
+        return self.app_env not in {"local", "test"}
+
+    def validate_security(self) -> None:
+        from cryptography.fernet import Fernet
+
+        try:
+            for key in self.outbox_keys.get_secret_value().split(","):
+                Fernet(key.encode())
+        except (ValueError, TypeError) as error:
+            raise ValueError("OUTBOX_KEYS must contain valid encryption keys") from error
+        origin = urlsplit(self.web_origin)
+        if not self.secure_cookie and origin.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError("HTTP development cookies require a loopback origin")
+        if self.secure_cookie and origin.scheme != "https":
+            raise ValueError("Nonlocal authentication requires HTTPS")

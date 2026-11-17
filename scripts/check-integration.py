@@ -28,7 +28,7 @@ def run(args, *, env=None):
 def main():
     pg_bin = Path(
         shutil.which("initdb") or "/opt/homebrew/opt/postgresql@18/bin/initdb"
-    ).parent
+    ).resolve().parent
     redis = shutil.which("redis-server") or "/opt/homebrew/opt/redis/bin/redis-server"
     if not (pg_bin / "initdb").exists() or not Path(redis).exists():
         raise SystemExit(
@@ -50,6 +50,13 @@ def main():
             "MIGRATION_DATABASE_URL": f"postgresql+psycopg://busiimu_migrator@127.0.0.1:{pg_port}/busiimu_test",
             "REDIS_URL": f"redis://127.0.0.1:{redis_port}/0",
             "RUN_INTEGRATION": "1",
+            "IDENTITY_DATABASE_PASSWORD": "disposable-identity-only",
+            "MAIL_DATABASE_PASSWORD": "disposable-mail-only",
+            "IDENTITY_DATABASE_URL": f"postgresql+psycopg://busiimu_identity_runtime@127.0.0.1:{pg_port}/busiimu_test",
+            "MAIL_DATABASE_URL": f"postgresql+psycopg://busiimu_mail_runtime@127.0.0.1:{pg_port}/busiimu_test",
+            "OUTBOX_KEYS": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "RATE_KEY": "disposable-test-only-rate-key-32-bytes",
+
         }
         run(
             [
@@ -119,14 +126,19 @@ def main():
             alembic = str(API / ".venv/bin/alembic")
             pytest = str(API / ".venv/bin/pytest")
             run([alembic, "upgrade", "head"], env=env)
+            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([alembic, "upgrade", "head"], env=env)
+            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([pytest, "-m", "integration", "-q"], env=env)
+            run([str(API / ".venv/bin/python"),str(ROOT / "scripts/check-backup.py")],env=env)
+            env.pop("RUN_BROWSER", None)
             run(
                 [str(pg_bin / "pg_ctl"), "-D", str(data), "-m", "fast", "-w", "restart"]
             )
             run([pytest, "-m", "integration", "-q"], env=env)
             run([alembic, "downgrade", "base"], env=env)
             run([alembic, "upgrade", "head"], env=env)
+            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([pytest, "-m", "integration", "-q"], env=env)
             print(
                 "PASS: clean/repeated upgrade, least privilege, real dependency failures, restart persistence and baseline recovery."
