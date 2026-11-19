@@ -21,6 +21,10 @@ PERMISSIONS = {
     "member": {"platform.organization.read"},
 }
 
+for grants in PERMISSIONS.values():
+    grants.add("platform.module.read")
+PERMISSIONS["owner"].add("platform.module.manage")
+
 
 def check(role: str, permission: str) -> None:
     require(permission in PERMISSIONS.get(role, set()))

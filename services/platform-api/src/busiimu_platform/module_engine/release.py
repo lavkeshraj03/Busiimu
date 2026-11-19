@@ -1,4 +1,4 @@
-"""The deployed inventory is deliberately empty until real module handlers/schema ship."""
+"""Compiled release inventories; tenant APIs require verified deployed schema facts."""
 
 from functools import lru_cache
 from importlib.metadata import version
@@ -40,4 +40,20 @@ def builtin_registry() -> Registry:
         platform_version=PLATFORM_VERSION,
         build_identifier="source:" + checksum(build),
         schema_revisions=frozenset(),
+    )
+
+
+@lru_cache(maxsize=8)
+def release_registry(schema_revisions: frozenset[str]) -> Registry:
+    """Publish only real compiled packages backed by migration-owned schema facts."""
+    from busiimu_platform.workspace_notes.package import registration
+
+    required = frozenset({"0003_module_engine", "0004_workspace_notes"})
+    if not required <= schema_revisions:
+        raise ValueError("Module schema is unavailable")
+    return Registry(
+        (registration(),),
+        platform_version=PLATFORM_VERSION,
+        build_identifier=builtin_registry().build_identifier,
+        schema_revisions=schema_revisions,
     )

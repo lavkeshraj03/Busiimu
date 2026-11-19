@@ -43,9 +43,12 @@ export async function forward(
     return fail(503, "Service configuration unavailable");
   if (
     !segments.length ||
-    !["auth", "organizations", "invitation-acceptances"].includes(
-      segments[0],
-    ) ||
+    ![
+      "auth",
+      "organizations",
+      "invitation-acceptances",
+      "module-catalogue",
+    ].includes(segments[0]) ||
     segments.some((s) => !/^[A-Za-z0-9_-]+$/.test(s))
   )
     return fail(404, "Resource not found");

@@ -36,10 +36,18 @@ async def organizations(connection: AsyncConnection, principal: Principal) -> li
 
 @asynccontextmanager
 async def scope(
-    svc: Services, principal: Principal, tenant_id: UUID, write: bool = False
+    svc: Services,
+    principal: Principal,
+    tenant_id: UUID,
+    write: bool = False,
+    bounded: bool = False,
 ) -> AsyncIterator[Scope]:
     require(principal.status == "active", 403, "Verify your email before continuing")
     async with svc.tenancy.begin() as connection:
+        if bounded:
+            await connection.execute(text("SET LOCAL transaction_timeout = '5s'"))
+            await connection.execute(text("SET LOCAL lock_timeout = '2s'"))
+            await connection.execute(text("SET LOCAL statement_timeout = '5s'"))
         rows = await organizations(connection, principal)
         membership = next((r for r in rows if r["id"] == tenant_id), None)
         require(membership, 404, "Resource not found")

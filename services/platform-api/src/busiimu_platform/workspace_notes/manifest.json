@@ -1,0 +1,76 @@
+{
+  "manifest_version": 1,
+  "name": "workspace_notes",
+  "version": "0.1.0",
+  "display_name": "Workspace Notes",
+  "description": "A small official demonstration module for tenant-scoped plain-text notes.",
+  "category": "demonstration",
+  "type": "official",
+  "compatibility": {
+    "platform": "=0.1.0-dev"
+  },
+  "dependencies": {},
+  "optional_dependencies": {},
+  "migrations": {
+    "schema_revisions": [
+      "0004_workspace_notes"
+    ],
+    "tenant_steps": [
+      "workspace_notes.setup.v1"
+    ]
+  },
+  "capabilities": [
+    {
+      "name": "workspace_notes.notes.list",
+      "permission": "workspace_notes.note.read"
+    },
+    {
+      "name": "workspace_notes.notes.create",
+      "permission": "workspace_notes.note.create"
+    }
+  ],
+  "permissions": [
+    {
+      "name": "workspace_notes.note.read",
+      "description": "Read notes in this active organization module.",
+      "default_roles": [
+        "owner",
+        "admin",
+        "member"
+      ]
+    },
+    {
+      "name": "workspace_notes.note.create",
+      "description": "Create a plain-text note in this active organization module.",
+      "default_roles": [
+        "owner",
+        "admin"
+      ]
+    }
+  ],
+  "events": {
+    "publishes": [],
+    "subscribes": []
+  },
+  "ai_tools": [],
+  "navigation": {
+    "enabled": false
+  },
+  "configuration_version": 1,
+  "configuration_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "maximum_body_length"
+    ],
+    "properties": {
+      "maximum_body_length": {
+        "type": "integer",
+        "default": 2000,
+        "minimum": 1,
+        "maximum": 2000
+      }
+    }
+  }
+}
