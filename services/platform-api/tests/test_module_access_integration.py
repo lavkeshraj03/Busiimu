@@ -498,3 +498,44 @@ def test_upgrade_preserves_existing_3b_module_data(platform):
     assert scalar(admin, "SELECT count(*) FROM module_engine.applied_steps") == 1
     assert command(owner, tenant, "activate").status_code == 200
     assert notes(owner, tenant).json()["items"][0]["body"] == "Retained 3B data"
+
+
+def test_downgrade_refuses_incompatible_retained_lifecycle_history(platform):
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    owner, tenant = installed(platform, activate=True)
+    admin = platform[2]
+    before = scalar(admin, "SELECT count(*) FROM module_engine.operations")
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "downgrade", "0004_workspace_notes"],
+        cwd=Path(__file__).resolve().parents[1],
+        env=os.environ.copy(),
+        capture_output=True,
+    )
+    assert result.returncode != 0
+    assert scalar(admin, "SELECT count(*) FROM module_engine.operations") == before
+    assert (
+        scalar(
+            admin,
+            "SELECT count(*) FROM platform.module_schema_revisions "
+            "WHERE revision='0005_module_lifecycle'",
+        )
+        == 1
+    )
+    assert notes(owner, tenant).status_code == 200
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(Path(__file__).resolve().parents[3] / "scripts/reset-integration-data.py"),
+        ],
+        env=os.environ.copy(),
+        check=True,
+        capture_output=True,
+    )
+    assert scalar(admin, "SELECT count(*) FROM module_engine.operations") == 0
+    assert scalar(admin, "SELECT count(*) FROM identity.users") == 0
+    assert scalar(admin, "SELECT count(*) FROM platform.foundation") == 1
