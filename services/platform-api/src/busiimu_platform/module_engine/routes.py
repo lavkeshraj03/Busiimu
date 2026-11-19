@@ -30,19 +30,37 @@ Offset = Annotated[int, Query(ge=0)]
 
 
 class PlanBody(Body):
-    action: Literal["install", "configure", "activate", "suspend"]
+    action: Literal["install", "configure", "activate", "suspend", "update", "uninstall"]
     module_name: Name
     target_version: str | None = Field(default=None, min_length=1, max_length=80)
     configuration: dict[str, Any] | None = None
+    confirm_retained_data: bool = Field(default=False, strict=True)
 
     @model_validator(mode="after")
     def bounded_configuration(self) -> "PlanBody":
         if self.configuration is not None and len(canonical(self.configuration)) > 4096:
             raise ValueError("Configuration exceeds the supported size")
+        if self.action == "uninstall":
+            if (
+                not self.confirm_retained_data
+                or self.configuration is not None
+                or self.target_version is not None
+            ):
+                raise ValueError("Confirm retained data without changing version or configuration")
+        elif self.confirm_retained_data:
+            raise ValueError("Retained-data confirmation is only supported for uninstall")
         return self
 
     def command(self) -> dict[str, Any]:
-        return self.model_dump(include={"action", "module_name", "target_version", "configuration"})
+        return self.model_dump(
+            include={
+                "action",
+                "module_name",
+                "target_version",
+                "configuration",
+                "confirm_retained_data",
+            }
+        )
 
 
 class ExecutionBody(PlanBody):

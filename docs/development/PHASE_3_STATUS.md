@@ -1,6 +1,6 @@
 # Phase 3 implementation status
 
-Date: 19 November 2026. The user authorized 3A, then installation slice 3B and activation/access slice 3C. The complete module engine is not implemented yet.
+Date: 19 November 2026. The user authorized slices 3A–3D incrementally. The complete module engine is not implemented yet.
 
 ## Implemented: 3A contract, registry and planning
 
@@ -56,6 +56,20 @@ Frontend lint/format/type checks, 17 tests and the production build passed using
 
 Frontend lint/format/types and 17 tests passed using a clean temporary source copy. The expanded browser journey exercises actual production web proxy/cookies and controlled loopback SMTP. The API image rebuilt successfully and migration 0005 preserved local identity/organization/audit/installation/note row counts; readiness passed. The deployment wheel includes both JSON resources and the new HTTP adapters, and its release fingerprint matches outside the source checkout. All seven Git-guard tests, two destructive-fixture selection guards and the full diff self-review passed. The baseline CI rehearsal explicitly clears disposable fixtures only after the backup test; migration 0005 continues to reject incompatible retained history. [Implementation PR #8](https://github.com/lavkeshraj03/Busiimu/pull/8) records the exact final head/base, all four hosted jobs, merge and post-merge main verification. Consult its current evidence for the hosted release gate; local results alone do not establish it. Live SMTP remains disabled.
 
-## Next slice: 3D
+## Implemented: 3D reviewed updates and retention
 
-Implement supported version adapters, safe configuration/data upgrades, dependency-compatible update/uninstall and retained-data reinstall. Module screens and the full user journey remain 3E. The complete Phase 3 gate is not claimed before those slices pass.
+- Migrations 0006/0007 extend durable lifecycle actions/states and add nullable category storage with UPDATE(category)-only runtime permission. Existing 0.1.0 package bytes/identity remain compatible; release DDL does not backfill notes.
+- The immutable inventory includes Workspace Notes 0.2.0 and a reviewed 0.1.0→0.2.0 configuration/data adapter. Conversion preserves maximum_body_length and adds default_category. Adapter identity, target configuration, cumulative step lineage, bounded DML, locks/state and success audit are checked/committed together.
+- Update/uninstall require current Owner and recent authentication at preview, intent and apply. Updates require an inactive source, explicit newer target, reviewed adapter and compatible exact pins. Required installed dependents block uninstall; optional lock maintenance preserves consumer activation and increments revisions.
+- Strict retained-data confirmation is required. Uninstall never deletes notes/workspaces/configuration/lineage/history. Reinstall defaults to the retained supported version/configuration, skips completed steps, checks data health, preserves IDs and ends inactive. Older/different adapters cannot open retained later data.
+- Failures exercise real data/category changes and audit/optional-lock rollback, explicit recovery and new-key retry. Upgrade handles at most 1000 uncategorized rows synchronously. Data-bearing schema rollback is refused; disposable rehearsals use the guarded fixture reset.
+
+### 3D verification
+
+126 unit tests, Ruff lint/format and strict mypy on 42 source files passed. The disposable suite passed 98 database/API integration cases plus the production browser-proxy Chrome journey, followed by 98-case restart and downgrade/rebuild reruns. Coverage includes retained IDs/content/configuration, two tenants, 0.1/0.2 compatibility, stale plans/receipts, strict confirmation, Owner/Admin/Member grants, recent-auth expiration between intent/apply, failed migration/audit recovery, required/optional pins, active optional-consumer lock maintenance, bounded work, column grants/RLS and committed-data downgrade refusal.
+
+Backup restore includes nonempty SQL witnesses for both versions and compares categorized note content hashes, lineage counts and all 12 tenant FORCE RLS tables. The browser journey upgrades existing notes, uninstalls with access denied, reinstalls inactive and reactivates with the same note IDs. Frontend lint/format/types and 17 tests passed; all nine tooling checks passed. The local API build and migrations 0006/0007 preserved existing identity/organization/audit/installation/note row counts and readiness passed. The deployment wheel includes both versioned manifests and matches the source release fingerprint outside checkout; the legacy package digest also matches the preceding 3C wheel. Exact-head hosted evidence is recorded in the implementation PR when available. Local evidence alone does not establish hosted release success.
+
+## Next slice: 3E
+
+Implement module catalogue/management screens, operation/recovery/settings flows and the Workspace Notes UI. Complete the two-organization user journey with current roles, stale tabs and lifecycle states. The complete Phase 3 gate remains open until 3E passes; production hosting and live email remain separate work.

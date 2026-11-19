@@ -29,6 +29,12 @@ class CompiledHandler:
 
 
 @dataclass(frozen=True)
+class UpgradePath:
+    source_version: str
+    configuration: CompiledHandler
+
+
+@dataclass(frozen=True)
 class Registration:
     manifest: bytes
     package_artifact: bytes
@@ -36,6 +42,7 @@ class Registration:
     tenant_steps: tuple[CompiledHandler, ...]
     activation: CompiledHandler
     routes: frozenset[str]
+    upgrades: tuple[UpgradePath, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -45,6 +52,7 @@ class RegisteredPackage:
     capabilities: tuple[CompiledHandler, ...]
     tenant_steps: tuple[CompiledHandler, ...]
     activation: CompiledHandler
+    upgrades: tuple[UpgradePath, ...] = ()
 
 
 @dataclass(frozen=True, init=False)
@@ -105,10 +113,13 @@ class Registry:
                 if route in route_owners and route_owners[route] != manifest.name:
                     raise ModuleEngineError("registry_invalid")
                 route_owners[route] = manifest.name
+            if len(registration.upgrades) > 10:
+                raise ModuleEngineError("registry_invalid")
             handlers = (
                 *registration.capabilities,
                 *registration.tenant_steps,
                 registration.activation,
+                *(path.configuration for path in registration.upgrades),
             )
             package_digest = checksum(
                 canonical(
@@ -131,7 +142,27 @@ class Registry:
                 tuple(registration.capabilities),
                 tuple(registration.tenant_steps),
                 registration.activation,
+                tuple(registration.upgrades),
             )
+        for (name, target), package in index.items():
+            sources: set[str] = set()
+            for path in package.upgrades:
+                expected_id = (
+                    name
+                    + ".configuration."
+                    + path.source_version.replace(".", "_")
+                    + "_to_"
+                    + target.replace(".", "_")
+                )
+                if (
+                    inspect.iscoroutinefunction(path.configuration.function)
+                    or path.source_version in sources
+                    or (name, path.source_version) not in index
+                    or parse_version(path.source_version) >= package.manifest.version
+                    or path.configuration.identifier != expected_id
+                ):
+                    raise ModuleEngineError("registry_invalid")
+                sources.add(path.source_version)
         for name in versions:
             lineage = sorted(
                 (p for p in index.values() if p.manifest.name == name),

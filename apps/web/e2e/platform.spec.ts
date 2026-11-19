@@ -72,11 +72,17 @@ async function moduleCommand(
   tenant: string,
   action: string,
   configuration?: object,
+  targetVersion?: string,
 ) {
   const command = {
     action,
     module_name: "workspace_notes",
     ...(configuration ? { configuration } : {}),
+    ...(action === "install"
+      ? { target_version: targetVersion || "0.1.0" }
+      : {}),
+    ...(action === "update" ? { target_version: targetVersion } : {}),
+    ...(action === "uninstall" ? { confirm_retained_data: true } : {}),
   };
   const preview = await request(
     context,
@@ -259,6 +265,49 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         ).json()
       ).total,
     ).toBe(2);
+    const originalNotes = (
+      await (
+        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).json()
+    ).items;
+    await moduleCommand(a, tenantA, "suspend");
+    await moduleCommand(a, tenantA, "update", undefined, "0.2.0");
+    await moduleCommand(a, tenantA, "activate");
+    const upgraded = (
+      await (
+        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).json()
+    ).items;
+    expect(upgraded.map((note: { id: string }) => note.id).sort()).toEqual(
+      originalNotes.map((note: { id: string }) => note.id).sort(),
+    );
+    expect(
+      upgraded.every(
+        (note: { category: string }) => note.category === "general",
+      ),
+    ).toBe(true);
+    await moduleCommand(a, tenantA, "suspend");
+    await moduleCommand(a, tenantA, "uninstall");
+    expect(
+      (
+        await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).status(),
+    ).toBe(404);
+    await moduleCommand(a, tenantA, "install", undefined, "0.2.0");
+    expect(
+      (
+        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).status(),
+    ).toBe(404);
+    await moduleCommand(a, tenantA, "activate");
+    const reinstalled = (
+      await (
+        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).json()
+    ).items;
+    expect(reinstalled.map((note: { id: string }) => note.id).sort()).toEqual(
+      originalNotes.map((note: { id: string }) => note.id).sort(),
+    );
     owner.once("dialog", (dialog) => dialog.accept());
     await row.getByRole("button", { name: "Remove", exact: true }).click();
     await expect(owner.getByRole("status")).toContainText("Membership removed");

@@ -37,3 +37,5 @@ The user authorized Phase 3A implementation on 19 November 2026. See docs/develo
 Phase 3B installation/configuration/recovery was authorized by the user’s next-slice instruction on 19 November 2026. See docs/contracts/PHASE_3B_API.md and PHASE_3_STATUS.md. Keep installs inactive; activation/business routes, update/uninstall and module UI remain 3C–3E. Live SMTP remains disabled.
 
 Phase 3C activation/suspension and Workspace Notes API access was authorized by the user’s next-slice instruction on 19 November 2026. See docs/contracts/PHASE_3C_API.md. Preserve the published 0.1.0 package identity, current authorization on every request and the durable lifecycle/recovery protocol. Update/uninstall and module UI remain 3D/3E.
+
+Phase 3D reviewed updates, retained-data uninstall and reinstall were authorized by the user’s next-slice instruction on 19 November 2026. See docs/contracts/PHASE_3D_API.md. Preserve published package identities, exact dependency pins, recent authentication and atomic data/step/audit recovery. Uninstall never deletes notes or lineage. Module UI remains 3E.

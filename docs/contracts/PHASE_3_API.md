@@ -1,6 +1,6 @@
 # Phase 3 proposed module API and browser contract
 
-Date: 19 November 2026. Status: full-phase design. The installation/configuration/recovery subset is implemented in [PHASE_3B_API.md](PHASE_3B_API.md); activation/suspension/business API behavior is implemented in [PHASE_3C_API.md](PHASE_3C_API.md); update/uninstall and UI remain planned. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
+Date: 19 November 2026. Status: full-phase design. The installation/configuration/recovery subset is implemented in [PHASE_3B_API.md](PHASE_3B_API.md); activation/suspension/business API behavior is implemented in [PHASE_3C_API.md](PHASE_3C_API.md); update/uninstall/reinstall are implemented in [PHASE_3D_API.md](PHASE_3D_API.md); UI remains planned. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
 
 ## Permissions
 

@@ -55,7 +55,7 @@ async def list_notes(
             dict(row)
             for row in (
                 await s.connection.execute(
-                    text("""SELECT id,title,body,
+                    text("""SELECT id,title,body,category,
             created_at FROM workspace_notes.notes WHERE tenant_id=:tenant
             ORDER BY created_at DESC,id DESC LIMIT :limit OFFSET :offset"""),
                     {"tenant": tenant_id, "limit": limit, "offset": offset},

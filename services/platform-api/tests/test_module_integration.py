@@ -13,7 +13,7 @@ from busiimu_platform.module_engine import lifecycle
 from busiimu_platform.workspace_notes import package as notes
 
 pytestmark = pytest.mark.integration
-COMMAND = {"action": "install", "module_name": "workspace_notes"}
+COMMAND = {"action": "install", "module_name": "workspace_notes", "target_version": "0.1.0"}
 
 
 @pytest.fixture(autouse=True)
@@ -142,7 +142,7 @@ def test_owner_only_and_cross_tenant(platform, role):
         {"entitled": True},
         {"manifest": {}},
         {"actor_id": str(uuid4())},
-        {"action": "update"},
+        {"action": "erase"},
         {"action": "uninstall"},
     ],
 )

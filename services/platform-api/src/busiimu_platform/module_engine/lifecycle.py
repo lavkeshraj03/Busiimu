@@ -58,7 +58,7 @@ def entitled(svc: Services, names: list[str]) -> None:
     )
 
 
-async def fresh(svc: Services, request: Request, original: Principal) -> None:
+async def fresh(svc: Services, request: Request, original: Principal) -> Principal:
     current = await identity.current(svc, request)
     require(
         current is not None
@@ -68,6 +68,8 @@ async def fresh(svc: Services, request: Request, original: Principal) -> None:
         401,
         "Session is no longer authorized",
     )
+    assert current is not None
+    return current
 
 
 async def stable_snapshot(
@@ -78,12 +80,22 @@ async def stable_snapshot(
         409,
         "Recover the unresolved module operation first",
     )
+    require(
+        all(r["current_operation"] is None for r in records),
+        409,
+        "Recover the reserved module operation first",
+    )
     by_id = {r["id"]: r for r in records}
     result = []
     for r in records:
         if r["state"] == "UNINSTALLED":
             continue
         package = registry.get(r["module_name"], r["version"])
+        require(
+            r["configuration_version"] == package.manifest.configuration_version,
+            409,
+            "Installed configuration version is incompatible",
+        )
         steps = await rows(
             s.connection,
             """SELECT step_id,checksum FROM module_engine.applied_steps
@@ -137,14 +149,28 @@ async def preview(svc: Services, s: Scope, command: dict[str, Any]) -> dict[str,
     name = command["module_name"]
     old = next((r for r in records if r["module_name"] == name), None)
     action = command["action"]
+    if action in {"update", "uninstall"}:
+        from busiimu_platform.module_engine import maintenance
+
+        return await maintenance.preview(svc, s, registry, command, records, snapshot)
     if action == "install":
         require(old is None or old["state"] == "UNINSTALLED", 409, "Module is already installed")
         target = command.get("target_version")
         if target is None:
             candidates = registry.candidates(name)
             require(candidates, 422, "Unknown module")
-            target = str(candidates[0].manifest.version)
+            target = (
+                old["version"] if old and old["version"] else str(candidates[0].manifest.version)
+            )
+        if old and old["version"] is not None:
+            require(
+                target == old["version"],
+                409,
+                "Reinstall the retained version before requesting an update",
+            )
         config = command.get("configuration")
+        if config is None and old and old["version"] is not None:
+            config = old["configuration"]
         document = resolve(
             registry,
             {name: "=" + target},
@@ -161,7 +187,13 @@ async def preview(svc: Services, s: Scope, command: dict[str, Any]) -> dict[str,
         for item in changed:
             prior = next((r for r in records if r["module_name"] == item["name"]), None)
             require(
-                not prior or prior["state"] != "ACTIVE",
+                not prior
+                or prior["state"] != "ACTIVE"
+                or (
+                    item["locks_changed"]
+                    and not item["configuration_changed"]
+                    and not item["version_changed"]
+                ),
                 409,
                 "Suspend affected modules before changing their locks",
             )
@@ -286,6 +318,29 @@ def outcome(op: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     )
 
 
+def progress_state(
+    action: str, item: dict[str, Any], previous: dict[str, Any] | None, target: str
+) -> str:
+    if previous is not None and (
+        (action == "uninstall" and item["name"] != target)
+        or (
+            previous["state"] == "ACTIVE"
+            and item["locks_changed"]
+            and not item["version_changed"]
+            and not item["configuration_changed"]
+        )
+    ):
+        return str(previous["state"])
+    return {
+        "install": "INSTALLING",
+        "configure": "CONFIGURING",
+        "activate": "ACTIVATING",
+        "suspend": "SUSPENDING",
+        "update": "UPDATING",
+        "uninstall": "UNINSTALLING",
+    }[action]
+
+
 async def intent(
     svc: Services,
     principal: Principal,
@@ -298,7 +353,11 @@ async def intent(
     payload_hash = checksum(canonical(execution))
     async with asyncio.timeout(5), scope(svc, principal, tenant, write=True, bounded=True) as s:
         check(s.role, "platform.module.manage")
-        await fresh(svc, request, principal)
+        current = await fresh(svc, request, principal)
+        if command["action"] in {"update", "uninstall"}:
+            from busiimu_platform.module_engine.maintenance import recent
+
+            recent(current)
         existing = await receipt(s, command["action"], key, payload_hash)
         if existing:
             return existing["id"], False
@@ -345,27 +404,28 @@ async def intent(
             installation = previous["id"] if previous else uuid4()
             prior = {k: previous[k] for k in FIELDS} if previous else None
             revision = previous["revision"] + 1 if previous else 1
-            await s.connection.execute(
-                text("""INSERT INTO module_engine.installations
-                (id,tenant_id,module_name,state,revision,current_operation)
-                VALUES(:id,:tenant,:name,:state,:revision,:operation)
-                ON CONFLICT(tenant_id,module_name) DO UPDATE SET state=EXCLUDED.state,
-                revision=EXCLUDED.revision,current_operation=EXCLUDED.current_operation,
-                updated_at=clock_timestamp()"""),
-                {
-                    "id": installation,
-                    "tenant": tenant,
-                    "name": item["name"],
-                    "state": {
-                        "install": "INSTALLING",
-                        "configure": "CONFIGURING",
-                        "activate": "ACTIVATING",
-                        "suspend": "SUSPENDING",
-                    }[command["action"]],
-                    "revision": revision,
-                    "operation": identifier,
-                },
-            )
+            parameters = {
+                "id": installation,
+                "tenant": tenant,
+                "name": item["name"],
+                "state": progress_state(command["action"], item, previous, command["module_name"]),
+                "revision": revision,
+                "operation": identifier,
+            }
+            if previous:
+                await s.connection.execute(
+                    text("""UPDATE module_engine.installations
+                    SET state=:state,revision=:revision,current_operation=:operation,
+                        updated_at=clock_timestamp() WHERE tenant_id=:tenant AND id=:id"""),
+                    parameters,
+                )
+            else:
+                await s.connection.execute(
+                    text("""INSERT INTO module_engine.installations
+                    (id,tenant_id,module_name,state,revision,current_operation)
+                    VALUES(:id,:tenant,:name,:state,:revision,:operation)"""),
+                    parameters,
+                )
             await s.connection.execute(
                 text("""INSERT INTO module_engine.operation_items
                 (tenant_id,operation_id,installation_id,position,desired,prior,intent_revision)
@@ -409,7 +469,7 @@ async def apply(
 ) -> None:
     async with asyncio.timeout(5), scope(svc, principal, tenant, write=True, bounded=True) as s:
         check(s.role, "platform.module.manage")
-        await fresh(svc, request, principal)
+        current = await fresh(svc, request, principal)
         op = await operation(s, identifier)
         require(
             op["status"] == "PENDING"
@@ -422,8 +482,12 @@ async def apply(
         require(now < op["deadline"], 409, "Operation requires explicit recovery")
         registry = await svc.module_registry(s.connection)
         require(registry.fingerprint == op["release_fingerprint"], 409, "Deployment changed")
+        if op["action"] in {"update", "uninstall"}:
+            from busiimu_platform.module_engine.maintenance import recent
+
+            recent(current)
         changes = await items(s, identifier)
-        if op["action"] != "suspend":
+        if op["action"] not in {"suspend", "uninstall"}:
             entitled(svc, [i["module_name"] for i in changes])
         by_name = {i["module_name"]: i for i in changes}
         for name in op["plan"]["setup_order"]:
@@ -445,7 +509,12 @@ async def apply(
                 "Deployment changed",
             )
             package.manifest.validate_configuration(desired["configuration"])
-            if op["action"] in {"activate", "suspend"}:
+            if op["action"] == "uninstall":
+                from busiimu_platform.module_engine.maintenance import dependents
+
+                await dependents(s, op["target"])
+                state = "UNINSTALLED" if name == op["target"] else item["prior"]["state"]
+            elif op["action"] in {"activate", "suspend"}:
                 from busiimu_platform.module_engine import transitions
 
                 state = await transitions.apply(svc, s, registry, op["action"], item)
@@ -483,8 +552,25 @@ async def apply(
                     )
                 state = (
                     item["prior"]["state"]
-                    if item["prior"] and item["prior"]["state"] in {"INSTALLED", "SUSPENDED"}
+                    if item["prior"]
+                    and item["prior"]["state"] in {"INSTALLED", "SUSPENDED", "ACTIVE"}
                     else "INSTALLED"
+                )
+            if op["action"] == "update" or (
+                item["prior"]
+                and item["prior"]["state"] == "UNINSTALLED"
+                and item["prior"]["version"] is not None
+            ):
+                from busiimu_platform.module_engine.access import eligible
+
+                require(
+                    await eligible(
+                        s,
+                        package,
+                        {"id": item["installation_id"], "configuration": desired["configuration"]},
+                    ),
+                    409,
+                    "Retained module data is not eligible",
                 )
             await s.connection.execute(
                 text("""UPDATE module_engine.installations
@@ -543,6 +629,8 @@ async def apply(
             "version": target["version"],
             "revision": target["revision"],
         }
+        if op["action"] == "uninstall":
+            result["data_retained"] = True
         await s.connection.execute(
             text("""UPDATE module_engine.operations SET status='SUCCEEDED',
             revision=revision+1,completed_at=clock_timestamp(),http_status=:http,
