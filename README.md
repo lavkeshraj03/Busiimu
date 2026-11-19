@@ -8,6 +8,8 @@ Phase 0 was approved on 17 November 2026. Phase 1 is implemented and all four ho
 
 Phase 2 implements server sessions, verified accounts, organizations, memberships, permissions, invitations, audit history and encrypted SMTP delivery. See [Phase 2 verification status](docs/development/PHASE_2_STATUS.md). Live email delivery is disabled; the user selected controlled SMTP verification. Module installation and business applications remain later milestones. This is not Core Platform v0.1 yet.
 
+Phase 3 starts with the [module engine plan and design package](docs/development/PHASE_3_PLAN.md): a proposed manifest schema, dependency/version rules, tenant lifecycle and recovery, permissions, API/UI contracts and acceptance checks. These are design artifacts; the module engine is not implemented yet. The first implementation slice is 3A: manifest validation, trusted registry and dependency planning.
+
 ## Local startup
 
 Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified both on a clean GitHub Linux runner and locally on this Mac (ARM64), including migrations and restart persistence.
@@ -25,6 +27,7 @@ Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web opens 
 
 ## Documentation
 
+- [Phase 3 module engine plan](docs/development/PHASE_3_PLAN.md)
 - [Phase 2 implementation plan](docs/development/PHASE_2_PLAN.md)
 
 - [Setup, checks and troubleshooting](docs/development/LOCAL_SETUP.md)
