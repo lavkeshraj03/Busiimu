@@ -1,6 +1,6 @@
 # Phase 3 proposed module API and browser contract
 
-Date: 19 November 2026. Status: design only. These endpoints and permissions are not implemented yet. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
+Date: 19 November 2026. Status: full-phase design. The installation/configuration/recovery subset is implemented in [PHASE_3B_API.md](PHASE_3B_API.md); activation/business APIs, update/uninstall and UI remain planned. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
 
 ## Permissions
 

@@ -161,14 +161,17 @@ def test_controlled_smtp_identity_and_reset(platform):
         == 400
     )
     anonymous = factory()
+    # Compete on the proof with independent pre-sessions. A signed-in contender
+    # may correctly lose its session before CSRF validation when the other wins.
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(
             pool.map(
                 lambda c: mutate(c, "auth/email-verifications", {"token": proof}).status_code,
-                [client, anonymous],
+                [factory(), anonymous],
             )
         )
     assert sorted(results) == [204, 400]
+    assert client.get("/api/v1/auth/session").status_code == 401
     assert mutate(client, "auth/email-verifications", {"token": proof}).status_code == 400
     assert mutate(client, "auth/login", body).status_code == 200
     other = factory()

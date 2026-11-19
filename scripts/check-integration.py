@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 API = ROOT / "services/platform-api"
+VENV = Path(os.environ.get("BUSIIMU_TEST_VENV", str(API / ".venv")))
 
 
 def free_port():
@@ -123,14 +124,14 @@ def main():
                 ["sh", str(ROOT / "infrastructure/postgres/01-runtime-role.sh")],
                 env=env,
             )
-            alembic = str(API / ".venv/bin/alembic")
-            pytest = str(API / ".venv/bin/pytest")
+            alembic = str(VENV / "bin/alembic")
+            pytest = str(VENV / "bin/pytest")
             run([alembic, "upgrade", "head"], env=env)
-            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
+            run([str(VENV / "bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([alembic, "upgrade", "head"], env=env)
-            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
+            run([str(VENV / "bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([pytest, "-m", "integration", "-q"], env=env)
-            run([str(API / ".venv/bin/python"),str(ROOT / "scripts/check-backup.py")],env=env)
+            run([str(VENV / "bin/python"),str(ROOT / "scripts/check-backup.py")],env=env)
             env.pop("RUN_BROWSER", None)
             run(
                 [str(pg_bin / "pg_ctl"), "-D", str(data), "-m", "fast", "-w", "restart"]
@@ -138,7 +139,7 @@ def main():
             run([pytest, "-m", "integration", "-q"], env=env)
             run([alembic, "downgrade", "base"], env=env)
             run([alembic, "upgrade", "head"], env=env)
-            run([str(API / ".venv/bin/python"), "-m", "busiimu_platform.provision"], env=env)
+            run([str(VENV / "bin/python"), "-m", "busiimu_platform.provision"], env=env)
             run([pytest, "-m", "integration", "-q"], env=env)
             print(
                 "PASS: clean/repeated upgrade, least privilege, real dependency failures, restart persistence and baseline recovery."

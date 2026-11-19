@@ -68,7 +68,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     app = FastAPI(
         title="Busiimu Platform API",
         version=PLATFORM_VERSION,
-        description="Phase 2 identity, organizations, memberships and audit.",
+        description="Identity, organizations, audit and tenant module installation.",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
@@ -77,11 +77,13 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     app.state.module_registry = builtin_registry()
     if platform_services is not None:
         from busiimu_platform.identity.routes import router as identity_router
+        from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
 
         app.state.services = platform_services
         app.include_router(identity_router)
         app.include_router(tenancy_router)
+        app.include_router(module_router)
 
     app.add_middleware(
         CORSMiddleware,
@@ -194,11 +196,28 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         healthy = await (readiness or dependencies.readiness)()
         if healthy and platform_services is not None:
             healthy = await platform_services.identity_ready()
+            if healthy:
+                try:
+                    await platform_services.module_registry()
+                except Exception:
+                    healthy = False
         if not healthy:
             return error_response(request, 503, "dependencies_unavailable", "Service is not ready")
         return Health(status="ok")
 
     from sqlalchemy.exc import IntegrityError, OperationalError
+
+    from busiimu_platform.module_engine.errors import ModuleEngineError
+
+    @app.exception_handler(ModuleEngineError)
+    async def module_error(request: Request, exception: ModuleEngineError) -> JSONResponse:
+        status = (
+            422
+            if exception.code
+            in {"invalid_configuration", "unknown_module", "invalid_version", "invalid_constraint"}
+            else 409
+        )
+        return error_response(request, status, exception.code, str(exception))
 
     @app.exception_handler(IntegrityError)
     async def conflict(request: Request, exception: IntegrityError) -> JSONResponse:

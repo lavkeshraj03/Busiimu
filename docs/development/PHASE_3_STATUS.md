@@ -1,16 +1,16 @@
 # Phase 3 implementation status
 
-Date: 19 November 2026. The user authorized slice 3A; the complete module engine is not implemented yet.
+Date: 19 November 2026. The user authorized 3A and then the next installation slice, 3B. The complete module engine is not implemented yet.
 
 ## Implemented: 3A contract, registry and planning
 
 - Bounded UTF-8/JSON parsing rejects duplicate keys, non-finite numbers, excessive depth and oversized input; errors do not echo payloads.
 - Packaged Draft 2020-12 schema validates offline, with semantic namespace/reference/configuration/version/step-lineage checks. The documentation and packaged schema are guarded against drift by a test.
-- Immutable, explicitly compiled registrations bind manifests, package artifacts, real handler code, routes and schema availability facts. No import/download/SQL from a manifest is executed. The built-in API catalogue is deliberately empty until real module handlers/tables are delivered.
+- Immutable, explicitly compiled registrations bind manifests, package artifacts, real handler code, routes and schema availability facts. No import/download/SQL from a manifest is executed. The isolated 3A registry is empty; the migrated 3B release provider publishes the compiled Workspace Notes package only after checking schema facts.
 - Deterministic bounded backtracking resolves required and selected optional edges, detects cycles, preserves exact installed locks, validates snapshots and blocks unsafe dependency updates. Organization-bound plan hashes cover release identity and current state; they confer no authority.
 - Plans expose dependency-before-dependent setup order, exact digests, configuration/defaults, lock changes, unapplied steps, grant changes and retained-data semantics. Planning executes no setup or business handler.
 
-No installation tables, tenant lifecycle APIs, module permission grants, note handlers or installed-module UI were added. Phase 2 authentication/authorization remains in force. Live SMTP stays disabled as previously requested.
+That slice added no installation tables or lifecycle/UI behavior. The following 3B section records the subsequent runtime work. Phase 2 authentication/authorization remains in force. Live SMTP stays disabled as previously requested.
 
 ## Local verification
 
@@ -27,6 +27,20 @@ Runtime dependencies are explicit and locked: jsonschema 4.26.0, referencing 0.3
 
 The implementation PR must pass backend, frontend, integration and containers on its exact final head and unchanged base before merge. Main must pass again after merge. Existing integration CI retains real PostgreSQL/Redis, controlled SMTP, the Phase 2 browser journey, backup restore and Compose/restart/image/secret checks. [Implementation PR #6](https://github.com/lavkeshraj03/Busiimu/pull/6) records the final head, CI run links, merge and post-merge main verification. Local unit results alone do not establish this hosted gate.
 
-## Next slice: 3B
+## Implemented: 3B tenant installation and recovery
 
-Implement tenant installation metadata and FORCE RLS, durable idempotent intents, tenant-scoped setup transactions and auditable failure/recovery. Add lifecycle authorization with the first operation endpoint. Begin real demo-module handlers/schema only as those transactions become testable. Continue with 3C activation/permissions/navigation, 3D safe update/uninstall and 3E the complete module UI/journey according to PHASE_3_PLAN.md.
+- Migrations 0003/0004 add five engine and two Workspace Notes tenant tables, FORCE RLS, composite tenant-inclusive references, narrow grants and migration-owned schema availability markers. Existing Phase 2 rows survive forward upgrade.
+- Verified catalogue, member-readable tenant status, Owner-only configuration/plans/commands/operation history/recovery, CSRF, optimistic revisions and release-bound previews. The browser proxy permits the catalogue through its existing fixed destination.
+- Durable intent and reservation, synchronous bounded apply, atomic setup/step lineage/dependency locks/state/success audit, separate authorized failure recording and linked explicit recovery. Historical receipts never rerun setup; revoked actors leave pending intents for the current Owner.
+- Real Workspace Notes 0.1.0 tenant setup creates one retained workspace. Navigation is disabled and installation ends INSTALLED. Business HTTP APIs and activation commands are not exposed in this slice.
+- Explicit local/test demonstration entitlement; disabled by default and rejected in staging/production. No live email delivery enabled.
+
+### 3B verification
+
+Local checks currently passed: 118 backend units, strict mypy on 36 source files, and 50 real integration tests on clean/repeated upgrade, restart and disposable downgrade/rebuild (the optional browser case is skipped in these local database runs). Coverage includes Owner/Admin/Member denials, stale plans, CSRF, configuration validation, cross-tenant runtime SQL and composite FKs, lost responses, concurrent duplicate keys, setup/audit rollback, revocation/ownership changes, failed configuration restoration and atomic synthetic dependency closure. Backup restore verifies nonempty module and note SQL witnesses and all 12 tenant FORCE RLS tables; the witnesses are disposable fixtures, not a claim that business HTTP routes are enabled.
+
+Frontend lint/format/type checks, 17 tests and the production build passed using locked dependencies in a temporary source copy. The API wheel includes both JSON resources and matches its source release fingerprint outside the checkout. Local additive migrations preserved Phase 2 identity/organization/audit row counts; the rebuilt API and existing services are healthy. Complete diff review and all seven Git-guard tests passed. [Implementation PR #7](https://github.com/lavkeshraj03/Busiimu/pull/7) records the exact final head/base, hosted backend/frontend/integration/containers checks, merge and post-merge main verification. Consult its current evidence for the hosted release gate; local results alone do not establish it.
+
+## Next slice: 3C
+
+Implement activation/suspension, registered business permission grants, dependency eligibility checks and Workspace Notes HTTP access. Then complete 3D safe update/uninstall and 3E the module UI/journey. Do not claim the full Phase 3 gate before all slices pass.

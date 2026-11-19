@@ -33,3 +33,5 @@ Read docs/development/PHASE_2_PLAN.md and its linked auth, database, API and thr
 ## Phase 3 scope
 
 The user authorized Phase 3A implementation on 19 November 2026. See docs/development/PHASE_3_PLAN.md, docs/modules/MANIFEST.md and docs/development/PHASE_3_STATUS.md. ADR-003 already governs trusted deployed packages and tenant activation. Phase 3A covers parsing, semantic validation, compiled inventory and dependency planning; tenant installation/database/lifecycle/UI work belongs to later slices. Example manifests must not be published as trusted runtime modules without real compiled handlers and verified schema availability.
+
+Phase 3B installation/configuration/recovery was authorized by the user’s next-slice instruction on 19 November 2026. See docs/contracts/PHASE_3B_API.md and PHASE_3_STATUS.md. Keep installs inactive; activation/business routes, update/uninstall and module UI remain 3C–3E. Live SMTP remains disabled.

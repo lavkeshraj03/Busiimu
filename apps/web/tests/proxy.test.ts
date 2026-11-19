@@ -2,6 +2,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { forward } from "../lib/proxy";
 afterEach(() => vi.unstubAllGlobals());
 describe("same-origin API boundary", () => {
+  it("forwards the verified module catalogue through the fixed API destination", async () => {
+    const fetcher = vi.fn(async () => Response.json({ packages: [] }));
+    vi.stubGlobal("fetch", fetcher);
+    const response = await forward(
+      new Request("http://localhost:3000/api/v1/module-catalogue"),
+      ["module-catalogue"],
+      "http://platform-api:8000",
+    );
+    expect(response.status).toBe(200);
+    const [url] = fetcher.mock.calls[0] as unknown as [URL];
+    expect(String(url)).toBe(
+      "http://platform-api:8000/api/v1/module-catalogue",
+    );
+  });
   it("forwards fixed destination, cookies, CSRF and multiple Set-Cookie headers", async () => {
     const fetcher = vi.fn(async () => {
       const headers = new Headers({

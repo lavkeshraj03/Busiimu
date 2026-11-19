@@ -9,9 +9,10 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
 from busiimu_platform.config import PlatformSettings
+from busiimu_platform.module_engine.registry import Registry
 from busiimu_platform.security import Passwords
 
 
@@ -47,6 +48,25 @@ class Services:
             return True
         except (SQLAlchemyError, TimeoutError):
             return False
+
+    async def module_registry(self, connection: AsyncConnection | None = None) -> Registry:
+        from busiimu_platform.module_engine.release import release_registry
+
+        if connection is None:
+            async with self.tenancy.connect() as owned:
+                return await self.module_registry(owned)
+        revisions: list[str] = list(
+            (
+                await connection.execute(
+                    text("SELECT revision FROM platform.module_schema_revisions")
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if not {"0003_module_engine", "0004_workspace_notes"} <= set(revisions):
+            raise HTTPException(503, "Module schema is unavailable")
+        return release_registry(frozenset(revisions))
 
     async def close(self) -> None:
         await self.redis.aclose()

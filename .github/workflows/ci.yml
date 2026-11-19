@@ -122,7 +122,7 @@ jobs:
       - name: Restore disposable backup and verify data/policies
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
-        run: python scripts/check-backup.py
+        run: uv run --project services/platform-api --frozen python scripts/check-backup.py
       - name: Rehearse baseline downgrade and upgrade on disposable database
         working-directory: services/platform-api
         run: |

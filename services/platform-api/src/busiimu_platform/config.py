@@ -65,6 +65,7 @@ class PlatformSettings(Settings):
     reauth_seconds: int = Field(default=300, ge=30)
     pre_session_seconds: int = Field(default=600, ge=60)
     mail_delivery_enabled: bool = False
+    module_entitlement_policy: Literal["disabled", "development"] = "disabled"
 
     @field_validator("identity_database_url")
     @classmethod
@@ -84,6 +85,11 @@ class PlatformSettings(Settings):
     def validate_security(self) -> None:
         from cryptography.fernet import Fernet
 
+        if self.module_entitlement_policy == "development" and self.app_env not in {
+            "local",
+            "test",
+        }:
+            raise ValueError("Development module entitlements require local/test environment")
         try:
             for key in self.outbox_keys.get_secret_value().split(","):
                 Fernet(key.encode())
