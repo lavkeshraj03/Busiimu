@@ -1,6 +1,6 @@
 # Contract conventions
 
-Status: accepted conventions, 17 November 2026. API implementation status is documented separately; event and module contracts are future milestones.
+Status: accepted conventions, 17 November 2026. API implementation status is documented separately. Phase 3A implements module manifest validation/registry/planning; module lifecycle execution and event delivery remain later milestones.
 
 ## API
 

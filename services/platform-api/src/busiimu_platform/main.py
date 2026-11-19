@@ -14,7 +14,9 @@ from starlette.responses import JSONResponse, Response
 
 from busiimu_platform.config import PlatformSettings, Settings
 from busiimu_platform.dependencies import Dependencies
+from busiimu_platform.module_engine.release import builtin_registry
 from busiimu_platform.observability import configure_logging
+from busiimu_platform.version import PLATFORM_VERSION
 
 logger = logging.getLogger("busiimu.request")
 REQUEST_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -65,13 +67,14 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
 
     app = FastAPI(
         title="Busiimu Platform API",
-        version="0.1.0-dev",
+        version=PLATFORM_VERSION,
         description="Phase 2 identity, organizations, memberships and audit.",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
         lifespan=lifespan,
     )
+    app.state.module_registry = builtin_registry()
     if platform_services is not None:
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
