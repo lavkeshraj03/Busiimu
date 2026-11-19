@@ -16,15 +16,16 @@ No installation tables, tenant lifecycle APIs, module permission grants, note ha
 
 - 93 module-engine contract/registry/resolver tests, including duplicate-key/size/depth failures, unsupported manifests, semantic failures, a backtracking diamond, optional cycles, graph/search limits, pinned dependencies, stale snapshots, updates and plan hashes.
 - 116 configured backend unit tests passed (93 new plus the existing 23); integration tests were deselected for this local unit run. One existing Starlette/httpx deprecation warning remains.
-- Strict mypy passed for 33 application source files; Ruff lint/format checks passed.
+- Strict mypy passed for 33 application source files; Ruff lint/format checks and all seven local Git-guard tooling tests passed.
 - Locked runtime dependency audit passed with no known vulnerabilities.
 - The built wheel includes the contract resource and yields the same built-in release fingerprint outside the checkout. Compiled-handler hashes were checked across process hash seeds and changed file/line metadata.
+- The rebuilt local API image loads the schema and empty registry; API/web/PostgreSQL/Redis are healthy. No migration was applied for 3A.
 
 Runtime dependencies are explicit and locked: jsonschema 4.26.0, referencing 0.37.0 and semver 3.1.2; JSON Schema type stubs are development-only. New checks used a clean temporary environment because macOS had offloaded some existing virtual-environment files. This did not alter application settings or database data.
 
 ## Hosted release gate
 
-The implementation PR must pass backend, frontend, integration and containers on its exact final head and unchanged base before merge. Main must pass again after merge. Existing integration CI retains real PostgreSQL/Redis, controlled SMTP, the Phase 2 browser journey, backup restore and Compose/restart/image/secret checks. Record actual PR/main run links when available; local unit results alone do not establish this hosted gate.
+The implementation PR must pass backend, frontend, integration and containers on its exact final head and unchanged base before merge. Main must pass again after merge. Existing integration CI retains real PostgreSQL/Redis, controlled SMTP, the Phase 2 browser journey, backup restore and Compose/restart/image/secret checks. [Implementation PR #6](https://github.com/lavkeshraj03/Busiimu/pull/6) records the final head, CI run links, merge and post-merge main verification. Local unit results alone do not establish this hosted gate.
 
 ## Next slice: 3B
 

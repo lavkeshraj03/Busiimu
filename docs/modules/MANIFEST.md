@@ -87,7 +87,7 @@ Contract tests now cover these structural and semantic cases; see ../development
 
 ## Runtime library boundary
 
-Implementation lives in services/platform-api/src/busiimu_platform/module_engine. parse_manifest accepts bounded bytes and returns an immutable Manifest with copied document/default views. Registry accepts explicit Registration values created by trusted release code, including actual top-level Python handler references, immutable package artifact bytes, matching compiled routes and verified schema-revision facts. Handlers cannot capture closures/default argument state. Their code identity is independent of file paths, line tables and process hash-seed ordering; handlers are never executed during validation or resolution.
+Implementation lives in services/platform-api/src/busiimu_platform/module_engine. parse_manifest accepts bounded bytes and returns an immutable Manifest with copied document/default views. Registry accepts explicit Registration values created by trusted release code, including actual plain Python handler references, immutable package artifact bytes, matching compiled routes and verified schema-revision facts. Handlers cannot capture closures/default argument state. Their code identity is independent of file paths, line tables and process hash-seed ordering; handlers are never executed during validation or resolution.
 
 Registry construction keeps version-specific bindings. Versions of the same module may share permission/capability IDs and routes, while retaining per-version grants/implementations; unrelated modules cannot claim those namespaces. A previous package-digest baseline can reject changed published artifacts, and installed snapshots always verify their exact manifest/package digests against this release.
 
