@@ -1,6 +1,6 @@
 # Phase 3 — module engine implementation plan
 
-Date: 19 November 2026. Status: Phase 3A implemented following the user's authorization on 19 November 2026; slice 3B implemented on its feature branch; slices 3C–3E remain planned. See PHASE_3_STATUS.md for validation/release evidence. ADR-003 already accepts trusted deployed modules, tenant activation, dependency locking and data retention on uninstall. This package specifies that decision; it does not mark a new ADR accepted.
+Date: 19 November 2026. Status: Phase 3A implemented following the user's authorization on 19 November 2026; slice 3B implemented; slices 3C–3E remain planned. See PHASE_3_STATUS.md for validation/release evidence. ADR-003 already accepts trusted deployed modules, tenant activation, dependency locking and data retention on uninstall. This package specifies that decision; it does not mark a new ADR accepted.
 
 ## Starting point before Phase 3A
 
