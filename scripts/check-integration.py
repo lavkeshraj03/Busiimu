@@ -137,6 +137,7 @@ def main():
                 [str(pg_bin / "pg_ctl"), "-D", str(data), "-m", "fast", "-w", "restart"]
             )
             run([pytest, "-m", "integration", "-q"], env=env)
+            run([str(VENV / "bin/python"), str(ROOT / "scripts/reset-integration-data.py")], env=env)
             run([alembic, "downgrade", "base"], env=env)
             run([alembic, "upgrade", "head"], env=env)
             run([str(VENV / "bin/python"), "-m", "busiimu_platform.provision"], env=env)

@@ -139,3 +139,9 @@ Fresh checkouts use `python3 scripts/configure-local.py`, which generates distin
 After building the updated API image, run `docker compose run --rm migrate` before restarting the API. Migrations add schema without changing Phase 2 data. Existing `.env` files need an explicit `MODULE_ENTITLEMENT_POLICY=development` to enable the allowlisted local demo; the default is disabled. Keep this policy out of staging/production. The migration job uses its existing restricted-role provisioning step. Never downgrade a data-bearing development database to test recovery; use the disposable integration helper.
 
 The new API endpoints are described in [PHASE_3B_API.md](../contracts/PHASE_3B_API.md). A successful install is inactive. Module screens and activation commands arrive in later slices; no real SMTP relay is needed for controlled tests. `BUSIIMU_TEST_VENV=/absolute/path/to/venv python3 scripts/check-integration.py` can select a clean verification environment if macOS offloads the checkout virtual environment.
+
+## Phase 3C activation and access
+
+Rebuild the API and apply `docker compose run --rm migrate` before restarting it; readiness requires migration 0005. Existing module data is preserved. Owner lifecycle commands now include explicit activate/suspend. Workspace Notes APIs require ACTIVE state, valid current permissions/entitlement and healthy required dependencies. See [3C API](../contracts/PHASE_3C_API.md). Module screens are still planned for 3E.
+
+The disposable browser harness accepts `BUSIIMU_TEST_VENV` and `BUSIIMU_TEST_WEB` absolute paths for clean temporary environments when macOS offloads dependencies. Build that web source copy first, use Node 24 on PATH, and set RUN_BROWSER=1 (plus BROWSER_EXECUTABLE for an existing local Chrome). Browser SMTP is confined to a random loopback port and the test database; no live mail settings are needed.

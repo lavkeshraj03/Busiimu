@@ -67,6 +67,37 @@ async function request(
     data: body,
   });
 }
+async function moduleCommand(
+  context: BrowserContext,
+  tenant: string,
+  action: string,
+  configuration?: object,
+) {
+  const command = {
+    action,
+    module_name: "workspace_notes",
+    ...(configuration ? { configuration } : {}),
+  };
+  const preview = await request(
+    context,
+    `organizations/${tenant}/module-plans`,
+    command,
+  );
+  expect(preview.status()).toBe(200);
+  const { plan_hash, release_fingerprint, expected_revision } =
+    await preview.json();
+  const applied = await request(
+    context,
+    `organizations/${tenant}/module-operations`,
+    {
+      ...command,
+      plan_hash,
+      release_fingerprint,
+      expected_revision,
+    },
+  );
+  expect(applied.status()).toBe(action === "install" ? 201 : 200);
+}
 test("verified accounts, two organizations, invitations, stale membership, audit and password reset", async ({
   browser,
 }) => {
@@ -138,6 +169,52 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         )
       ).status(),
     ).toBe(403);
+    // Exercise the installed backend through the actual authenticated web proxy.
+    expect((await a.request.get("/api/v1/module-catalogue")).status()).toBe(
+      200,
+    );
+    await moduleCommand(a, tenantA, "install");
+    await moduleCommand(b, tenantB, "install");
+    expect(
+      (
+        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).status(),
+    ).toBe(404);
+    await moduleCommand(a, tenantA, "activate");
+    expect(
+      (
+        await request(a, `organizations/${tenantA}/workspace-notes`, {
+          title: "Browser note",
+          body: "Plain text",
+        })
+      ).status(),
+    ).toBe(201);
+    expect(
+      (
+        await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).status(),
+    ).toBe(200);
+    expect(
+      (
+        await b.request.get(`/api/v1/organizations/${tenantB}/workspace-notes`)
+      ).status(),
+    ).toBe(404);
+    expect(
+      (
+        await request(b, `organizations/${tenantA}/workspace-notes`, {
+          title: "Denied member",
+          body: "",
+        })
+      ).status(),
+    ).toBe(403);
+    expect(
+      (
+        await request(b, `organizations/${tenantA}/module-plans`, {
+          action: "suspend",
+          module_name: "workspace_notes",
+        })
+      ).status(),
+    ).toBe(403);
     // Separate tabs retain their explicit organization selectors.
     const tab = await b.newPage();
     await tab.goto(`/organizations/${tenantB}/settings`);
@@ -157,12 +234,42 @@ test("verified accounts, two organizations, invitations, stale membership, audit
       .fill("Browser organization A updated");
     await member.getByRole("button", { name: "Save settings" }).click();
     await expect(member.getByRole("status")).toContainText("Settings saved");
+    expect(
+      (
+        await request(b, `organizations/${tenantA}/workspace-notes`, {
+          title: "Admin note",
+          body: "",
+        })
+      ).status(),
+    ).toBe(201);
+    await moduleCommand(a, tenantA, "suspend");
+    expect(
+      (
+        await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
+      ).status(),
+    ).toBe(404);
+    await moduleCommand(a, tenantA, "configure", { maximum_body_length: 100 });
+    await moduleCommand(a, tenantA, "activate");
+    expect(
+      (
+        await (
+          await b.request.get(
+            `/api/v1/organizations/${tenantA}/workspace-notes`,
+          )
+        ).json()
+      ).total,
+    ).toBe(2);
     owner.once("dialog", (dialog) => dialog.accept());
     await row.getByRole("button", { name: "Remove", exact: true }).click();
     await expect(owner.getByRole("status")).toContainText("Membership removed");
     expect(
       (
         await b.request.get(`/api/v1/organizations/${tenantA}/settings`)
+      ).status(),
+    ).toBe(404);
+    expect(
+      (
+        await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
       ).status(),
     ).toBe(404);
     await member.reload();

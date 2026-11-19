@@ -18,6 +18,11 @@ from aiosmtpd.controller import Controller
 
 pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[3]
+WEB = Path(os.environ.get("BUSIIMU_TEST_WEB", str(ROOT / "apps/web")))
+API_PYTHON = (
+    Path(os.environ.get("BUSIIMU_TEST_VENV", str(ROOT / "services/platform-api/.venv")))
+    / "bin/python"
+)
 
 
 def free_port():
@@ -80,6 +85,7 @@ def test_browser_journey():
             "BROWSER_BASE_URL": f"http://localhost:{web_port}",
             "TEST_MAIL_FILE": str(capture_file),
             "NEXT_TELEMETRY_DISABLED": "1",
+            "MODULE_ENTITLEMENT_POLICY": "development",
         }
         processes = []
         try:
@@ -87,7 +93,7 @@ def test_browser_journey():
                 commands = [
                     (
                         [
-                            str(ROOT / "services/platform-api/.venv/bin/python"),
+                            str(API_PYTHON),
                             "-m",
                             "uvicorn",
                             "busiimu_platform.main:create_app",
@@ -102,7 +108,7 @@ def test_browser_journey():
                     ),
                     (
                         [
-                            str(ROOT / "services/platform-api/.venv/bin/python"),
+                            str(API_PYTHON),
                             "-m",
                             "busiimu_platform.notifications.worker",
                         ],
@@ -118,7 +124,7 @@ def test_browser_journey():
                             "--port",
                             str(web_port),
                         ],
-                        ROOT / "apps/web",
+                        WEB,
                     ),
                 ]
                 for command, cwd in commands:
@@ -129,7 +135,7 @@ def test_browser_journey():
                 wait_for(f"http://127.0.0.1:{web_port}/login", processes[2])
                 result = subprocess.run(
                     [shutil.which("node"), "node_modules/@playwright/test/cli.js", "test"],
-                    cwd=ROOT / "apps/web",
+                    cwd=WEB,
                     env=env,
                 )
                 assert result.returncode == 0, "Browser journey failed"

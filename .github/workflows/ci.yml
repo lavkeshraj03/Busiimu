@@ -126,6 +126,7 @@ jobs:
       - name: Rehearse baseline downgrade and upgrade on disposable database
         working-directory: services/platform-api
         run: |
+          uv run --frozen python ../../scripts/reset-integration-data.py
           uv run --frozen alembic downgrade base
           uv run --frozen alembic upgrade head
           uv run --frozen python -m busiimu_platform.provision

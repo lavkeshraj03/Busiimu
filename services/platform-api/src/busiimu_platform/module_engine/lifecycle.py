@@ -180,6 +180,15 @@ async def preview(svc: Services, s: Scope, command: dict[str, Any]) -> dict[str,
                     409,
                     "Retained installation requires its original compiled package",
                 )
+    elif action in {"activate", "suspend"}:
+        from busiimu_platform.module_engine import transitions
+
+        require(old is not None, 409, "Install the module first")
+        assert old is not None
+        document = resolve(
+            registry, {name: "=" + old["version"]}, tenant_id=s.tenant_id, installed=snapshot
+        ).document()
+        return await transitions.preview(svc, s, registry, command, records, document)
     else:
         require(
             old and old["state"] in {"INSTALLED", "SUSPENDED"},
@@ -347,7 +356,12 @@ async def intent(
                     "id": installation,
                     "tenant": tenant,
                     "name": item["name"],
-                    "state": "INSTALLING" if command["action"] == "install" else "CONFIGURING",
+                    "state": {
+                        "install": "INSTALLING",
+                        "configure": "CONFIGURING",
+                        "activate": "ACTIVATING",
+                        "suspend": "SUSPENDING",
+                    }[command["action"]],
                     "revision": revision,
                     "operation": identifier,
                 },
@@ -409,7 +423,8 @@ async def apply(
         registry = await svc.module_registry(s.connection)
         require(registry.fingerprint == op["release_fingerprint"], 409, "Deployment changed")
         changes = await items(s, identifier)
-        entitled(svc, [i["module_name"] for i in changes])
+        if op["action"] != "suspend":
+            entitled(svc, [i["module_name"] for i in changes])
         by_name = {i["module_name"]: i for i in changes}
         for name in op["plan"]["setup_order"]:
             if name not in by_name:
@@ -430,42 +445,47 @@ async def apply(
                 "Deployment changed",
             )
             package.manifest.validate_configuration(desired["configuration"])
-            for handler in package.tenant_steps:
-                prior = await rows(
-                    s.connection,
-                    """SELECT checksum FROM module_engine.applied_steps
-                    WHERE tenant_id=:tenant AND installation_id=:id AND step_id=:step""",
-                    tenant=tenant,
-                    id=item["installation_id"],
-                    step=handler.identifier,
-                )
-                if prior:
-                    require(
-                        prior[0]["checksum"] == handler.digest(),
-                        409,
-                        "Setup lineage is incompatible",
+            if op["action"] in {"activate", "suspend"}:
+                from busiimu_platform.module_engine import transitions
+
+                state = await transitions.apply(svc, s, registry, op["action"], item)
+            else:
+                for handler in package.tenant_steps:
+                    prior = await rows(
+                        s.connection,
+                        """SELECT checksum FROM module_engine.applied_steps
+                        WHERE tenant_id=:tenant AND installation_id=:id AND step_id=:step""",
+                        tenant=tenant,
+                        id=item["installation_id"],
+                        step=handler.identifier,
                     )
-                    continue
-                result = handler.function(s, item["installation_id"], desired["configuration"])
-                require(inspect.isawaitable(result), 500, "Invalid compiled tenant handler")
-                await cast(Any, result)
-                await s.connection.execute(
-                    text("""INSERT INTO module_engine.applied_steps
-                    (tenant_id,installation_id,step_id,version,checksum)
-                    VALUES(:tenant,:id,:step,:version,:checksum)"""),
-                    {
-                        "tenant": tenant,
-                        "id": item["installation_id"],
-                        "step": handler.identifier,
-                        "version": desired["version"],
-                        "checksum": handler.digest(),
-                    },
+                    if prior:
+                        require(
+                            prior[0]["checksum"] == handler.digest(),
+                            409,
+                            "Setup lineage is incompatible",
+                        )
+                        continue
+                    result = handler.function(s, item["installation_id"], desired["configuration"])
+                    require(inspect.isawaitable(result), 500, "Invalid compiled tenant handler")
+                    await cast(Any, result)
+                    await s.connection.execute(
+                        text("""INSERT INTO module_engine.applied_steps
+                        (tenant_id,installation_id,step_id,version,checksum)
+                        VALUES(:tenant,:id,:step,:version,:checksum)"""),
+                        {
+                            "tenant": tenant,
+                            "id": item["installation_id"],
+                            "step": handler.identifier,
+                            "version": desired["version"],
+                            "checksum": handler.digest(),
+                        },
+                    )
+                state = (
+                    item["prior"]["state"]
+                    if item["prior"] and item["prior"]["state"] in {"INSTALLED", "SUSPENDED"}
+                    else "INSTALLED"
                 )
-            state = (
-                item["prior"]["state"]
-                if item["prior"] and item["prior"]["state"] in {"INSTALLED", "SUSPENDED"}
-                else "INSTALLED"
-            )
             await s.connection.execute(
                 text("""UPDATE module_engine.installations
                 SET version=:version,manifest_digest=:manifest,package_digest=:package,
@@ -485,34 +505,35 @@ async def apply(
             )
         # Insert dependency locks after the complete closure exists. All writes share this TX.
         all_records = {r["module_name"]: r for r in await installations(s)}
-        for item in changes:
-            await s.connection.execute(
-                text("""DELETE FROM module_engine.dependency_locks
-                WHERE tenant_id=:tenant AND installation_id=:id"""),
-                {"tenant": tenant, "id": item["installation_id"]},
-            )
-            for lock in item["desired"]["locks"]:
-                dependency = all_records[lock["name"]]
-                require(
-                    dependency["version"] == lock["version"]
-                    and dependency["package_digest"] == lock["package_digest"]
-                    and dependency["state"] in {"INSTALLED", "SUSPENDED", "ACTIVE"},
-                    409,
-                    "Dependency reservation changed",
-                )
+        if op["action"] not in {"activate", "suspend"}:
+            for item in changes:
                 await s.connection.execute(
-                    text("""INSERT INTO module_engine.dependency_locks
-                    (tenant_id,installation_id,dependency_id,version,package_digest,kind)
-                    VALUES(:tenant,:id,:dependency,:version,:digest,:kind)"""),
-                    {
-                        "tenant": tenant,
-                        "id": item["installation_id"],
-                        "dependency": dependency["id"],
-                        "version": lock["version"],
-                        "digest": lock["package_digest"],
-                        "kind": lock["kind"],
-                    },
+                    text("""DELETE FROM module_engine.dependency_locks
+                    WHERE tenant_id=:tenant AND installation_id=:id"""),
+                    {"tenant": tenant, "id": item["installation_id"]},
                 )
+                for lock in item["desired"]["locks"]:
+                    dependency = all_records[lock["name"]]
+                    require(
+                        dependency["version"] == lock["version"]
+                        and dependency["package_digest"] == lock["package_digest"]
+                        and dependency["state"] in {"INSTALLED", "SUSPENDED", "ACTIVE"},
+                        409,
+                        "Dependency reservation changed",
+                    )
+                    await s.connection.execute(
+                        text("""INSERT INTO module_engine.dependency_locks
+                        (tenant_id,installation_id,dependency_id,version,package_digest,kind)
+                        VALUES(:tenant,:id,:dependency,:version,:digest,:kind)"""),
+                        {
+                            "tenant": tenant,
+                            "id": item["installation_id"],
+                            "dependency": dependency["id"],
+                            "version": lock["version"],
+                            "digest": lock["package_digest"],
+                            "kind": lock["kind"],
+                        },
+                    )
         target = all_records[op["target"]]
         result = {
             "operation_id": str(identifier),
@@ -647,6 +668,7 @@ async def recover(
         )
         registry = await svc.module_registry(s.connection)
         recovery_id = uuid4()
+        restorations = []
         for item in changes:
             require(item["current_operation"] == identifier, 409, "Reservation changed")
             prior = item["prior"]
@@ -669,8 +691,21 @@ async def recover(
                 )
                 package.manifest.validate_configuration(prior["configuration"])
                 restored = prior
-                # 3B has no activation command. Never restore an active capability speculatively.
-                state = "SUSPENDED" if prior["state"] == "ACTIVE" else prior["state"]
+                if prior["state"] == "ACTIVE":
+                    from busiimu_platform.module_engine.transitions import restore_active
+
+                    state = await restore_active(svc, s, registry, item["module_name"], prior)
+                else:
+                    state = prior["state"]
+            restorations.append(
+                {
+                    "module_name": item["module_name"],
+                    "state": state,
+                    "reason": "activation_ineligible"
+                    if prior and prior["state"] == "ACTIVE" and state == "SUSPENDED"
+                    else None,
+                }
+            )
             await s.connection.execute(
                 text("""UPDATE module_engine.installations SET
                 version=:version,manifest_digest=:manifest_digest,package_digest=:package_digest,
@@ -689,6 +724,7 @@ async def recover(
             "operation_id": str(recovery_id),
             "parent_operation_id": str(identifier),
             "action": "recover",
+            "restorations": restorations,
             "module_name": op["target"],
             "status": "SUCCEEDED",
         }

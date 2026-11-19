@@ -1,6 +1,6 @@
 # Phase 3 implementation status
 
-Date: 19 November 2026. The user authorized 3A and then the next installation slice, 3B. The complete module engine is not implemented yet.
+Date: 19 November 2026. The user authorized 3A, then installation slice 3B and activation/access slice 3C. The complete module engine is not implemented yet.
 
 ## Implemented: 3A contract, registry and planning
 
@@ -41,6 +41,21 @@ Local checks currently passed: 118 backend units, strict mypy on 36 source files
 
 Frontend lint/format/type checks, 17 tests and the production build passed using locked dependencies in a temporary source copy. The API wheel includes both JSON resources and matches its source release fingerprint outside the checkout. Local additive migrations preserved Phase 2 identity/organization/audit row counts; the rebuilt API and existing services are healthy. Complete diff review and all seven Git-guard tests passed. [Implementation PR #7](https://github.com/lavkeshraj03/Busiimu/pull/7) records the exact final head/base, hosted backend/frontend/integration/containers checks, merge and post-merge main verification. Consult its current evidence for the hosted release gate; local results alone do not establish it.
 
-## Next slice: 3C
+## Implemented: 3C activation and business access
 
-Implement activation/suspension, registered business permission grants, dependency eligibility checks and Workspace Notes HTTP access. Then complete 3D safe update/uninstall and 3E the module UI/journey. Do not claim the full Phase 3 gate before all slices pass.
+- Migration 0005 extends durable actions/states without rewriting installation/configuration/note data. Activation/suspension use the same Owner checks, organization locks, release-bound previews, durable receipts and atomic success audit as installation.
+- Exact package/configuration/step lineage, entitlement, active required-dependency closure and compiled eligibility checks guard activation and every note request. Active required dependents block suspension; optional absence does not block the base capability. No positive authority cache is introduced.
+- Registered immutable business permission definitions supplement the existing platform catalogue. Owner/Admin can create, all active members can read, and lifecycle management stays Owner-only. Effective capabilities/navigation are filtered from current backend state.
+- Paginated plain-text note reads and idempotent creation are exposed through explicit Workspace Notes HTTP adapters. Note insert, identifier receipt and audit commit together; changed-role or suspended callers cannot replay a previous create to bypass access checks.
+- Shared organization locks protect reads; existing update locks serialize writes with suspension and membership changes. Recovery restores ACTIVE only while current eligibility holds; otherwise it returns SUSPENDED and a safe restoration reason.
+- The published 0.1.0 package/manifest remain byte-for-byte unchanged and are guarded by regression hashes. Its navigation stays disabled until real module screens ship. HTTP pagination is release-owned module code and handles more than 100 retained notes.
+
+### 3C verification
+
+120 backend units and strict mypy on 39 source files passed, with Ruff lint/format checks. The full disposable suite passed 75 database/API integration cases plus the real Chrome/browser-proxy journey, followed by restart and downgrade/rebuild reruns. This includes 3B data/identity/package preservation across migration 0005, required/optional dependency behavior, stale activation previews, revoked sessions, Member/Admin grants and removed membership, concurrent suspension/write, note/audit rollback, retained reactivation and safe recovery. Nonempty backup restore verifies module/note witnesses and all 12 tenant FORCE RLS tables.
+
+Frontend lint/format/types and 17 tests passed using a clean temporary source copy. The expanded browser journey exercises actual production web proxy/cookies and controlled loopback SMTP. The API image rebuilt successfully and migration 0005 preserved local identity/organization/audit/installation/note row counts; readiness passed. The deployment wheel includes both JSON resources and the new HTTP adapters, and its release fingerprint matches outside the source checkout. All seven Git-guard tests, two destructive-fixture selection guards and the full diff self-review passed. The baseline CI rehearsal explicitly clears disposable fixtures only after the backup test; migration 0005 continues to reject incompatible retained history. [Implementation PR #8](https://github.com/lavkeshraj03/Busiimu/pull/8) records the exact final head/base, all four hosted jobs, merge and post-merge main verification. Consult its current evidence for the hosted release gate; local results alone do not establish it. Live SMTP remains disabled.
+
+## Next slice: 3D
+
+Implement supported version adapters, safe configuration/data upgrades, dependency-compatible update/uninstall and retained-data reinstall. Module screens and the full user journey remain 3E. The complete Phase 3 gate is not claimed before those slices pass.
