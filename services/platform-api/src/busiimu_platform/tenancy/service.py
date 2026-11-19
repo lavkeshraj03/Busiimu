@@ -41,6 +41,7 @@ async def scope(
     tenant_id: UUID,
     write: bool = False,
     bounded: bool = False,
+    read_lock: bool = False,
 ) -> AsyncIterator[Scope]:
     require(principal.status == "active", 403, "Verify your email before continuing")
     async with svc.tenancy.begin() as connection:
@@ -52,9 +53,12 @@ async def scope(
         membership = next((r for r in rows if r["id"] == tenant_id), None)
         require(membership, 404, "Resource not found")
         await tenant(connection, tenant_id)
-        if write:
+        if write or read_lock:
             await connection.execute(
-                text("SELECT id FROM tenancy.organizations WHERE id=:id FOR UPDATE"),
+                text(
+                    "SELECT id FROM tenancy.organizations WHERE id=:id "
+                    + ("FOR UPDATE" if write else "FOR SHARE")
+                ),
                 {"id": tenant_id},
             )
             rows = await organizations(connection, principal)

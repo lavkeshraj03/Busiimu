@@ -142,7 +142,7 @@ def test_owner_only_and_cross_tenant(platform, role):
         {"entitled": True},
         {"manifest": {}},
         {"actor_id": str(uuid4())},
-        {"action": "activate"},
+        {"action": "update"},
         {"action": "uninstall"},
     ],
 )

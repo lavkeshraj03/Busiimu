@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from pydantic import Field, model_validator
 from starlette.responses import JSONResponse
 
-from busiimu_platform.authorization.service import check
+from busiimu_platform.authorization.service import check, registered_permissions
 from busiimu_platform.identity.routes import Body, protected, services, verified
+from busiimu_platform.module_engine import access
 from busiimu_platform.module_engine import lifecycle as engine
-from busiimu_platform.module_engine.errors import ModuleEngineError
 from busiimu_platform.module_engine.manifest import canonical
 from busiimu_platform.security import Principal, require
 from busiimu_platform.services import Services
@@ -30,7 +30,7 @@ Offset = Annotated[int, Query(ge=0)]
 
 
 class PlanBody(Body):
-    action: Literal["install", "configure"]
+    action: Literal["install", "configure", "activate", "suspend"]
     module_name: Name
     target_version: str | None = Field(default=None, min_length=1, max_length=80)
     configuration: dict[str, Any] | None = None
@@ -90,18 +90,22 @@ def result(request: Request, outcome: tuple[int, dict[str, Any]]) -> JSONRespons
 
 @router.get("/module-catalogue")
 async def catalogue(svc: Service, principal: Reader) -> dict[str, Any]:
-    return (await svc.module_registry()).summary()
+    registry = await svc.module_registry()
+    return {**registry.summary(), "permission_definitions": registered_permissions(registry)}
 
 
 @router.get("/organizations/{tenant_id}/modules")
 async def module_list(
     tenant_id: UUID, svc: Service, principal: Reader, limit: Limit = 25, offset: Offset = 0
 ) -> dict[str, Any]:
-    async with scope(svc, principal, tenant_id) as s:
+    async with scope(svc, principal, tenant_id, read_lock=True, bounded=True) as s:
         check(s.role, "platform.module.read")
         found = await engine.installations(s)
         return {
-            "items": [public_installation(r) for r in found[offset : offset + limit]],
+            "items": [
+                {**public_installation(r), **await access.metadata(svc, s, r)}
+                for r in found[offset : offset + limit]
+            ],
             "limit": limit,
             "offset": offset,
             "total": len(found),
@@ -124,22 +128,10 @@ async def module(s: Scope, name: str) -> dict[str, Any]:
 async def module_status(
     tenant_id: UUID, name: Name, svc: Service, principal: Reader
 ) -> dict[str, Any]:
-    async with scope(svc, principal, tenant_id) as s:
+    async with scope(svc, principal, tenant_id, read_lock=True, bounded=True) as s:
         check(s.role, "platform.module.read")
         row = await module(s, name)
-        supported = False
-        try:
-            if row["version"] is not None:
-                package = (await svc.module_registry(s.connection)).get(name, row["version"])
-                supported = package.digest == row["package_digest"]
-        except ModuleEngineError:
-            pass
-        return {
-            **public_installation(row),
-            "supported": supported,
-            "effective_capabilities": [],
-            "navigation": [],
-        }
+        return {**public_installation(row), **await access.metadata(svc, s, row)}
 
 
 @router.get("/organizations/{tenant_id}/modules/{name}/configuration")

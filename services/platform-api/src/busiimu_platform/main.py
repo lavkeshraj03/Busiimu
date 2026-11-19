@@ -79,11 +79,13 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
+        from busiimu_platform.workspace_notes.routes import router as notes_router
 
         app.state.services = platform_services
         app.include_router(identity_router)
         app.include_router(tenancy_router)
         app.include_router(module_router)
+        app.include_router(notes_router)
 
     app.add_middleware(
         CORSMiddleware,

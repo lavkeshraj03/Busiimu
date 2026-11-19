@@ -1,6 +1,6 @@
 # Tenant module lifecycle, storage and recovery
 
-Date: 19 November 2026. Status: full Phase 3 specification implementing accepted ADR-003. Installation tables, durable operations and tenant setup/recovery are implemented in 3B; see [implemented API](../contracts/PHASE_3B_API.md). Activation, updates/uninstall and business HTTP APIs remain planned.
+Date: 19 November 2026. Status: full Phase 3 specification implementing accepted ADR-003. Installation tables, durable operations and tenant setup/recovery are implemented in 3B; see [implemented API](../contracts/PHASE_3B_API.md). Activation/suspension and business HTTP access are implemented in [3C](../contracts/PHASE_3C_API.md); updates/uninstall remain planned.
 
 ## Deployment and installation are different transactions
 

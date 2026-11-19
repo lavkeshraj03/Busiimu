@@ -1,3 +1,4 @@
+from busiimu_platform.module_engine.registry import RegisteredPackage, Registry
 from busiimu_platform.security import require
 
 PERMISSIONS = {
@@ -28,6 +29,24 @@ PERMISSIONS["owner"].add("platform.module.manage")
 
 def check(role: str, permission: str) -> None:
     require(permission in PERMISSIONS.get(role, set()))
+
+
+def module_check(role: str, package: RegisteredPackage, permission: str) -> None:
+    require(any(p.name == permission and role in p.roles for p in package.manifest.permissions))
+
+
+def registered_permissions(registry: Registry) -> list[dict[str, object]]:
+    return [
+        {
+            "module_name": package.manifest.name,
+            "version": str(package.manifest.version),
+            "permissions": [
+                {"name": p.name, "description": p.description, "default_roles": list(p.roles)}
+                for p in package.manifest.permissions
+            ],
+        }
+        for package in registry.packages
+    ]
 
 
 def may_manage(role: str, target_role: str, requested_role: str | None = None) -> None:
