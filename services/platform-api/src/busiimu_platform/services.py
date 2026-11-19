@@ -64,9 +64,13 @@ class Services:
             .scalars()
             .all()
         )
-        if not {"0003_module_engine", "0004_workspace_notes", "0005_module_lifecycle"} <= set(
-            revisions
-        ):
+        if not {
+            "0003_module_engine",
+            "0004_workspace_notes",
+            "0005_module_lifecycle",
+            "0006_module_updates",
+            "0007_workspace_notes_category",
+        } <= set(revisions):
             raise HTTPException(503, "Module schema is unavailable")
         return release_registry(frozenset(revisions))
 

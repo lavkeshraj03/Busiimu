@@ -20,6 +20,8 @@ def development_entitlement(monkeypatch):
 
 
 def command(client, tenant, action, **fields):
+    if action == "install" and "target_version" not in fields:
+        fields["target_version"] = "0.1.0"
     return execute(
         client,
         tenant,

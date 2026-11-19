@@ -8,70 +8,114 @@ from pathlib import Path
 
 
 def seed_module_witness():
-    """Nonsecret SQL fixtures make the disposable restore exercise data, not empty tables."""
+    """Nonsecret fixtures verify both supported data versions, including category content."""
     import json
     from uuid import uuid4
     import psycopg
     from busiimu_platform.module_engine.release import release_registry
 
     registry = release_registry(
-        frozenset({"0003_module_engine", "0004_workspace_notes"})
-    )
-    package = registry.get("workspace_notes", "0.1.0")
-    actor, tenant, installation, operation, workspace, session = (
-        uuid4() for _ in range(6)
+        frozenset(
+            {
+                "0003_module_engine",
+                "0004_workspace_notes",
+                "0005_module_lifecycle",
+                "0006_module_updates",
+                "0007_workspace_notes_category",
+            }
+        )
     )
     url = os.environ["MIGRATION_DATABASE_URL"].replace(
         "postgresql+psycopg:", "postgresql:", 1
     )
     with psycopg.connect(url) as connection:
         assert connection.info.dbname == "busiimu_test"
-        connection.execute(
-            "INSERT INTO identity.users(id,canonical_email,email,password_hash,status) VALUES(%s,%s,%s,'disabled-backup-fixture','disabled')",
-            (actor, f"{actor}@example.test", f"{actor}@example.test"),
-        )
-        connection.execute(
-            "INSERT INTO tenancy.organizations(id,display_name,created_by,request_key,request_hash) VALUES(%s,'Disposable backup witness',%s,%s,'test-only')",
-            (tenant, actor, str(uuid4())),
-        )
-        connection.execute(
-            "INSERT INTO tenancy.memberships(id,tenant_id,user_id,role) VALUES(%s,%s,%s,'owner')",
-            (uuid4(), tenant, actor),
-        )
-        connection.execute(
-            "INSERT INTO module_engine.operations(id,tenant_id,actor_id,session_id,action,target,key,payload_hash,plan_hash,release_fingerprint,plan,status,http_status,result,completed_at) VALUES(%s,%s,%s,%s,'install','workspace_notes',%s,'test-only','test-only',%s,'{}','SUCCEEDED',201,'{}',now())",
-            (operation, tenant, actor, session, str(uuid4()), registry.fingerprint),
-        )
-        connection.execute(
-            "INSERT INTO module_engine.installations(id,tenant_id,module_name,version,manifest_digest,package_digest,state,configuration_version,configuration,revision) VALUES(%s,%s,'workspace_notes','0.1.0',%s,%s,'INSTALLED',1,%s,2)",
-            (
-                installation,
-                tenant,
-                package.manifest.digest,
-                package.digest,
-                json.dumps(package.manifest.defaults()),
-            ),
-        )
-        connection.execute(
-            "INSERT INTO module_engine.operation_items(tenant_id,operation_id,installation_id,position,desired,intent_revision) VALUES(%s,%s,%s,0,'{}',1)",
-            (tenant, operation, installation),
-        )
-        connection.execute(
-            "INSERT INTO module_engine.applied_steps(tenant_id,installation_id,step_id,version,checksum) VALUES(%s,%s,'workspace_notes.setup.v1','0.1.0',%s)",
-            (tenant, installation, package.tenant_steps[0].digest()),
-        )
-        connection.execute(
-            "INSERT INTO workspace_notes.workspaces(id,tenant_id,installation_id,created_by) VALUES(%s,%s,%s,%s)",
-            (workspace, tenant, installation, actor),
-        )
-        connection.execute(
-            "INSERT INTO workspace_notes.notes(id,tenant_id,workspace_id,title,body,created_by) VALUES(%s,%s,%s,'Backup witness','Disposable nonsecret test data',%s)",
-            (uuid4(), tenant, workspace, actor),
-        )
-        connection.execute(
-            "INSERT INTO audit.events(id,tenant_id,actor_id,request_id,action,resource_id,outcome) VALUES(%s,%s,%s,'backup-witness','test.backup.witness',%s,'success')",
-            (uuid4(), tenant, actor, str(operation)),
-        )
+        for version in ("0.1.0", "0.2.0"):
+            package = registry.get("workspace_notes", version)
+            actor, tenant, installation, operation, workspace, session = (
+                uuid4() for _ in range(6)
+            )
+            connection.execute(
+                """INSERT INTO identity.users
+                (id,canonical_email,email,password_hash,status)
+                VALUES(%s,%s,%s,'disabled-backup-fixture','disabled')""",
+                (actor, f"{actor}@example.test", f"{actor}@example.test"),
+            )
+            connection.execute(
+                """INSERT INTO tenancy.organizations
+                (id,display_name,created_by,request_key,request_hash)
+                VALUES(%s,'Disposable backup witness',%s,%s,'test-only')""",
+                (tenant, actor, str(uuid4())),
+            )
+            connection.execute(
+                """INSERT INTO tenancy.memberships(id,tenant_id,user_id,role)
+                VALUES(%s,%s,%s,'owner')""",
+                (uuid4(), tenant, actor),
+            )
+            connection.execute(
+                """INSERT INTO module_engine.operations
+                (id,tenant_id,actor_id,session_id,action,target,key,payload_hash,plan_hash,
+                 release_fingerprint,plan,status,http_status,result,completed_at)
+                VALUES(%s,%s,%s,%s,'install','workspace_notes',%s,'test-only','test-only',
+                       %s,'{}','SUCCEEDED',201,'{}',now())""",
+                (operation, tenant, actor, session, str(uuid4()), registry.fingerprint),
+            )
+            connection.execute(
+                """INSERT INTO module_engine.installations
+                (id,tenant_id,module_name,version,manifest_digest,package_digest,state,
+                 configuration_version,configuration,revision)
+                VALUES(%s,%s,'workspace_notes',%s,%s,%s,'INSTALLED',%s,%s,2)""",
+                (
+                    installation,
+                    tenant,
+                    version,
+                    package.manifest.digest,
+                    package.digest,
+                    package.manifest.configuration_version,
+                    json.dumps(package.manifest.defaults()),
+                ),
+            )
+            connection.execute(
+                """INSERT INTO module_engine.operation_items
+                (tenant_id,operation_id,installation_id,position,desired,intent_revision)
+                VALUES(%s,%s,%s,0,'{}',1)""",
+                (tenant, operation, installation),
+            )
+            for handler in package.tenant_steps:
+                connection.execute(
+                    """INSERT INTO module_engine.applied_steps
+                    (tenant_id,installation_id,step_id,version,checksum) VALUES(%s,%s,%s,%s,%s)""",
+                    (
+                        tenant,
+                        installation,
+                        handler.identifier,
+                        version,
+                        handler.digest(),
+                    ),
+                )
+            connection.execute(
+                """INSERT INTO workspace_notes.workspaces
+                (id,tenant_id,installation_id,created_by) VALUES(%s,%s,%s,%s)""",
+                (workspace, tenant, installation, actor),
+            )
+            connection.execute(
+                """INSERT INTO workspace_notes.notes
+                (id,tenant_id,workspace_id,title,body,category,created_by)
+                VALUES(%s,%s,%s,'Backup witness','Disposable nonsecret test data',%s,%s)""",
+                (
+                    uuid4(),
+                    tenant,
+                    workspace,
+                    "general" if version == "0.2.0" else None,
+                    actor,
+                ),
+            )
+            connection.execute(
+                """INSERT INTO audit.events
+                (id,tenant_id,actor_id,request_id,action,resource_id,outcome)
+                VALUES(%s,%s,%s,'backup-witness','test.backup.witness',%s,'success')""",
+                (uuid4(), tenant, actor, str(operation)),
+            )
 
 
 def main():
@@ -93,7 +137,7 @@ def main():
             capture_output=capture,
         )
 
-    query = "SELECT (SELECT count(*) FROM platform.foundation), (SELECT count(*) FROM identity.users), (SELECT count(*) FROM tenancy.organizations), (SELECT count(*) FROM tenancy.memberships), (SELECT count(*) FROM audit.events), (SELECT count(*) FROM module_engine.installations), (SELECT count(*) FROM module_engine.operations), (SELECT count(*) FROM module_engine.operation_items), (SELECT count(*) FROM module_engine.applied_steps), (SELECT count(*) FROM workspace_notes.workspaces), (SELECT count(*) FROM workspace_notes.notes), (SELECT count(*) FROM module_engine.dependency_locks)"
+    query = "SELECT (SELECT count(*) FROM platform.foundation), (SELECT count(*) FROM identity.users), (SELECT count(*) FROM tenancy.organizations), (SELECT count(*) FROM tenancy.memberships), (SELECT count(*) FROM audit.events), (SELECT count(*) FROM module_engine.installations), (SELECT count(*) FROM module_engine.operations), (SELECT count(*) FROM module_engine.operation_items), (SELECT count(*) FROM module_engine.applied_steps), (SELECT count(*) FROM workspace_notes.workspaces), (SELECT count(*) FROM workspace_notes.notes), (SELECT count(*) FROM module_engine.dependency_locks), (SELECT count(*) FROM workspace_notes.notes WHERE category IS NOT NULL), (SELECT count(*) FROM module_engine.applied_steps WHERE step_id='workspace_notes.upgrade.v2'), (SELECT md5(COALESCE(jsonb_agg(jsonb_build_object('id',id,'tenant',tenant_id,'workspace',workspace_id,'title',title,'body',body,'category',category) ORDER BY id)::text,'[]')) FROM workspace_notes.notes)"
     with tempfile.TemporaryDirectory(prefix="busiimu-restore-") as directory:
         dump = (
             "/tmp/busiimu-test-backup.dump"
@@ -114,8 +158,11 @@ def main():
             after = command(
                 "psql", "--dbname", "busiimu_restored", "-Atc", query, capture=True
             ).stdout
-            assert all(int(value) > 0 for value in before.strip().split("|")[:-1]), (
+            assert all(int(value) > 0 for value in before.strip().split("|")[:11]), (
                 "Backup witness is missing"
+            )
+            assert all(int(value) > 0 for value in before.strip().split("|")[12:14]), (
+                "V2 backup witnesses are missing"
             )
             assert before == after, "Restored domain/audit row counts differ"
             checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
@@ -126,7 +173,7 @@ def main():
                 == "12"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, nonempty module/notes witnesses and all 12 FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, both module versions, category content and all 12 FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")

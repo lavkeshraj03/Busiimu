@@ -51,8 +51,13 @@ def release_registry(schema_revisions: frozenset[str]) -> Registry:
     required = frozenset({"0003_module_engine", "0004_workspace_notes"})
     if not required <= schema_revisions:
         raise ValueError("Module schema is unavailable")
+    registrations = [registration()]
+    if "0007_workspace_notes_category" in schema_revisions:
+        from busiimu_platform.workspace_notes.v020.package import registration as v020
+
+        registrations.append(v020())
     return Registry(
-        (registration(),),
+        registrations,
         platform_version=PLATFORM_VERSION,
         build_identifier=builtin_registry().build_identifier,
         schema_revisions=schema_revisions,

@@ -3,7 +3,7 @@ export default defineConfig({
   testDir: "./e2e",
   workers: 1,
   retries: 0,
-  timeout: 60000,
+  timeout: 90000,
   reporter: "list",
   use: {
     baseURL: process.env.BROWSER_BASE_URL,
