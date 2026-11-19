@@ -1,6 +1,6 @@
 # Phase 3 threats and acceptance checks
 
-Date: 19 November 2026. Status: required verification, not passing runtime results. Schema/example checks alone do not satisfy this gate.
+Date: 19 November 2026. Status: full-engine verification requirements. Phase 3A contract/registry/planning evidence is in ../development/PHASE_3_STATUS.md; tenant lifecycle/RLS/module-browser results are not claimed by 3A.
 
 | Threat or failure | Required control and evidence |
 |---|---|

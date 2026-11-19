@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:busiimu:module-manifest:1",
-  "title": "Busiimu official module manifest — proposed v1",
-  "description": "Phase 3 design artifact. Semantic validation and trusted registry membership remain mandatory.",
+  "title": "Busiimu official module manifest v1",
+  "description": "Phase 3A contract. Semantic validation and compiled registry membership remain mandatory.",
   "type": "object",
   "additionalProperties": false,
   "required": [

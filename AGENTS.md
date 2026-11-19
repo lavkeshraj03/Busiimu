@@ -28,3 +28,8 @@ Run `sh scripts/install-git-hooks.sh` after cloning for the local main-push guar
 ## Phase 2 design review
 
 Read docs/development/PHASE_2_PLAN.md and its linked auth, database, API and threat documents before Phase 2 runtime work. ADRs 011–013 are accepted for implementation. Follow their security boundaries and complete the acceptance tests; documentation alone is not implemented functionality.
+
+
+## Phase 3 scope
+
+The user authorized Phase 3A implementation on 19 November 2026. See docs/development/PHASE_3_PLAN.md, docs/modules/MANIFEST.md and docs/development/PHASE_3_STATUS.md. ADR-003 already governs trusted deployed packages and tenant activation. Phase 3A covers parsing, semantic validation, compiled inventory and dependency planning; tenant installation/database/lifecycle/UI work belongs to later slices. Example manifests must not be published as trusted runtime modules without real compiled handlers and verified schema availability.
