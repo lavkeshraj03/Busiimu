@@ -602,3 +602,25 @@ def test_missing_reviewed_update_adapter_fails_closed(platform, monkeypatch):
     )
     assert response.status_code == 409, response.text
     assert scalar(platform[2], "SELECT count(*) FROM module_engine.operations") == 1
+
+
+def test_pre_3d_receipt_payload_replays_without_resolving_a_new_release(platform, monkeypatch):
+    from busiimu_platform.module_engine.manifest import canonical, checksum
+    from busiimu_platform.services import Services
+
+    owner, _ = registered(platform)
+    tenant = organization(owner)
+    body = planned(owner, tenant)  # Explicit legacy 0.1.0 request with pre-3D fields.
+    key = uuid4().hex
+    result = execute(owner, tenant, body, key)
+    assert result.status_code == 201, result.text
+    expected = checksum(canonical({**body, "configuration": None}))
+    assert scalar(platform[2], "SELECT payload_hash FROM module_engine.operations") == expected
+
+    async def unavailable(self, connection=None):
+        raise AssertionError("Historical replay must not re-resolve a release or rerun setup")
+
+    monkeypatch.setattr(Services, "module_registry", unavailable)
+    replay = execute(owner, tenant, body, key)
+    assert replay.status_code == 201 and replay.json() == result.json(), replay.text
+    assert scalar(platform[2], "SELECT count(*) FROM workspace_notes.workspaces") == 1

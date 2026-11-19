@@ -368,6 +368,8 @@ async def intent(
             tenant=tenant,
         )
         require(not pending, 409, "Another module operation requires completion or recovery")
+        registry = await svc.module_registry(s.connection)
+        require(execution["release_fingerprint"] == registry.fingerprint, 409, "Preview is stale")
         plan = await preview(svc, s, command)
         require(
             all(

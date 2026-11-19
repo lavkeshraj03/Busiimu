@@ -110,3 +110,26 @@ def test_configuration_adapter_is_bound_into_package_identity():
         inventory(legacy(), changed).get("workspace_notes", "0.2.0").digest
         != inventory(legacy(), current_registration).get("workspace_notes", "0.2.0").digest
     )
+
+
+def test_default_confirmation_preserves_pre_3d_payload_shape():
+    from busiimu_platform.module_engine.routes import ExecutionBody
+
+    body = ExecutionBody(
+        action="install",
+        module_name="workspace_notes",
+        target_version="0.1.0",
+        plan_hash="1" * 64,
+        release_fingerprint="2" * 64,
+        expected_revision=0,
+    )
+    assert body.payload() == {
+        "action": "install",
+        "module_name": "workspace_notes",
+        "target_version": "0.1.0",
+        "configuration": None,
+        "plan_hash": "1" * 64,
+        "release_fingerprint": "2" * 64,
+        "expected_revision": 0,
+    }
+    assert "confirm_retained_data" not in body.command()

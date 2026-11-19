@@ -52,7 +52,7 @@ class PlanBody(Body):
         return self
 
     def command(self) -> dict[str, Any]:
-        return self.model_dump(
+        result = self.model_dump(
             include={
                 "action",
                 "module_name",
@@ -61,12 +61,21 @@ class PlanBody(Body):
                 "confirm_retained_data",
             }
         )
+        if not self.confirm_retained_data:
+            result.pop("confirm_retained_data")
+        return result
 
 
 class ExecutionBody(PlanBody):
     plan_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
     release_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
     expected_revision: int = Field(ge=0, strict=True)
+
+    def payload(self) -> dict[str, Any]:
+        result = self.model_dump()
+        if not self.confirm_retained_data:
+            result.pop("confirm_retained_data")
+        return result
 
 
 class RecoveryBody(Body):
@@ -182,7 +191,7 @@ async def execute(
     return result(
         request,
         await engine.execute(
-            svc, principal, tenant_id, request, body.command(), body.model_dump(), key
+            svc, principal, tenant_id, request, body.command(), body.payload(), key
         ),
     )
 
