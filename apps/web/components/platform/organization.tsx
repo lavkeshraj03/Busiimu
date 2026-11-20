@@ -214,6 +214,9 @@ export function OrganizationPage({
             >
               Settings
             </Link>
+            {allowed("platform.module.read") && (
+              <Link href={`/organizations/${id}/modules`}>Modules</Link>
+            )}
             {allowed("platform.membership.read") && (
               <Link
                 aria-current={view === "members" ? "page" : undefined}

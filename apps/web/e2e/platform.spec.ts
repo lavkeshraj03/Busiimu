@@ -67,48 +67,52 @@ async function request(
     data: body,
   });
 }
-async function moduleCommand(
-  context: BrowserContext,
-  tenant: string,
+async function previewModule(
+  page: Page,
   action: string,
-  configuration?: object,
-  targetVersion?: string,
+  fields?: () => Promise<void>,
 ) {
-  const command = {
-    action,
-    module_name: "workspace_notes",
-    ...(configuration ? { configuration } : {}),
-    ...(action === "install"
-      ? { target_version: targetVersion || "0.1.0" }
-      : {}),
-    ...(action === "update" ? { target_version: targetVersion } : {}),
-    ...(action === "uninstall" ? { confirm_retained_data: true } : {}),
-  };
-  const preview = await request(
-    context,
-    `organizations/${tenant}/module-plans`,
-    command,
-  );
-  expect(preview.status()).toBe(200);
-  const { plan_hash, release_fingerprint, expected_revision } =
-    await preview.json();
-  const applied = await request(
-    context,
-    `organizations/${tenant}/module-operations`,
-    {
-      ...command,
-      plan_hash,
-      release_fingerprint,
-      expected_revision,
-    },
-  );
-  expect(applied.status()).toBe(action === "install" ? 201 : 200);
+  await page.getByRole("button", { name: action, exact: true }).click();
+  await fields?.();
+  await page
+    .getByRole("button", {
+      name: `Preview ${action.toLowerCase()}`,
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: `Review ${action.toLowerCase()}` }),
+  ).toBeVisible();
+}
+
+async function confirmModule(page: Page, action: string, state: string) {
+  await page
+    .getByRole("button", {
+      name: `Confirm ${action.toLowerCase()}`,
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Operation completed" }),
+  ).toContainText(state);
+  await expect(
+    page.getByText(`State: ${state}`, { exact: true }),
+  ).toBeVisible();
+}
+
+async function createNote(page: Page, title: string, body: string) {
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  await page.getByLabel("Body", { exact: true }).fill(body);
+  await page.getByRole("button", { name: "Create note", exact: true }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 }
 test("verified accounts, two organizations, invitations, stale membership, audit and password reset", async ({
   browser,
 }) => {
   const a = await browser.newContext();
   const b = await browser.newContext();
+  a.setDefaultTimeout(10000);
+  b.setDefaultTimeout(10000);
   const owner = await a.newPage();
   const member = await b.newPage();
   const id = crypto.randomUUID().slice(0, 8);
@@ -175,26 +179,111 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         )
       ).status(),
     ).toBe(403);
-    // Exercise the installed backend through the actual authenticated web proxy.
-    expect((await a.request.get("/api/v1/module-catalogue")).status()).toBe(
-      200,
+    const modulesA = `/organizations/${tenantA}/modules`;
+    const modulesB = `/organizations/${tenantB}/modules`;
+    const notesA = `/organizations/${tenantA}/workspace-notes`;
+    const notesB = `/organizations/${tenantB}/workspace-notes`;
+    const management = await a.newPage();
+    await owner.getByRole("link", { name: "Modules", exact: true }).click();
+    await expect(owner).toHaveURL(modulesA);
+    await owner.goto(`/organizations/${tenantA}/members`);
+    await management.goto(modulesA);
+    await previewModule(management, "Install", async () => {
+      await management.getByLabel("Version").selectOption("0.1.0");
+    });
+    await expect(management.getByText("No pinned dependencies.")).toBeVisible();
+    // Commit through the real proxy, then drop the response. The UI replays the same key.
+    const operationUrl = `**/api/v1/organizations/${tenantA}/module-operations`;
+    let committedStatus: number | undefined;
+    await management.route(
+      operationUrl,
+      async (route) => {
+        if (route.request().method() !== "POST") return route.continue();
+        try {
+          committedStatus = (await route.fetch()).status();
+        } finally {
+          await route.abort();
+        }
+      },
+      { times: 1 },
     );
-    await moduleCommand(a, tenantA, "install");
-    await moduleCommand(b, tenantB, "install");
-    expect(
-      (
-        await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
-      ).status(),
-    ).toBe(404);
-    await moduleCommand(a, tenantA, "activate");
-    expect(
-      (
-        await request(a, `organizations/${tenantA}/workspace-notes`, {
-          title: "Browser note",
-          body: "Plain text",
-        })
-      ).status(),
-    ).toBe(201);
+    await management
+      .getByRole("button", { name: "Confirm install", exact: true })
+      .click();
+    await management
+      .getByRole("button", { name: "Retry same command" })
+      .click();
+    await expect(
+      management.getByText("State: Installed", { exact: true }),
+    ).toBeVisible();
+    expect(committedStatus).toBe(201);
+    const installReceipt = management.getByRole("button", {
+      name: "View install operation",
+    });
+    await expect(installReceipt).toHaveCount(1);
+    await installReceipt.click();
+    await expect(management.getByText(/Status: Succeeded/)).toBeVisible();
+    await expect(
+      management.getByRole("link", { name: "Workspace Notes" }),
+    ).toHaveCount(0);
+
+    const tab = await b.newPage();
+    await tab.goto(modulesB);
+    await previewModule(tab, "Install");
+    await confirmModule(tab, "Install", "Installed");
+    await expect(tab.getByText("Browser organization B")).toBeVisible();
+
+    const stalePlan = await a.newPage();
+    await stalePlan.goto(modulesA);
+    await previewModule(stalePlan, "Activate");
+    await previewModule(management, "Configure", async () => {
+      await management.getByLabel("Maximum note body length").fill("100");
+    });
+    await confirmModule(management, "Configure", "Installed");
+    await stalePlan
+      .getByRole("button", { name: "Confirm activate", exact: true })
+      .click();
+    await expect(
+      stalePlan.getByRole("alert").filter({ hasText: "Preview is stale" }),
+    ).toBeVisible();
+    await expect(
+      stalePlan.getByText("State: Installed", { exact: true }),
+    ).toBeVisible();
+
+    await previewModule(management, "Activate");
+    await confirmModule(management, "Activate", "Active");
+    const writer = await a.newPage();
+    await writer.goto(modulesA);
+    await writer
+      .getByRole("link", { name: "Workspace Notes", exact: true })
+      .click();
+    await createNote(writer, "Browser note", "<strong>Plain text</strong>");
+    await expect(
+      writer.getByText("<strong>Plain text</strong>", { exact: true }),
+    ).toBeVisible();
+    const reader = await b.newPage();
+    await reader.goto(modulesA);
+    await expect(
+      reader.getByRole("button", { name: "Suspend", exact: true }),
+    ).toHaveCount(0);
+    await reader
+      .getByRole("link", { name: "Workspace Notes", exact: true })
+      .click();
+    await expect(
+      reader.getByRole("heading", { name: "Browser note", exact: true }),
+    ).toBeVisible();
+    await expect(
+      reader.getByRole("button", { name: "Create note", exact: true }),
+    ).toHaveCount(0);
+    await tab.goto(notesB);
+    await expect(
+      tab
+        .getByRole("alert")
+        .filter({ hasText: "Workspace Notes is unavailable" }),
+    ).toBeVisible();
+    await expect(
+      tab.getByRole("heading", { name: "Browser note", exact: true }),
+    ).toHaveCount(0);
     expect(
       (
         await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
@@ -221,15 +310,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         })
       ).status(),
     ).toBe(403);
-    // Separate tabs retain their explicit organization selectors.
-    const tab = await b.newPage();
-    await tab.goto(`/organizations/${tenantB}/settings`);
-    await expect(tab.getByRole("heading", { level: 1 })).toHaveText(
-      "Browser organization B",
-    );
-    await expect(member.getByRole("heading", { level: 1 })).toHaveText(
-      "Browser organization A",
-    );
+    // The member's other organization remains selected in its own tab.
+    await expect(tab.getByText("Browser organization B")).toBeVisible();
+    await expect(reader.getByText("Browser organization A")).toBeVisible();
     await owner.getByRole("button", { name: "Refresh people" }).click();
     const row = owner.getByRole("row").filter({ hasText: memberEmail });
     await row.getByRole("button", { name: "Make admin", exact: true }).click();
@@ -240,39 +323,61 @@ test("verified accounts, two organizations, invitations, stale membership, audit
       .fill("Browser organization A updated");
     await member.getByRole("button", { name: "Save settings" }).click();
     await expect(member.getByRole("status")).toContainText("Settings saved");
+    await reader.getByRole("button", { name: "Refresh notes" }).click();
+    await createNote(reader, "Admin note", "");
+    await reader.goto(modulesA);
+    await expect(
+      reader.getByText("State: Active", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      reader.getByRole("button", { name: "Suspend", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      reader.getByRole("heading", { name: "Operation history" }),
+    ).toHaveCount(0);
     expect(
       (
-        await request(b, `organizations/${tenantA}/workspace-notes`, {
-          title: "Admin note",
-          body: "",
+        await request(b, `organizations/${tenantA}/module-plans`, {
+          action: "suspend",
+          module_name: "workspace_notes",
         })
       ).status(),
-    ).toBe(201);
-    await moduleCommand(a, tenantA, "suspend");
-    expect(
-      (
-        await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
-      ).status(),
-    ).toBe(404);
-    await moduleCommand(a, tenantA, "configure", { maximum_body_length: 100 });
-    await moduleCommand(a, tenantA, "activate");
-    expect(
-      (
-        await (
-          await b.request.get(
-            `/api/v1/organizations/${tenantA}/workspace-notes`,
-          )
-        ).json()
-      ).total,
-    ).toBe(2);
+    ).toBe(403);
+    await reader.goto(notesA);
+    await expect(
+      reader.getByRole("heading", { name: "Admin note", exact: true }),
+    ).toBeVisible();
+    await previewModule(management, "Suspend");
+    await confirmModule(management, "Suspend", "Suspended");
+    await reader.getByRole("button", { name: "Refresh notes" }).click();
+    await expect(
+      reader
+        .getByRole("alert")
+        .filter({ hasText: "Workspace Notes is unavailable" }),
+    ).toBeVisible();
+    await expect(
+      reader.getByRole("heading", { name: "Admin note", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      reader.getByRole("link", { name: "Workspace Notes", exact: true }),
+    ).toHaveCount(0);
+    await previewModule(management, "Activate");
+    await confirmModule(management, "Activate", "Active");
     const originalNotes = (
       await (
         await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
       ).json()
     ).items;
-    await moduleCommand(a, tenantA, "suspend");
-    await moduleCommand(a, tenantA, "update", undefined, "0.2.0");
-    await moduleCommand(a, tenantA, "activate");
+    await previewModule(management, "Suspend");
+    await confirmModule(management, "Suspend", "Suspended");
+    await previewModule(management, "Update", async () => {
+      await management
+        .getByLabel("Confirm your current password")
+        .fill(password);
+    });
+    await confirmModule(management, "Update", "Suspended");
+    await previewModule(management, "Activate");
+    await confirmModule(management, "Activate", "Active");
     const upgraded = (
       await (
         await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
@@ -286,20 +391,33 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         (note: { category: string }) => note.category === "general",
       ),
     ).toBe(true);
-    await moduleCommand(a, tenantA, "suspend");
-    await moduleCommand(a, tenantA, "uninstall");
+    await previewModule(management, "Suspend");
+    await confirmModule(management, "Suspend", "Suspended");
+    await previewModule(management, "Uninstall", async () => {
+      await management
+        .getByRole("checkbox", {
+          name: "I understand that data will be retained.",
+        })
+        .check();
+      await management
+        .getByLabel("Confirm your current password")
+        .fill(password);
+    });
+    await confirmModule(management, "Uninstall", "Uninstalled");
     expect(
       (
         await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
       ).status(),
     ).toBe(404);
-    await moduleCommand(a, tenantA, "install", undefined, "0.2.0");
+    await previewModule(management, "Reinstall");
+    await confirmModule(management, "Reinstall", "Installed");
     expect(
       (
         await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
       ).status(),
     ).toBe(404);
-    await moduleCommand(a, tenantA, "activate");
+    await previewModule(management, "Activate");
+    await confirmModule(management, "Activate", "Active");
     const reinstalled = (
       await (
         await a.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
@@ -308,6 +426,10 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     expect(reinstalled.map((note: { id: string }) => note.id).sort()).toEqual(
       originalNotes.map((note: { id: string }) => note.id).sort(),
     );
+    await reader.getByRole("button", { name: "Refresh notes" }).click();
+    await expect(
+      reader.getByRole("heading", { name: "Browser note", exact: true }),
+    ).toBeVisible();
     owner.once("dialog", (dialog) => dialog.accept());
     await row.getByRole("button", { name: "Remove", exact: true }).click();
     await expect(owner.getByRole("status")).toContainText("Membership removed");
@@ -321,10 +443,13 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         await b.request.get(`/api/v1/organizations/${tenantA}/workspace-notes`)
       ).status(),
     ).toBe(404);
-    await member.reload();
+    await reader.getByRole("button", { name: "Refresh notes" }).click();
     await expect(
-      member.getByRole("alert").filter({ hasText: "Resource not found" }),
-    ).toContainText("Resource not found");
+      reader.getByRole("alert").filter({ hasText: "Resource not found" }),
+    ).toBeVisible();
+    await expect(
+      reader.getByRole("heading", { name: "Browser note", exact: true }),
+    ).toHaveCount(0);
     await owner.goto(`/organizations/${tenantA}/audit`);
     await expect(
       owner.getByRole("cell", {

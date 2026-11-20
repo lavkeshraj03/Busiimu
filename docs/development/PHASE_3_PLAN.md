@@ -1,6 +1,6 @@
 # Phase 3 — module engine implementation plan
 
-Date: 19 November 2026. Status: Phase 3A implemented following the user's authorization on 19 November 2026; slices 3B–3D implemented; slice 3E remains planned. See PHASE_3_STATUS.md for validation/release evidence. ADR-003 already accepts trusted deployed modules, tenant activation, dependency locking and data retention on uninstall. This package specifies that decision; it does not mark a new ADR accepted.
+Date: 19 November 2026. Status: Phase 3A implemented following the user's authorization on 19 November 2026; slices 3B–3E implemented. The release gate is tracked separately in PHASE_3_STATUS.md. See PHASE_3_STATUS.md for validation/release evidence. ADR-003 already accepts trusted deployed modules, tenant activation, dependency locking and data retention on uninstall. This package specifies that decision; it does not mark a new ADR accepted.
 
 ## Starting point before Phase 3A
 
@@ -19,7 +19,7 @@ Keep one web application and the existing grouped Platform API. Official module 
 - [Threats and acceptance evidence](../security/PHASE_3_THREATS.md)
 - [Design artifact validation results](../modules/VALIDATION.md)
 
-The manifest schema is now shipped and validated by the Phase 3A library. The example manifests remain illustrative fixtures. The separate packaged Workspace Notes 0.1.0 ships real setup/schema with navigation disabled in 3B. See ../contracts/PHASE_3B_API.md for implemented endpoints; 3C activation/suspension and Notes HTTP access are described in ../contracts/PHASE_3C_API.md; 3D reviewed updates/uninstall/reinstall are described in ../contracts/PHASE_3D_API.md; UI remains 3E.
+The manifest schema is now shipped and validated by the Phase 3A library. The example manifests remain illustrative fixtures. The separate packaged Workspace Notes 0.1.0 ships real setup/schema with navigation disabled in 3B. See ../contracts/PHASE_3B_API.md for implemented endpoints; 3C activation/suspension and Notes HTTP access are described in ../contracts/PHASE_3C_API.md; 3D reviewed updates/uninstall/reinstall are described in ../contracts/PHASE_3D_API.md; The 3E browser screens are described in the [browser contract](../contracts/PHASE_3_API.md#browser-journey).
 
 ## Implementation slices
 
@@ -46,7 +46,7 @@ Implement these as working increments on feature branches. Record evidence per s
 
 Use Workspace Notes: tenant-scoped plain-text notes with a bounded title/body, a maximum-body-length setting, list/create APIs and registered read/create permissions. It has no financial calculations, uploads, HTML rendering, notifications, AI tools or published events. Owner/Admin can create; all active organization members can read while the module is active. Lifecycle management is Owner-only initially.
 
-The second example adds a default-category setting and demonstrates a configuration-version upgrade. It remains an illustrative fixture. The separately packaged 0.2.0 release uses the actual 0007 category schema and keeps navigation disabled until 3E. Initial dependencies are empty; graph behavior is proved by additional synthetic registry fixtures, not unnecessary real business modules.
+The second example adds a default-category setting and demonstrates a configuration-version upgrade. It remains an illustrative fixture. The separately packaged 0.2.0 release uses the actual 0007 category schema and preserves its published manifest. The 3E web route uses current backend capability metadata for navigation. Initial dependencies are empty; graph behavior is proved by additional synthetic registry fixtures, not unnecessary real business modules.
 
 ## Integration work that must not be missed
 

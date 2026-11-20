@@ -1,6 +1,6 @@
 # Phase 3 proposed module API and browser contract
 
-Date: 19 November 2026. Status: full-phase design. The installation/configuration/recovery subset is implemented in [PHASE_3B_API.md](PHASE_3B_API.md); activation/suspension/business API behavior is implemented in [PHASE_3C_API.md](PHASE_3C_API.md); update/uninstall/reinstall are implemented in [PHASE_3D_API.md](PHASE_3D_API.md); UI remains planned. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
+Date: 19 November 2026. Status: full-phase design. The installation/configuration/recovery subset is implemented in [PHASE_3B_API.md](PHASE_3B_API.md); activation/suspension/business API behavior is implemented in [PHASE_3C_API.md](PHASE_3C_API.md); update/uninstall/reinstall are implemented in [PHASE_3D_API.md](PHASE_3D_API.md); The 3E browser screens consume these contracts through the existing web proxy. Apply [contract conventions](CONVENTIONS.md), existing authentication/CSRF/origin checks, no-store headers and organization membership validation.
 
 ## Permissions
 
@@ -47,8 +47,10 @@ Use module.operation.started, module.operation.succeeded, module.operation.faile
 
 ## Browser journey
 
-Add an organization Modules page to browse allowed modules and installed states. Owner controls show a dependency/change preview followed by explicit confirmation, progress/status, configuration and recovery. Admin/Member see readable status/navigation and no lifecycle controls. Backend denial must hold for direct API calls regardless of UI visibility.
+Open `/organizations/{id}/modules` from organization Settings to browse catalogue releases and the current organization's installation states. Owner controls show a dependency/change preview followed by explicit confirmation, progress/status, configuration and recovery. Admin/Member see readable status/navigation and no lifecycle controls. Backend denial must hold for direct API calls regardless of UI visibility.
 
 Use server session checks and the existing same-origin request helper. Keep request keys stable after an uncertain response and reset them only for a new user command. GET/prefetch must never install, configure, activate, recover or consume a confirmation. Display module version, retained-data consequences and dependency blockers in ordinary language; keep registry internals and SQL out of product screens.
 
-After activation, show Workspace Notes navigation only when the current backend capability response permits it. Suspending/uninstalling removes that navigation and denies the backend on subsequent requests, including stale tabs. Separate organization tabs keep explicit selectors. A removed membership must not retain module/configuration/operation access through cached UI state.
+The web application registers `/organizations/{id}/workspace-notes` against the backend's effective `workspace_notes.notes.list` capability for both supported releases. This keeps the published 0.1.0 and 0.2.0 package identities intact. The note form also requires `workspace_notes.notes.create`. Suspending/uninstalling removes that navigation and denies the backend on subsequent requests, including stale tabs. Separate organization tabs keep explicit selectors. A removed membership must not retain module/configuration/operation access through cached UI state.
+
+The Owner can inspect a failed or overdue operation and explicitly restore its previous installation state. Browser refresh/focus rechecks current access, and the server revalidates every preview, command and note request. Recovery uses the operation revision. A retry after an interrupted response reuses the same idempotency key and submitted payload.

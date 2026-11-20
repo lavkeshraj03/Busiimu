@@ -1,6 +1,6 @@
 # Phase 3 implementation status
 
-Date: 19 November 2026. The user authorized slices 3A–3D incrementally. The complete module engine is not implemented yet.
+Date: 19 November 2026. The user authorized slices 3A–3E incrementally. See the 3E section for the completion gate.
 
 ## Implemented: 3A contract, registry and planning
 
@@ -70,6 +70,14 @@ Frontend lint/format/types and 17 tests passed using a clean temporary source co
 
 Backup restore includes nonempty SQL witnesses for both versions and compares categorized note content hashes, lineage counts and all 12 tenant FORCE RLS tables. The browser journey upgrades existing notes, uninstalls with access denied, reinstalls inactive and reactivates with the same note IDs. Frontend lint/format/types and 17 tests passed; all nine tooling checks passed. The local API build and migrations 0006/0007 preserved existing identity/organization/audit/installation/note row counts and readiness passed. The deployment wheel includes both versioned manifests and matches the source release fingerprint outside checkout; the legacy package digest also matches the preceding 3C wheel. [Implementation PR #9](https://github.com/lavkeshraj03/Busiimu/pull/9) records final head/base, all four hosted jobs, merge and post-merge main verification. Consult its current evidence for the hosted release gate. Local evidence alone does not establish hosted release success.
 
-## Next slice: 3E
+## Implemented: 3E module UI
 
-Implement module catalogue/management screens, operation/recovery/settings flows and the Workspace Notes UI. Complete the two-organization user journey with current roles, stale tabs and lifecycle states. The complete Phase 3 gate remains open until 3E passes; production hosting and live email remain separate work.
+- Organization members can browse releases and installation states. Owners can select a release, review pinned dependencies and planned settings, execute all six lifecycle actions, inspect durable receipts and explicitly recover failed or overdue operations. Updates and uninstall use password reauthentication, and uninstall requires a retained-data acknowledgement.
+- Workspace Notes lists paginated plain-text notes and categories and exposes creation according to current capabilities. The web route is registered against the backend read capability for both immutable releases. Refresh and focus rechecks remove stale controls and content when access changes. Both screens use explicit organization IDs and the existing authenticated, same-origin proxy.
+- The browser journey uses two organizations with different module states and exercises Member/Admin grants, stale previews, lost responses, suspension, update, retained-data reinstall and removed membership.
+
+### 3E verification
+
+Local frontend lint, formatting, TypeScript, 17 unit tests and the default production build passed. Backend lint, formatting, strict mypy and 127 unit tests passed, along with 99 database/API integration cases and nine tooling checks. The production web browser journey passed against disposable PostgreSQL, Redis and controlled SMTP.
+
+[Implementation PR #10](https://github.com/lavkeshraj03/Busiimu/pull/10) records the final head and base, the four hosted jobs, and post-merge main verification. Production hosting and live SMTP remain separate work.
