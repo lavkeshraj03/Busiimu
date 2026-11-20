@@ -532,3 +532,47 @@ td code {
 .transfer-dialog::backdrop {
   background: #20292388;
 }
+
+.module-stack {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.module-form {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.module-form > label {
+  max-width: 440px;
+}
+.module-form .module-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.module-checkbox input {
+  width: auto;
+  margin: 0;
+}
+.module-form textarea {
+  width: 100%;
+  min-height: 100px;
+  resize: vertical;
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.module-history {
+  margin-bottom: 24px;
+}
+.module-history .toolbar {
+  margin-top: 0;
+}
+.note-card {
+  overflow-wrap: anywhere;
+}
+.note-card .note-body {
+  white-space: pre-wrap;
+}

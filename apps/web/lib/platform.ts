@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public operationId?: string,
   ) {
     super(message);
   }
@@ -20,6 +21,7 @@ export async function api<T>(
     throw new ApiError(
       body?.error?.message || "Service unavailable. Try again.",
       response.status,
+      typeof body?.operation_id === "string" ? body.operation_id : undefined,
     );
   }
   return response.status === 204 ? (undefined as T) : response.json();
