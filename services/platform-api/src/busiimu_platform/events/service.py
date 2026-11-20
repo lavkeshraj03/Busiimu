@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from busiimu_platform.events.contracts import build
 from busiimu_platform.security import require
 from busiimu_platform.tenancy.service import Scope
-from busiimu_platform.workflow import Row, execute, fetch, first
+from busiimu_platform.workflow import Row, execute, first
 
 LOG_FIELDS = (
     "id,event_type,schema_version,resource_id,occurred_at,state,attempts,last_error,published_at"
@@ -48,18 +48,3 @@ async def redrive(current: Scope, identifier: UUID) -> Row:
         id=identifier,
     )
     return {"id": identifier, "state": "pending"}
-
-
-async def daily_activity(current: Scope, start: datetime, end: datetime) -> list[Row]:
-    return await fetch(
-        current,
-        """SELECT timezone('UTC',occurred_at)::date AS day,
-          count(*) FILTER (WHERE event_type='sales.order.shipped') AS orders_shipped,
-          count(*) FILTER (WHERE event_type='accounting.invoice.posted') AS invoices_posted,
-          max(recorded_at) AS last_projected_at
-        FROM events.commercial_activity
-        WHERE tenant_id=:tenant AND occurred_at>=:start AND occurred_at<=:end
-        GROUP BY day ORDER BY day""",
-        start=start,
-        end=end,
-    )
