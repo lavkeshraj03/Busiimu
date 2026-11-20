@@ -33,6 +33,13 @@ for domain in ("organization.structure", "reference_data", "catalogue"):
         PERMISSIONS[role].add(f"{domain}.write")
 
 
+for domain in ("crm", "sales", "inventory"):
+    PERMISSIONS["member"].add(f"{domain}.read")
+for role in ("owner", "admin"):
+    for domain in ("crm", "sales", "inventory", "accounting"):
+        PERMISSIONS[role].update((f"{domain}.read", f"{domain}.write"))
+
+
 def check(role: str, permission: str) -> None:
     require(permission in PERMISSIONS.get(role, set()))
 

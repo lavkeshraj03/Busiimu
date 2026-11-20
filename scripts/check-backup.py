@@ -5,12 +5,12 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from uuid import uuid4
 
 
 def seed_module_witness():
     """Nonsecret fixtures verify both supported data versions, including category content."""
     import json
-    from uuid import uuid4
     import psycopg
     from busiimu_platform.module_engine.release import release_registry
 
@@ -172,12 +172,95 @@ def seed_module_witness():
                 VALUES(%s,%s,%s,'WITNESS-SKU','Witness variant','{"size":"Small"}',true)""",
                 (variant, tenant, product),
             )
+            commercial_product, commercial_variant = uuid4(), uuid4()
+            connection.execute(
+                """INSERT INTO catalogue.products
+                (id,tenant_id,code,display_name,unit_id,active)
+                VALUES(%s,%s,'COMMERCIAL','Commercial witness product',%s,true)""",
+                (commercial_product, tenant, unit),
+            )
+            connection.execute(
+                """INSERT INTO catalogue.variants
+                (id,tenant_id,product_id,sku,display_name,attributes,active)
+                VALUES(%s,%s,%s,'COMMERCIAL-SKU','Commercial witness variant','{}',true)""",
+                (commercial_variant, tenant, commercial_product),
+            )
+            seed_commercial_witness(
+                connection, tenant, party, company, branch, currency, commercial_variant
+            )
             connection.execute(
                 """INSERT INTO audit.events
                 (id,tenant_id,actor_id,request_id,action,resource_id,outcome)
                 VALUES(%s,%s,%s,'backup-witness','test.backup.witness',%s,'success')""",
                 (uuid4(), tenant, actor, str(operation)),
             )
+
+
+
+def seed_commercial_witness(connection, tenant, party, company, branch, currency, variant):
+    lead, opportunity, quotation, order, warehouse, position, reservation, invoice, payment = (
+        uuid4() for _ in range(9)
+    )
+    receivable, revenue, cash = (uuid4() for _ in range(3))
+    statements = (
+        ("""INSERT INTO crm.leads(id,tenant_id,display_name,party_id,active,qualified)
+           VALUES(%s,%s,'Witness lead',%s,true,true)""", (lead, tenant, party)),
+        ("""INSERT INTO crm.opportunities(id,tenant_id,display_name,lead_id,active,won)
+           VALUES(%s,%s,'Witness opportunity',%s,true,true)""", (opportunity, tenant, lead)),
+        ("""INSERT INTO sales.quotations
+           (id,tenant_id,opportunity_id,customer_id,customer_name,company_id,branch_id,currency_id,
+            currency_code,minor_units,amount)
+           VALUES(%s,%s,%s,%s,'Witness customer',%s,%s,%s,'INR',2,5.25)""",
+         (quotation, tenant, opportunity, party, company, branch, currency)),
+        ("""INSERT INTO sales.quotation_lines
+           (id,tenant_id,quotation_id,position,variant_id,sku,display_name,unit_code,
+            quantity,unit_price,amount)
+           VALUES(%s,%s,%s,1,%s,'COMMERCIAL-SKU','Commercial witness variant','EA',1,5.25,5.25)""",
+         (uuid4(), tenant, quotation, variant)),
+        ("""INSERT INTO sales.orders(id,tenant_id,quotation_id,state,version)
+           VALUES(%s,%s,%s,'shipped',3)""", (order, tenant, quotation)),
+        ("""INSERT INTO inventory.warehouses(id,tenant_id,company_id,code,display_name,active)
+           VALUES(%s,%s,%s,'WITNESS','Warehouse',true)""", (warehouse, tenant, company)),
+        ("""INSERT INTO inventory.positions(id,tenant_id,warehouse_id,variant_id,on_hand,reserved)
+           VALUES(%s,%s,%s,%s,4,0)""", (position, tenant, warehouse, variant)),
+        ("""INSERT INTO inventory.movements(id,tenant_id,position_id,kind,quantity)
+           VALUES(%s,%s,%s,'receipt',5)""", (uuid4(), tenant, position)),
+        ("""INSERT INTO inventory.movements(id,tenant_id,position_id,order_id,kind,quantity)
+           VALUES(%s,%s,%s,%s,'shipment',-1)""", (uuid4(), tenant, position, order)),
+        ("""INSERT INTO inventory.reservations(id,tenant_id,order_id,warehouse_id,state)
+           VALUES(%s,%s,%s,%s,'shipped')""", (reservation, tenant, order, warehouse)),
+        ("""INSERT INTO inventory.reservation_lines
+           (id,tenant_id,reservation_id,position_id,quantity) VALUES(%s,%s,%s,%s,1)""",
+         (uuid4(), tenant, reservation, position)),
+    )
+    for query, values in statements:
+        connection.execute(query, values)
+    for identifier, role, code in (
+        (receivable, "receivable", "AR"), (revenue, "revenue", "REV"), (cash, "cash", "CASH"),
+    ):
+        connection.execute(
+            """INSERT INTO accounting.accounts(id,tenant_id,company_id,role,code,display_name,active)
+            VALUES(%s,%s,%s,%s,%s,%s,true)""",
+            (identifier, tenant, company, role, code, code),
+        )
+    connection.execute(
+        """INSERT INTO accounting.invoices
+        (id,tenant_id,order_id,company_id,customer_id,customer_name,currency_id,currency_code,
+         minor_units,amount,receivable_account_id)
+        VALUES(%s,%s,%s,%s,%s,'Witness customer',%s,'INR',2,5.25,%s)""",
+        (invoice, tenant, order, company, party, currency, receivable),
+    )
+    connection.execute(
+        """INSERT INTO accounting.payments(id,tenant_id,invoice_id,amount) VALUES(%s,%s,%s,5.25)""",
+        (payment, tenant, invoice),
+    )
+    for source, debit, credit in ((None, receivable, revenue), (payment, cash, receivable)):
+        connection.execute(
+            """INSERT INTO accounting.journals
+            (id,tenant_id,invoice_id,company_id,payment_id,debit_account_id,credit_account_id,amount)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,5.25)""",
+            (uuid4(), tenant, invoice, company, source, debit, credit),
+        )
 
 
 def main():
@@ -212,7 +295,10 @@ def main():
     business_tables = (
         "organization.companies", "organization.branches", "reference_data.units",
         "reference_data.currencies", "reference_data.tax_references", "catalogue.products",
-        "catalogue.variants",
+        "catalogue.variants", "crm.leads", "crm.opportunities", "sales.quotations",
+        "sales.quotation_lines", "sales.orders", "inventory.warehouses", "inventory.positions",
+        "inventory.movements", "inventory.reservations", "inventory.reservation_lines",
+        "accounting.accounts", "accounting.invoices", "accounting.payments", "accounting.journals",
     )
     for table in business_tables:
         query += f", (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY id)::text) FROM {table} r)"
@@ -250,15 +336,15 @@ def main():
                 "Business foundation backup witnesses are missing"
             )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "22"
+                == "36"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records and all 22 tenant FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records, commercial workflow data and all 36 tenant FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")

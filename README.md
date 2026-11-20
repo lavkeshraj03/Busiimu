@@ -12,6 +12,8 @@ Phase 3A implements bounded manifest parsing, offline schema/semantic validation
 
 Phase 4 adds the shared business foundation. Contacts provides parties, addresses and shared customer/supplier roles. Organization provides internal companies and branches. Reference Data provides tenant-managed units, currencies and tax references. Product Catalogue provides products and SKU variants. See the [Contacts API](docs/contracts/CONVENTIONS.md#phase-4a-contacts-api), the [business foundation API](docs/contracts/CONVENTIONS.md#phase-4-business-foundation-api) and [domain ownership](docs/adr/ADR-004.md#phase-4-ownership-decision).
 
+Phase 5 adds the first commercial workflow. Use the [commercial API](docs/contracts/CONVENTIONS.md#phase-5-commercial-workflow) to qualify a lead, confirm a quotation, reserve and ship stock, then post a single-currency invoice and record payments. The same workflow runs through authenticated APIs in the integration suite.
+
 ## Local startup
 
 Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified both on a clean GitHub Linux runner and locally on this Mac (ARM64), including migrations and restart persistence.
