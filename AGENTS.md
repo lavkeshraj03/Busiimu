@@ -45,4 +45,4 @@ Phase 3E module catalogue, management, recovery and Workspace Notes UI were auth
 
 ## Phase 4 scope
 
-The user approved the Phase 4 ownership decision and first Contacts slice on 20 November 2026. See ADR-004 and the Phase 4A Contacts contract in docs/contracts/CONVENTIONS.md. Keep Contacts inside the existing Platform API with its own schema, migration, authorization and audit actions. Catalogue, reference data and internal companies/branches remain later slices.
+The user approved the Phase 4 ownership decision and first Contacts slice on 20 November 2026. See ADR-004 and the Phase 4A Contacts contract in docs/contracts/CONVENTIONS.md. Keep Contacts inside the existing Platform API with its own schema, migration, authorization and audit actions. The user authorized the remaining Phase 4 slices on 20 November 2026. Organization owns internal companies and branches, Reference Data owns units, currencies and tax references, and Product Catalogue owns products and variants. Follow the Phase 4 contract in docs/contracts/CONVENTIONS.md. Sales, purchasing workflows, price/stock rules and financial calculations remain later phases.

@@ -29,7 +29,7 @@ Future extracted services own their database credentials, migrations and private
 | Integration | Credential references, external-ID mappings, sync state/conflicts |
 | Intelligence | Authorized projections, document indexes and versioned analytical artifacts |
 
-The approved Phase 4 ownership decision defines the Product Catalogue and Reference Data boundaries. The first Phase 4 slice ships Contacts in the existing Platform API. [ADR-004](../adr/ADR-004.md#phase-4-ownership-decision)
+The approved Phase 4 ownership decision defines the Product Catalogue and Reference Data boundaries. The Phase 4 domains ship in the existing Platform API. Companies are the tenant’s own internal entities, and each branch belongs to one company. Parties represent external business identities. Catalogue uses stable Reference Data IDs through the owning application interface, with tenant-inclusive constraints on the current shared database. [ADR-004](../adr/ADR-004.md#phase-4-ownership-decision)
 
 ## Conceptual tenant model
 
