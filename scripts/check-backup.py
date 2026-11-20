@@ -188,6 +188,16 @@ def seed_module_witness():
             seed_commercial_witness(
                 connection, tenant, party, company, branch, currency, commercial_variant
             )
+            source = "5" * 64
+            connection.execute(
+                """INSERT INTO integrations.odoo_partner_map(tenant_id,source,external_id,party_id)
+                 VALUES(%s,%s,1,%s)""", (tenant, source, party),
+            )
+            connection.execute(
+                """INSERT INTO integrations.odoo_partner_imports
+                 (id,tenant_id,source,start_cursor,end_cursor,imported,skipped,more)
+                 VALUES(%s,%s,%s,0,1,1,0,false)""", (uuid4(), tenant, source),
+            )
             connection.execute(
                 """INSERT INTO audit.events
                 (id,tenant_id,actor_id,request_id,action,resource_id,outcome)
@@ -312,10 +322,12 @@ def main():
         "sales.quotation_lines", "sales.orders", "inventory.warehouses", "inventory.positions",
         "inventory.movements", "inventory.reservations", "inventory.reservation_lines",
         "accounting.accounts", "accounting.invoices", "accounting.payments", "accounting.journals",
-        "events.outbox", "events.commercial_activity",
+        "events.outbox", "events.commercial_activity", "integrations.odoo_partner_imports",
     )
     for table in business_tables:
         query += f", (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY id)::text) FROM {table} r)"
+    query += """, (SELECT md5(jsonb_agg(to_jsonb(m) ORDER BY tenant_id,source,external_id)::text)
+                 FROM integrations.odoo_partner_map m)"""
     with tempfile.TemporaryDirectory(prefix="busiimu-restore-") as directory:
         dump = (
             "/tmp/busiimu-test-backup.dump"
@@ -345,20 +357,20 @@ def main():
             assert all(int(value) > 0 for value in before.strip().split("|")[15:18]), (
                 "Contacts backup witnesses are missing"
             )
-            business_hashes = before.strip().split("|")[-len(business_tables):]
+            business_hashes = before.strip().split("|")[-(len(business_tables) + 1):]
             assert all(len(value) == 32 for value in business_hashes), (
                 "Business foundation backup witnesses are missing"
             )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting','events') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting','events','integrations') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "38"
+                == "40"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records, commercial workflow data, events and all 38 tenant FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records, commercial workflow data, events, Odoo mappings and all 40 tenant FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")
