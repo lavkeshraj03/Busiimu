@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request, Response
 
 from busiimu_platform.authorization.service import check
+from busiimu_platform.events import service as events
 from busiimu_platform.identity.routes import Body
 from busiimu_platform.inventory import service as inventory
 from busiimu_platform.sales import service
@@ -171,6 +172,10 @@ async def fulfill(
             require(record["state"] == "reserved", 409, "Order requires an active reservation")
             identifier = await inventory.finish(current, order_id, ship=ship)
             state = "shipped" if ship else "confirmed"
+            if ship:
+                await events.append(
+                    current, "sales.order.shipped", order_id, request.state.request_id
+                )
             return {**await service.set_state(current, record, state), "reservation_id": identifier}
 
         return await command(

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 
 from busiimu_platform.accounting import service
 from busiimu_platform.authorization.service import check
+from busiimu_platform.events import service as events
 from busiimu_platform.sales.service import amount_string
 from busiimu_platform.tenant_http import Key, Limit, Offset, Reader, Svc, Writer
 from busiimu_platform.workflow import Row, authorized, command, list_records
@@ -45,13 +46,24 @@ async def issue(
 ) -> Row:
     async with authorized(svc, user, organization_id, "accounting.write", write=True) as current:
         check(current.role, "sales.read")
+
+        async def apply() -> Row:
+            result = await service.issue(current, body.order_id)
+            await events.append(
+                current,
+                "accounting.invoice.posted",
+                result["id"],
+                request.state.request_id,
+            )
+            return result
+
         return await command(
             current,
             "accounting.invoice.posted",
             key,
             body.model_dump(mode="json"),
             request.state.request_id,
-            lambda: service.issue(current, body.order_id),
+            apply,
         )
 
 

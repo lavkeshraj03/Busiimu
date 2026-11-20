@@ -14,6 +14,8 @@ text = text.replace("replace_with_local_migration_password", secrets.token_hex(2
 text = text.replace("replace_with_local_runtime_password", secrets.token_hex(24))
 text = text.replace("replace_with_local_identity_password", secrets.token_hex(24))
 text = text.replace("replace_with_local_mail_password", secrets.token_hex(24))
+text = text.replace("replace_with_local_event_password", secrets.token_hex(24))
+text = text.replace("replace_with_local_broker_password", secrets.token_hex(24))
 text = text.replace("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", base64.urlsafe_b64encode(os.urandom(32)).decode())
 text = text.replace("replace_with_random_32_byte_rate_key", secrets.token_hex(32))
 with target.open("x") as stream:

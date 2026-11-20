@@ -69,6 +69,16 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4.4.1
+        env:
+          RABBITMQ_DEFAULT_USER: busiimu_events
+          RABBITMQ_DEFAULT_PASS: ci-only-event-broker-password
+          RABBITMQ_DEFAULT_VHOST: busiimu_test
+        ports: ['5672:5672']
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       APP_ENV: test
       PGHOST: localhost
@@ -83,6 +93,10 @@ jobs:
       RUN_INTEGRATION: '1'
       IDENTITY_DATABASE_PASSWORD: ci-only-identity-password
       MAIL_DATABASE_PASSWORD: ci-only-mail-password
+      EVENT_DATABASE_PASSWORD: ci-only-event-database-password
+      EVENT_DATABASE_URL: postgresql+psycopg://busiimu_event_runtime:ci-only-event-database-password@localhost:5432/busiimu_test
+      EVENT_BROKER_URL: amqp://busiimu_events:ci-only-event-broker-password@localhost:5672/busiimu_test
+      RUN_EVENTS_BROKER: '1'
       IDENTITY_DATABASE_URL: postgresql+psycopg://busiimu_identity_runtime:ci-only-identity-password@localhost:5432/busiimu_test
       MAIL_DATABASE_URL: postgresql+psycopg://busiimu_mail_runtime:ci-only-mail-password@localhost:5432/busiimu_test
       OUTBOX_KEYS: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

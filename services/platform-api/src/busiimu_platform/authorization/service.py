@@ -39,6 +39,9 @@ for role in ("owner", "admin"):
     for domain in ("crm", "sales", "inventory", "accounting"):
         PERMISSIONS[role].update((f"{domain}.read", f"{domain}.write"))
 
+PERMISSIONS["owner"].update(("events.read", "events.redrive"))
+PERMISSIONS["admin"].add("events.read")
+
 
 def check(role: str, permission: str) -> None:
     require(permission in PERMISSIONS.get(role, set()))

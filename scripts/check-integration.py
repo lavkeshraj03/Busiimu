@@ -53,6 +53,8 @@ def main():
             "RUN_INTEGRATION": "1",
             "IDENTITY_DATABASE_PASSWORD": "disposable-identity-only",
             "MAIL_DATABASE_PASSWORD": "disposable-mail-only",
+            "EVENT_DATABASE_PASSWORD": "disposable-event-only",
+            "EVENT_DATABASE_URL": f"postgresql+psycopg://busiimu_event_runtime@127.0.0.1:{pg_port}/busiimu_test",
             "IDENTITY_DATABASE_URL": f"postgresql+psycopg://busiimu_identity_runtime@127.0.0.1:{pg_port}/busiimu_test",
             "MAIL_DATABASE_URL": f"postgresql+psycopg://busiimu_mail_runtime@127.0.0.1:{pg_port}/busiimu_test",
             "OUTBOX_KEYS": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",

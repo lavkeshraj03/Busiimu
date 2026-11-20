@@ -79,6 +79,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         from busiimu_platform import business_foundation, commercial_workflow
         from busiimu_platform.contacts import service as contacts
         from busiimu_platform.contacts.routes import router as contacts_router
+        from busiimu_platform.events.routes import router as event_router
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
@@ -94,6 +95,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(contacts_router)
         app.include_router(business_foundation.router)
         app.include_router(commercial_workflow.router)
+        app.include_router(event_router)
 
     app.add_middleware(
         CORSMiddleware,
@@ -213,7 +215,10 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
                     platform_services, business_foundation.resources
                 )
             if healthy:
-                healthy = await workflow_ready(platform_services, commercial_workflow.tables)
+                healthy = await workflow_ready(
+                    platform_services,
+                    (*commercial_workflow.tables, "events.outbox", "events.commercial_activity"),
+                )
             if healthy:
                 try:
                     await platform_services.module_registry()
