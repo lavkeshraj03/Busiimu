@@ -20,6 +20,8 @@ Future extracted services own their database credentials, migrations and private
 | Module management | Trusted catalogue, dependency graph, tenant installations/configuration |
 | Audit | Attributed security and business action history |
 | Contacts | Parties, addresses and customer/supplier identities |
+| Product Catalogue | Products and variants |
+| Reference Data | Units of measure, currency codes and reusable tax references |
 | CRM | Leads, opportunities and activities |
 | Sales / Purchase | Their own commercial documents and workflow rules |
 | Inventory | Stock movements, reservations and warehouses |
@@ -27,7 +29,7 @@ Future extracted services own their database credentials, migrations and private
 | Integration | Credential references, external-ID mappings, sync state/conflicts |
 | Intelligence | Authorized projections, document indexes and versioned analytical artifacts |
 
-Product catalogue and reference-data ownership require a dedicated decision before Phase 4. Do not make Inventory or Accounting implicitly own all shared concepts. Remaining domains retain ownership defined in the source blueprint.
+The approved Phase 4 ownership decision defines the Product Catalogue and Reference Data boundaries. The first Phase 4 slice ships Contacts in the existing Platform API. [ADR-004](../adr/ADR-004.md#phase-4-ownership-decision)
 
 ## Conceptual tenant model
 

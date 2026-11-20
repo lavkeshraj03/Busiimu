@@ -41,3 +41,8 @@ Phase 3C activation/suspension and Workspace Notes API access was authorized by 
 Phase 3D reviewed updates, retained-data uninstall and reinstall were authorized by the user’s next-slice instruction on 19 November 2026. See docs/contracts/PHASE_3D_API.md. Preserve published package identities, exact dependency pins, recent authentication and atomic data/step/audit recovery. Uninstall never deletes notes or lineage. Module UI remains 3E.
 
 Phase 3E module catalogue, management, recovery and Workspace Notes UI were authorized by the user’s Phase 3 completion request on 20 November 2026. Use current backend capabilities to gate navigation and preserve both published package identities. The full milestone closes after the two-organization browser journey, all four PR checks and post-merge main verification.
+
+
+## Phase 4 scope
+
+The user approved the Phase 4 ownership decision and first Contacts slice on 20 November 2026. See ADR-004 and the Phase 4A Contacts contract in docs/contracts/CONVENTIONS.md. Keep Contacts inside the existing Platform API with its own schema, migration, authorization and audit actions. Catalogue, reference data and internal companies/branches remain later slices.

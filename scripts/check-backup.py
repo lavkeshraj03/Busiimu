@@ -110,6 +110,25 @@ def seed_module_witness():
                     actor,
                 ),
             )
+            party, address = uuid4(), uuid4()
+            connection.execute(
+                """INSERT INTO contacts.parties
+                (id,tenant_id,kind,display_name,is_customer,is_supplier,active)
+                VALUES(%s,%s,'organization','Disposable Contacts witness',true,true,true)""",
+                (party, tenant),
+            )
+            connection.execute(
+                """INSERT INTO contacts.addresses
+                (id,tenant_id,party_id,label,line1,country_code,active)
+                VALUES(%s,%s,%s,'Office','1 Test Street','IN',true)""",
+                (address, tenant, party),
+            )
+            connection.execute(
+                """INSERT INTO contacts.command_receipts
+                (tenant_id,actor_id,operation,key,request_hash,resource_id)
+                VALUES(%s,%s,'address.created',%s,%s,%s)""",
+                (tenant, actor, str(uuid4()), "a" * 64, address),
+            )
             connection.execute(
                 """INSERT INTO audit.events
                 (id,tenant_id,actor_id,request_id,action,resource_id,outcome)
@@ -138,6 +157,15 @@ def main():
         )
 
     query = "SELECT (SELECT count(*) FROM platform.foundation), (SELECT count(*) FROM identity.users), (SELECT count(*) FROM tenancy.organizations), (SELECT count(*) FROM tenancy.memberships), (SELECT count(*) FROM audit.events), (SELECT count(*) FROM module_engine.installations), (SELECT count(*) FROM module_engine.operations), (SELECT count(*) FROM module_engine.operation_items), (SELECT count(*) FROM module_engine.applied_steps), (SELECT count(*) FROM workspace_notes.workspaces), (SELECT count(*) FROM workspace_notes.notes), (SELECT count(*) FROM module_engine.dependency_locks), (SELECT count(*) FROM workspace_notes.notes WHERE category IS NOT NULL), (SELECT count(*) FROM module_engine.applied_steps WHERE step_id='workspace_notes.upgrade.v2'), (SELECT md5(COALESCE(jsonb_agg(jsonb_build_object('id',id,'tenant',tenant_id,'workspace',workspace_id,'title',title,'body',body,'category',category) ORDER BY id)::text,'[]')) FROM workspace_notes.notes)"
+    query += """,
+        (SELECT count(*) FROM contacts.parties),
+        (SELECT count(*) FROM contacts.addresses),
+        (SELECT count(*) FROM contacts.command_receipts),
+        (SELECT md5(jsonb_agg(to_jsonb(p) ORDER BY id)::text) FROM contacts.parties p),
+        (SELECT md5(jsonb_agg(to_jsonb(a) ORDER BY id)::text) FROM contacts.addresses a),
+        (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY tenant_id,actor_id,operation,key)::text)
+         FROM contacts.command_receipts r)
+    """
     with tempfile.TemporaryDirectory(prefix="busiimu-restore-") as directory:
         dump = (
             "/tmp/busiimu-test-backup.dump"
@@ -164,16 +192,19 @@ def main():
             assert all(int(value) > 0 for value in before.strip().split("|")[12:14]), (
                 "V2 backup witnesses are missing"
             )
+            assert all(int(value) > 0 for value in before.strip().split("|")[15:18]), (
+                "Contacts backup witnesses are missing"
+            )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "12"
+                == "15"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, both module versions, category content and all 12 FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, both module versions, category content, Contacts data and all 15 FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")
