@@ -76,4 +76,8 @@ Backup restore includes nonempty SQL witnesses for both versions and compares ca
 - Workspace Notes lists paginated plain-text notes and categories and exposes creation according to current capabilities. The web route is registered against the backend read capability for both immutable releases. Refresh and focus rechecks remove stale controls and content when access changes. Both screens use explicit organization IDs and the existing authenticated, same-origin proxy.
 - The browser journey uses two organizations with different module states and exercises Member/Admin grants, stale previews, lost responses, suspension, update, retained-data reinstall and removed membership.
 
-The release gate requires all four hosted jobs on the final PR head and unchanged base before merge, and a passing run on main after merge. Production hosting and live SMTP remain separate work.
+### 3E verification
+
+Local frontend lint, formatting, TypeScript, 17 unit tests and the default production build passed. Backend lint, formatting, strict mypy and 127 unit tests passed, along with 99 database/API integration cases and nine tooling checks. The production web browser journey passed against disposable PostgreSQL, Redis and controlled SMTP.
+
+[Implementation PR #10](https://github.com/lavkeshraj03/Busiimu/pull/10) records the final head and base, the four hosted jobs, and post-merge main verification. Production hosting and live SMTP remain separate work.

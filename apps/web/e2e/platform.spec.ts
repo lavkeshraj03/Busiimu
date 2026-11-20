@@ -111,6 +111,8 @@ test("verified accounts, two organizations, invitations, stale membership, audit
 }) => {
   const a = await browser.newContext();
   const b = await browser.newContext();
+  a.setDefaultTimeout(10000);
+  b.setDefaultTimeout(10000);
   const owner = await a.newPage();
   const member = await b.newPage();
   const id = crypto.randomUUID().slice(0, 8);
@@ -187,19 +189,21 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await owner.goto(`/organizations/${tenantA}/members`);
     await management.goto(modulesA);
     await previewModule(management, "Install", async () => {
-      await management
-        .getByLabel("Version", { exact: true })
-        .selectOption("0.1.0");
+      await management.getByLabel("Version").selectOption("0.1.0");
     });
     await expect(management.getByText("No pinned dependencies.")).toBeVisible();
     // Commit through the real proxy, then drop the response. The UI replays the same key.
     const operationUrl = `**/api/v1/organizations/${tenantA}/module-operations`;
+    let committedStatus: number | undefined;
     await management.route(
       operationUrl,
       async (route) => {
         if (route.request().method() !== "POST") return route.continue();
-        expect((await route.fetch()).status()).toBe(201);
-        await route.abort();
+        try {
+          committedStatus = (await route.fetch()).status();
+        } finally {
+          await route.abort();
+        }
       },
       { times: 1 },
     );
@@ -212,9 +216,13 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await expect(
       management.getByText("State: Installed", { exact: true }),
     ).toBeVisible();
-    await expect(
-      management.getByRole("button", { name: "View install operation" }),
-    ).toHaveCount(1);
+    expect(committedStatus).toBe(201);
+    const installReceipt = management.getByRole("button", {
+      name: "View install operation",
+    });
+    await expect(installReceipt).toHaveCount(1);
+    await installReceipt.click();
+    await expect(management.getByText(/Status: Succeeded/)).toBeVisible();
     await expect(
       management.getByRole("link", { name: "Workspace Notes" }),
     ).toHaveCount(0);
@@ -235,7 +243,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await stalePlan
       .getByRole("button", { name: "Confirm activate", exact: true })
       .click();
-    await expect(stalePlan.getByRole("alert")).toContainText(/stale|changed/i);
+    await expect(
+      stalePlan.getByRole("alert").filter({ hasText: "Preview is stale" }),
+    ).toBeVisible();
     await expect(
       stalePlan.getByText("State: Installed", { exact: true }),
     ).toBeVisible();
@@ -266,9 +276,11 @@ test("verified accounts, two organizations, invitations, stale membership, audit
       reader.getByRole("button", { name: "Create note", exact: true }),
     ).toHaveCount(0);
     await tab.goto(notesB);
-    await expect(tab.getByRole("alert")).toContainText(
-      "Workspace Notes is unavailable",
-    );
+    await expect(
+      tab
+        .getByRole("alert")
+        .filter({ hasText: "Workspace Notes is unavailable" }),
+    ).toBeVisible();
     await expect(
       tab.getByRole("heading", { name: "Browser note", exact: true }),
     ).toHaveCount(0);
@@ -338,9 +350,11 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await previewModule(management, "Suspend");
     await confirmModule(management, "Suspend", "Suspended");
     await reader.getByRole("button", { name: "Refresh notes" }).click();
-    await expect(reader.getByRole("alert")).toContainText(
-      "Workspace Notes is unavailable",
-    );
+    await expect(
+      reader
+        .getByRole("alert")
+        .filter({ hasText: "Workspace Notes is unavailable" }),
+    ).toBeVisible();
     await expect(
       reader.getByRole("heading", { name: "Admin note", exact: true }),
     ).toHaveCount(0);
@@ -430,7 +444,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
       ).status(),
     ).toBe(404);
     await reader.getByRole("button", { name: "Refresh notes" }).click();
-    await expect(reader.getByRole("alert")).toContainText("Resource not found");
+    await expect(
+      reader.getByRole("alert").filter({ hasText: "Resource not found" }),
+    ).toBeVisible();
     await expect(
       reader.getByRole("heading", { name: "Browser note", exact: true }),
     ).toHaveCount(0);
