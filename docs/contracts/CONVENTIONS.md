@@ -155,3 +155,8 @@ An Owner can import up to 50 active Odoo partners with POST `/integrations/odoo/
 The import creates unmapped parties. Existing email matches and invalid contact data are counted as skipped for owner review. The source and external ID have a durable tenant-scoped mapping. Success saves the cursor, import receipt, Contacts audit and connector audit in one transaction. A failure upstream leaves the cursor available for retry. The network request runs before the write lock, and the API rechecks the session, tenant permission and cursor before saving. GET on the same route lists the tenant's paginated import history. Repeated POST with the same key returns its original summary. A fresh key continues from the latest committed cursor. The connector supports on-demand, create-only import.
 
 Set `ODOO_TENANT_ID`, `ODOO_ORIGIN`, `ODOO_DATABASE` and `ODOO_API_KEY` privately after deploying migration `0012_odoo_partner_imports`. Choose an Odoo 19 instance whose JSON-2 API is available. The repository's integration job uses a disposable official Odoo image and a temporary key. Production configuration should use a dedicated Odoo user with least-privilege partner read access.
+
+
+## Phase 7 commercial reporting
+
+Owner and Admin can read GET `/api/v1/organizations/{organization_id}/analytics/commercial-daily`. Set `from_date` and `to_date` to an inclusive range of 1–90 UTC dates. Each date returns counts of shipped orders and posted invoices, including dates with zero activity. The response includes the most recent projection time among the included events. The report uses the deduplicated event projection and is eventually consistent with the source transactions.
