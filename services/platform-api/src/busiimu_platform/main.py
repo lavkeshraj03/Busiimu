@@ -68,7 +68,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     app = FastAPI(
         title="Busiimu Platform API",
         version=PLATFORM_VERSION,
-        description="Identity, organizations, audit, modules and shared business contacts.",
+        description="Identity, organizations, audit, modules and shared business records.",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
@@ -76,11 +76,13 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     )
     app.state.module_registry = builtin_registry()
     if platform_services is not None:
+        from busiimu_platform import business_foundation
         from busiimu_platform.contacts import service as contacts
         from busiimu_platform.contacts.routes import router as contacts_router
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
+        from busiimu_platform.tenant_records import storage_ready as business_storage_ready
         from busiimu_platform.workspace_notes.routes import router as notes_router
 
         app.state.services = platform_services
@@ -89,6 +91,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(module_router)
         app.include_router(notes_router)
         app.include_router(contacts_router)
+        app.include_router(business_foundation.router)
 
     app.add_middleware(
         CORSMiddleware,
@@ -203,6 +206,10 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
             healthy = await platform_services.identity_ready() and await contacts.storage_ready(
                 platform_services
             )
+            if healthy:
+                healthy = await business_storage_ready(
+                    platform_services, business_foundation.resources
+                )
             if healthy:
                 try:
                     await platform_services.module_registry()

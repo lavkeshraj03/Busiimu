@@ -79,3 +79,29 @@ All routes are under `/api/v1/organizations/{organization_id}/parties`.
 - POST requires an `Idempotency-Key` of 1–128 ASCII letters, digits, or `._:-`. The tenant, actor and operation scope the key. Same normalized request replays the recorded ID after current authorization checks. Changing the request, including the parent party on address creation, returns 409. The Contacts receipt retains the ID and a request hash for the tenant lifetime.
 - Mutation data, create receipts and attributed audit actions commit together. The actions are `contacts.party.created`, `contacts.party.updated`, `contacts.address.created` and `contacts.address.updated`. Audit records use stable resource IDs and exclude contact details.
 - Migration `0008_contacts` adds three Contacts tables with FORCE RLS, composite tenant/party references, and narrow runtime grants. The API readiness check requires the Contacts tables. A downgrade with retained Contacts data requires a forward repair. The normal Compose migration command upgrades existing data.
+
+
+## Phase 4 business foundation API
+
+The remaining Phase 4 resources use the existing Platform API. Each collection is under `/api/v1/organizations/{organization_id}`. Resource IDs are stable UUIDs in an explicitly selected tenant.
+
+| Collection | Owning domain | Create fields in addition to `display_name` and optional `active` |
+|---|---|---|
+| `companies` | Organization | `code` |
+| `branches` | Organization | `code`, `company_id` |
+| `units` | Reference Data | `code`, optional `symbol` |
+| `currencies` | Reference Data | Three-uppercase-letter `code`, integer `minor_units` from 0 to 9 |
+| `tax-references` | Reference Data | `code`, `jurisdiction` |
+| `products` | Product Catalogue | `code`, `unit_id`, optional `description` and `tax_reference_id` |
+| `variants` | Product Catalogue | `sku`, `product_id`, optional `attributes` |
+
+- GET on a collection returns the page envelope with an optional `active` filter, ordered by display name and ID. Branch and variant lists also accept `parent_id` for their company and product, respectively. GET on an individual record returns its quoted version ETag.
+- POST on a collection returns 201 with `{id}` and requires `Idempotency-Key`. The Platform API's tenant command receipt retains a normalized request hash and returned ID, scoped by tenant, actor, and operation. A same-key replay checks current permission and returns the original ID. Changed payload returns 409.
+- PUT on an individual record replaces mutable fields and requires the latest quoted version in `If-Match`. It returns the record and incremented ETag. Stale writes and duplicate codes return 409. Bodies are closed to unknown fields. Read responses include `id`, `version`, and `created_at`.
+- Codes and SKUs are 1–32 uppercase letters, digits, or `._-`, starting with a letter or digit. Company, unit, currency, product and variant identifiers are unique within the tenant for their collection. Branch codes are unique within the company. Tax codes are unique within the jurisdiction and tenant.
+- `display_name` is 1–160 characters. Optional unit symbols are 1–24 characters. Tax jurisdictions are 1–80 characters. Optional product descriptions are 1–2000 characters. Variant attributes hold up to 16 named text values of up to 80 characters each.
+- Codes, SKUs, parent IDs, currency precision, and tax jurisdictions are immutable. The product's unit and tax reference are editable. Use `active=false` to archive a record and take it out of active selection. Archived records and their historical references remain readable. An active branch, variant, or product create or edit requires active referenced records. Archiving a reference preserves existing links, so callers choosing records for new business use must inspect the referenced records' current state.
+- Owner, Admin and Member have the `.read` permission for `organization.structure`, `reference_data` and `catalogue`. Owner and Admin also have each domain's `.write` permission. Current membership and CSRF rules apply. Unknown and cross-tenant record IDs return the same 404. Permission denials within a visible tenant return 403.
+- Reference records are tenant-managed. Currency code checks enforce syntax. Tax references store reusable classifications; statutory rates, conversions, monetary amounts, inventory and tax calculation belong to consuming workflows.
+- Domain writes and actor-attributed audit records commit together. The audit prefixes are `organization.company`, `organization.branch`, `reference_data.unit`, `reference_data.currency`, `reference_data.tax_reference`, `catalogue.product`, and `catalogue.variant`, with suffixes `.created` and `.updated`.
+- Migration `0009_business_foundation` adds seven tenant tables with FORCE RLS, narrow runtime grants, and tenant-inclusive database constraints on parent and reference IDs. Catalogue validation reads Reference Data through its owning application interface. Readiness requires the deployed schema. Existing installations upgrade with the standard migration command, and retained data requires forward repair if the migration needs to be reversed.

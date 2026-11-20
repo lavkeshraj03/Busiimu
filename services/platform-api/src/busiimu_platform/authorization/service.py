@@ -26,6 +26,11 @@ for grants in PERMISSIONS.values():
     grants.update(("platform.module.read", "contacts.read"))
 PERMISSIONS["owner"].update(("platform.module.manage", "contacts.write"))
 PERMISSIONS["admin"].add("contacts.write")
+for domain in ("organization.structure", "reference_data", "catalogue"):
+    for grants in PERMISSIONS.values():
+        grants.add(f"{domain}.read")
+    for role in ("owner", "admin"):
+        PERMISSIONS[role].add(f"{domain}.write")
 
 
 def check(role: str, permission: str) -> None:

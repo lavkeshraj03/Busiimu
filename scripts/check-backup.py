@@ -129,6 +129,49 @@ def seed_module_witness():
                 VALUES(%s,%s,'address.created',%s,%s,%s)""",
                 (tenant, actor, str(uuid4()), "a" * 64, address),
             )
+            company, branch, unit, currency, tax, product, variant = (uuid4() for _ in range(7))
+            connection.execute(
+                """INSERT INTO organization.companies
+                (id,tenant_id,code,display_name,active)
+                VALUES(%s,%s,'WITNESS','Witness company',true)""",
+                (company, tenant),
+            )
+            connection.execute(
+                """INSERT INTO organization.branches
+                (id,tenant_id,company_id,code,display_name,active)
+                VALUES(%s,%s,%s,'OFFICE','Witness branch',true)""",
+                (branch, tenant, company),
+            )
+            connection.execute(
+                """INSERT INTO reference_data.units
+                (id,tenant_id,code,display_name,symbol,active)
+                VALUES(%s,%s,'EA','Each','ea',true)""",
+                (unit, tenant),
+            )
+            connection.execute(
+                """INSERT INTO reference_data.currencies
+                (id,tenant_id,code,display_name,minor_units,active)
+                VALUES(%s,%s,'INR','Indian Rupee',2,true)""",
+                (currency, tenant),
+            )
+            connection.execute(
+                """INSERT INTO reference_data.tax_references
+                (id,tenant_id,code,display_name,jurisdiction,active)
+                VALUES(%s,%s,'WITNESS','Witness classification','IN',true)""",
+                (tax, tenant),
+            )
+            connection.execute(
+                """INSERT INTO catalogue.products
+                (id,tenant_id,code,display_name,unit_id,tax_reference_id,active)
+                VALUES(%s,%s,'WITNESS','Witness product',%s,%s,true)""",
+                (product, tenant, unit, tax),
+            )
+            connection.execute(
+                """INSERT INTO catalogue.variants
+                (id,tenant_id,product_id,sku,display_name,attributes,active)
+                VALUES(%s,%s,%s,'WITNESS-SKU','Witness variant','{"size":"Small"}',true)""",
+                (variant, tenant, product),
+            )
             connection.execute(
                 """INSERT INTO audit.events
                 (id,tenant_id,actor_id,request_id,action,resource_id,outcome)
@@ -166,6 +209,13 @@ def main():
         (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY tenant_id,actor_id,operation,key)::text)
          FROM contacts.command_receipts r)
     """
+    business_tables = (
+        "organization.companies", "organization.branches", "reference_data.units",
+        "reference_data.currencies", "reference_data.tax_references", "catalogue.products",
+        "catalogue.variants",
+    )
+    for table in business_tables:
+        query += f", (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY id)::text) FROM {table} r)"
     with tempfile.TemporaryDirectory(prefix="busiimu-restore-") as directory:
         dump = (
             "/tmp/busiimu-test-backup.dump"
@@ -195,16 +245,20 @@ def main():
             assert all(int(value) > 0 for value in before.strip().split("|")[15:18]), (
                 "Contacts backup witnesses are missing"
             )
+            business_hashes = before.strip().split("|")[-len(business_tables):]
+            assert all(len(value) == 32 for value in business_hashes), (
+                "Business foundation backup witnesses are missing"
+            )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "15"
+                == "22"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, both module versions, category content, Contacts data and all 15 FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records and all 22 tenant FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")
