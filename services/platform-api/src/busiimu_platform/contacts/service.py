@@ -218,3 +218,12 @@ async def page(
         )
     ).mappings()
     return {"items": [dict(row) for row in rows], "total": total, "limit": limit, "offset": offset}
+
+
+async def existing_email(scope: Scope, email: str) -> bool:
+    found = await scope.connection.execute(
+        text("""SELECT 1 FROM contacts.parties WHERE tenant_id=:tenant
+        AND lower(email)=lower(:email) LIMIT 1"""),
+        {"tenant": scope.tenant_id, "email": email},
+    )
+    return found.first() is not None

@@ -18,12 +18,12 @@ dependencies = [
   "referencing>=0.36,<1",
   "semver>=3.1,<4",
   "pika==1.4.4",
+  "httpx>=0.28,<1",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8,<10",
-    "httpx>=0.28,<1",
     "ruff>=0.11,<1",
     "mypy>=1.15,<2",
     "pip-audit>=2.9,<3",

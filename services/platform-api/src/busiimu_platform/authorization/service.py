@@ -39,7 +39,7 @@ for role in ("owner", "admin"):
     for domain in ("crm", "sales", "inventory", "accounting"):
         PERMISSIONS[role].update((f"{domain}.read", f"{domain}.write"))
 
-PERMISSIONS["owner"].update(("events.read", "events.redrive"))
+PERMISSIONS["owner"].update(("events.read", "events.redrive", "integrations.odoo.write"))
 PERMISSIONS["admin"].add("events.read")
 
 

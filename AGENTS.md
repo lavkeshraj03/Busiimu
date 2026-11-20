@@ -55,4 +55,4 @@ The user authorized the complete first commercial workflow on 20 November 2026. 
 
 ## Phase 6 scope
 
-The user authorized work on the remaining roadmap on 21 November 2026. The internal Phase 6 event pipeline follows ADR-005 and ADR-006. Only committed Sales and Accounting operations emit registered domain events, and the worker has no direct access to business records. Verify RabbitMQ and the tenant-scoped projection through disposable integration. The external connector and later-phase provider decisions remain separate review items.
+The user authorized work on the remaining roadmap on 21 November 2026. The internal Phase 6 event pipeline follows ADR-005 and ADR-006. Only committed Sales and Accounting operations emit registered domain events, and the worker has no direct access to business records. Verify RabbitMQ and the tenant-scoped projection through disposable integration. The first connector uses disposable Odoo 19 verification as selected by the user. Later AI and billing verification use local or test mode first. Use approved test fixtures and retain owner authorization at connector writes.
