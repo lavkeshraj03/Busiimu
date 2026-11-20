@@ -52,3 +52,30 @@ Trusted module code and DDL are deployed through releases globally; installation
 Persist installation state/version, operation ID and failure reason. Lock installation operations per tenant, recheck dependencies under lock and make retries idempotent. Proposed states: INSTALLING → INSTALLED → CONFIGURING → ACTIVE; ACTIVE → SUSPENDED; installed states → UPDATING/UNINSTALLING; failures → FAILED with recorded prior state and explicit recovery. AVAILABLE and dependency validation are catalogue/preflight concepts. Final transition table and recovery tests are required in Phase 3.
 
 Block suspension/uninstall when active dependents require the module unless an explicitly approved dependency operation handles them. Uninstall removes entitlement/configuration access by default and retains business records; deletion/export/retention require separately defined policies. Activation requires setup validation and records an audit event. Initial development entitlements are explicit local policy; billing is Phase 9, not an unrestricted entitlement bypass.
+
+
+## Phase 4A Contacts API
+
+The Contacts domain in the Platform API owns parties and addresses. A party represents one person or organization and can carry both customer and supplier roles. IDs are stable UUIDs. The tenant is selected by the organization in the URL and authorized through current membership.
+
+All routes are under `/api/v1/organizations/{organization_id}/parties`.
+
+| Method and relative route | Behavior |
+|---|---|
+| GET / | Lists parties ordered by display name and ID. Optional `active=true` or `active=false` filters by state. |
+| POST / | Creates a party and returns 201 with `{id}`. |
+| GET /{party_id} | Returns the party and its quoted version ETag. |
+| PUT /{party_id} | Replaces editable party fields and returns the record and new ETag. |
+| GET /{party_id}/addresses | Lists the party's addresses ordered by creation timestamp and ID. |
+| POST /{party_id}/addresses | Adds an address to an active party and returns 201 with `{id}`. |
+| GET /{party_id}/addresses/{address_id} | Returns the address and its quoted version ETag. |
+| PUT /{party_id}/addresses/{address_id} | Replaces editable address fields and returns the record and new ETag. |
+
+- Owner, Admin and Member have `contacts.read`. Owner and Admin also have `contacts.write`. Writes require the existing origin and CSRF checks. Missing tenant access and wrong-parent lookups return 404. A current member without write access receives 403.
+- Party creation requires `kind` of `person` or `organization` and a trimmed `display_name` of 1–160 characters. Kind is immutable. Optional `email` is normalized, and optional `phone` is a nonblank string up to 40 characters. `is_customer` and `is_supplier` default to false. `active` defaults to true.
+- Address bodies require `label` (up to 80 characters), `line1` (up to 160), and `country_code` (two uppercase letters). Optional fields are `line2` (160), `locality` and `region` (120 each), and `postal_code` (24). `active` defaults to true. Country-code validation is structural in this slice.
+- PUT requires a quoted integer `If-Match` from the latest read. Stale versions return 409. Editable fields omitted from a replacement take their creation defaults. Setting `active=false` archives a record while retaining its ID and stored data. Historical parties and addresses remain readable by current authorized members.
+- Lists return `items`, `total`, `limit` and `offset`. Limit is 1–100 and defaults to 25. Records include `id`, `version` and `created_at`. Address records also include `party_id`.
+- POST requires an `Idempotency-Key` of 1–128 ASCII letters, digits, or `._:-`. The tenant, actor and operation scope the key. Same normalized request replays the recorded ID after current authorization checks. Changing the request, including the parent party on address creation, returns 409. The Contacts receipt retains the ID and a request hash for the tenant lifetime.
+- Mutation data, create receipts and attributed audit actions commit together. The actions are `contacts.party.created`, `contacts.party.updated`, `contacts.address.created` and `contacts.address.updated`. Audit records use stable resource IDs and exclude contact details.
+- Migration `0008_contacts` adds three Contacts tables with FORCE RLS, composite tenant/party references, and narrow runtime grants. The API readiness check requires the Contacts tables. A downgrade with retained Contacts data requires a forward repair. The normal Compose migration command upgrades existing data.

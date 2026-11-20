@@ -68,7 +68,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     app = FastAPI(
         title="Busiimu Platform API",
         version=PLATFORM_VERSION,
-        description="Identity, organizations, audit and tenant module installation.",
+        description="Identity, organizations, audit, modules and shared business contacts.",
         openapi_url="/api/v1/openapi.json",
         docs_url="/api/v1/docs",
         redoc_url=None,
@@ -76,6 +76,8 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     )
     app.state.module_registry = builtin_registry()
     if platform_services is not None:
+        from busiimu_platform.contacts import service as contacts
+        from busiimu_platform.contacts.routes import router as contacts_router
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
@@ -86,6 +88,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(tenancy_router)
         app.include_router(module_router)
         app.include_router(notes_router)
+        app.include_router(contacts_router)
 
     app.add_middleware(
         CORSMiddleware,
@@ -197,7 +200,9 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     async def ready(request: Request) -> Health | JSONResponse:
         healthy = await (readiness or dependencies.readiness)()
         if healthy and platform_services is not None:
-            healthy = await platform_services.identity_ready()
+            healthy = await platform_services.identity_ready() and await contacts.storage_ready(
+                platform_services
+            )
             if healthy:
                 try:
                     await platform_services.module_registry()
