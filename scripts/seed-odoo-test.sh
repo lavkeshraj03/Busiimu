@@ -17,7 +17,7 @@ from odoo import fields
 assert env.cr.dbname == "odoo_connector_test"
 partner = env["res.partner"].create({
     "name": "Busiimu disposable Odoo partner",
-    "email": "disposable-odoo@example.test",
+    "email": "disposable-odoo@example.com",
     "is_company": True,
 })
 key = env["res.users.apikeys"].with_user(env.ref("base.user_admin"))._generate(
