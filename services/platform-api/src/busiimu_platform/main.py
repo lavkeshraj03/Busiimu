@@ -76,13 +76,14 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     )
     app.state.module_registry = builtin_registry()
     if platform_services is not None:
-        from busiimu_platform import business_foundation
+        from busiimu_platform import business_foundation, commercial_workflow
         from busiimu_platform.contacts import service as contacts
         from busiimu_platform.contacts.routes import router as contacts_router
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
         from busiimu_platform.tenant_records import storage_ready as business_storage_ready
+        from busiimu_platform.workflow import workflow_ready
         from busiimu_platform.workspace_notes.routes import router as notes_router
 
         app.state.services = platform_services
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(notes_router)
         app.include_router(contacts_router)
         app.include_router(business_foundation.router)
+        app.include_router(commercial_workflow.router)
 
     app.add_middleware(
         CORSMiddleware,
@@ -210,6 +212,8 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
                 healthy = await business_storage_ready(
                     platform_services, business_foundation.resources
                 )
+            if healthy:
+                healthy = await workflow_ready(platform_services, commercial_workflow.tables)
             if healthy:
                 try:
                     await platform_services.module_registry()
