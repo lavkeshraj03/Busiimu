@@ -1,7 +1,7 @@
 """Allowlisted, versioned envelopes. Payloads carry stable references only."""
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter, field_validator
@@ -43,8 +43,7 @@ class InvoicePosted(Envelope):
 
 
 Event = Annotated[OrderShipped | InvoicePosted, Field(discriminator="event_type")]
-# TypeAdapter accepts a discriminated union at runtime.
-registry: TypeAdapter[Event] = TypeAdapter(Event)  # type: ignore[arg-type]
+registry = TypeAdapter[Event](cast(type[Event], Event))
 NAMES = ("sales.order.shipped", "accounting.invoice.posted")
 
 
