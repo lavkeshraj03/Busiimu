@@ -78,6 +78,7 @@ services:
       MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
       IDENTITY_DATABASE_PASSWORD: ${IDENTITY_DATABASE_PASSWORD:?Set IDENTITY_DATABASE_PASSWORD}
       MAIL_DATABASE_PASSWORD: ${MAIL_DATABASE_PASSWORD:?Set MAIL_DATABASE_PASSWORD}
+      EVENT_DATABASE_PASSWORD: ${EVENT_DATABASE_PASSWORD:-}
     depends_on:
       postgres: {condition: service_healthy}
     networks: [data]
@@ -99,8 +100,38 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
     networks: [data, edge]
+  rabbitmq:
+    profiles: [events]
+    image: rabbitmq:4.4.1
+    environment:
+      RABBITMQ_DEFAULT_USER: ${EVENT_BROKER_USER:-busiimu_events}
+      RABBITMQ_DEFAULT_PASS: ${EVENT_BROKER_PASSWORD:-}
+      RABBITMQ_DEFAULT_VHOST: busiimu_events
+    volumes:
+      - events_broker_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [data]
+  event-worker:
+    profiles: [events]
+    image: busiimu-platform:local
+    command: [".venv/bin/python", "-m", "busiimu_platform.events.worker"]
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      EVENT_DATABASE_URL: ${EVENT_DATABASE_URL:-}
+      EVENT_BROKER_URL: ${EVENT_BROKER_URL:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    networks: [data]
+
 volumes:
   postgres_data:
+  events_broker_data:
 networks:
   data:
     internal: true

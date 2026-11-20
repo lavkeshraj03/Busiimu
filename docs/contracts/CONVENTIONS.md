@@ -128,3 +128,21 @@ All routes below are relative to `/api/v1/organizations/{organization_id}`. Use 
 - Invoice posting debits the company receivable account and credits revenue for the same exact amount. Payments debit cash and credit the invoice's original receivable account. They use the invoice currency, respect its precision and cannot exceed outstanding. The tenant lock serializes competing payments. Postings are immutable and constrained to their invoice and company. Balances report debit, credit and net debit per currency from those postings.
 - This initial workflow records manual stock receipts and payments and supports single-warehouse fulfillment. Tax calculation, exchange, purchases, stock valuation, credit notes, refunds and period close are separate capabilities.
 - Migration `0010_commercial_workflow` requires the previous foundation revision and adds 14 FORCE RLS tables. Runtime DML excludes document, movement, payment and journal edits or deletion. Cross-domain handoffs call the owning application interface in the same transaction. Retained workflow data requires forward repair. Run the standard Compose migration command before starting the upgraded API.
+
+
+## Phase 6 internal events
+
+Sales emits `sales.order.shipped` after successful shipment. Accounting emits `accounting.invoice.posted` after journal posting. Each version-1 envelope has `event_id`, `event_type`, `schema_version`, `occurred_at`, `producer`, `tenant_id`, `correlation_id`, nullable `causation_id` and `data.resource_id`. Event payloads carry the order or invoice ID. The allowlisted schema validates version, producer, tenant and shape.
+
+The producer commits the outbox entry, domain mutation, audit and idempotency receipt together. A worker leases rows with PostgreSQL `SKIP LOCKED`, publishes persistent messages to a durable RabbitMQ quorum queue, and records publication after a mandatory publisher confirm. A crash after confirmation can cause duplicate delivery. The consumer compares each message with its canonical database envelope, inserts one activity row per event, and acknowledges only after commit. It reads event-owned data with a restricted worker role. Broker publication retries use bounded exponential backoff and an operator-visible terminal state. The consumer rejects invalid events and uses a quorum dead-letter queue for terminal broker deliveries.
+
+| Method and route under `/api/v1/organizations/{organization_id}` | Access |
+|---|---|
+| GET `/event-schemas` | Owner or Admin. JSON Schema for supported versioned envelopes. |
+| GET `/event-log` | Owner or Admin. Paginated delivery status, attempt count and safe failure reason. |
+| POST `/event-log/{event_id}/redrives` | Owner with CSRF and `Idempotency-Key`. A dead outbox item returns to pending with the same event ID and an audit record. |
+| GET `/commercial-activity` | Owner or Admin. Paginated, eventually consistent and deduplicated order/invoice activity. |
+
+Run the standard migration command to deploy revision `0011_business_events`. Existing stacks can continue recording pending events while the worker is disabled. For the local worker, use the event fields from `.env.example` with separate generated passwords. The local generator supplies distinct values when creating a new `.env`. For an existing `.env`, set `EVENT_DATABASE_PASSWORD`, `EVENT_DATABASE_URL`, `EVENT_BROKER_USER`, `EVENT_BROKER_PASSWORD` and `EVENT_BROKER_URL` before rerunning the migration/provision command. Then run `docker compose --profile events up -d --wait rabbitmq event-worker`. RabbitMQ and the worker stay on the internal network. Staging and production broker connections require TLS.
+
+Inspect dead outbox entries through the tenant API and use the owner action after resolving a publisher outage. Broker operators inspect `busiimu.commercial-activity.dead.v1` in the event virtual host. They can republish a valid original envelope through the same exchange after resolving a consumer outage. The producer event ID is the deduplication key. Retained outbox rows prevent destructive downgrade.

@@ -51,3 +51,8 @@ The user approved the Phase 4 ownership decision and first Contacts slice on 20 
 ## Phase 5 scope
 
 The user authorized the complete first commercial workflow on 20 November 2026. CRM owns leads and opportunities, Sales owns quotations and orders, Inventory owns warehouses and stock, and Accounting owns invoices, payments and journal postings. Reuse Phase 4 records through their owning interfaces and keep the workflow in the existing Platform API. See the Phase 5 contract in docs/contracts/CONVENTIONS.md. Event infrastructure, external integrations and wider accounting policies belong to later phases.
+
+
+## Phase 6 scope
+
+The user authorized work on the remaining roadmap on 21 November 2026. The internal Phase 6 event pipeline follows ADR-005 and ADR-006. Only committed Sales and Accounting operations emit registered domain events, and the worker has no direct access to business records. Verify RabbitMQ and the tenant-scoped projection through disposable integration. The external connector and later-phase provider decisions remain separate review items.

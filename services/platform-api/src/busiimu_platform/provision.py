@@ -15,6 +15,7 @@ def main() -> None:
             "busiimu_mail_runtime",
             "busiimu_tenant_bootstrap",
             "busiimu_proof_reader",
+            "busiimu_event_runtime",
         ]
         unsafe = connection.execute(
             """SELECT count(*) FROM pg_roles
@@ -34,8 +35,15 @@ def main() -> None:
         for role, variable in (
             ("busiimu_identity_runtime", "IDENTITY_DATABASE_PASSWORD"),
             ("busiimu_mail_runtime", "MAIL_DATABASE_PASSWORD"),
+            ("busiimu_event_runtime", "EVENT_DATABASE_PASSWORD"),
         ):
-            password = os.environ[variable]
+            password = (
+                os.environ.get(variable, "")
+                if role == "busiimu_event_runtime"
+                else os.environ[variable]
+            )
+            if role == "busiimu_event_runtime" and not password:
+                continue
             if len(password) < 16:
                 raise ValueError("Role passwords must have at least 16 characters")
             connection.execute(

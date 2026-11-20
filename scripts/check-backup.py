@@ -261,6 +261,19 @@ def seed_commercial_witness(connection, tenant, party, company, branch, currency
             VALUES(%s,%s,%s,%s,%s,%s,%s,5.25)""",
             (uuid4(), tenant, invoice, company, source, debit, credit),
         )
+    for event_type, resource in (("sales.order.shipped", order), ("accounting.invoice.posted", invoice)):
+        event = uuid4()
+        connection.execute(
+            """INSERT INTO events.outbox
+             (id,tenant_id,event_type,schema_version,occurred_at,correlation_id,resource_id,
+              state,attempts,published_at) VALUES(%s,%s,%s,1,now(),'backup-witness',%s,'published',1,now())""",
+            (event, tenant, event_type, resource),
+        )
+        connection.execute(
+            """INSERT INTO events.commercial_activity(id,tenant_id,event_type,resource_id,occurred_at)
+             SELECT id,tenant_id,event_type,resource_id,occurred_at FROM events.outbox WHERE id=%s""",
+            (event,),
+        )
 
 
 def main():
@@ -299,6 +312,7 @@ def main():
         "sales.quotation_lines", "sales.orders", "inventory.warehouses", "inventory.positions",
         "inventory.movements", "inventory.reservations", "inventory.reservation_lines",
         "accounting.accounts", "accounting.invoices", "accounting.payments", "accounting.journals",
+        "events.outbox", "events.commercial_activity",
     )
     for table in business_tables:
         query += f", (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY id)::text) FROM {table} r)"
@@ -336,15 +350,15 @@ def main():
                 "Business foundation backup witnesses are missing"
             )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting','events') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "36"
+                == "38"
             )
             print(
-                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records, commercial workflow data and all 36 tenant FORCE RLS tables."
+                "PASS: disposable backup restored foundation, identities, organizations, memberships, audit, module data, Contacts, business foundation records, commercial workflow data, events and all 38 tenant FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")
