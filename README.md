@@ -16,7 +16,7 @@ Phase 5 adds the first commercial workflow. Use the [commercial API](docs/contra
 
 The internal Phase 6 event pipeline captures shipped orders and posted invoices in the business transaction. The optional Compose events profile delivers them through RabbitMQ and produces a tenant-scoped activity feed. Phase 6 also includes an Owner-controlled Odoo 19 partner import. See the [event profile](docs/contracts/CONVENTIONS.md#phase-6-internal-events) and [connector contract](docs/contracts/CONVENTIONS.md#odoo-19-contact-import).
 
-Phase 7 starts with a daily commercial activity API for Owners and Admins. It reports shipped orders and posted invoices from the tenant's event projection. See the [reporting contract](docs/contracts/CONVENTIONS.md#phase-7-commercial-reporting).
+The Commercial activity screen and API give Owners and Admins a daily report for a selected UTC date range. It reports shipped orders and posted invoices from the tenant's event projection. See the [reporting contract](docs/contracts/CONVENTIONS.md#phase-7-commercial-reporting).
 
 The Business Analyst demo can use Gemini 3.5 Flash-Lite to explain a synthetic organization's daily report. Configure `GEMINI_API_KEY` and `GEMINI_DEMO_TENANT_ID` privately for local or test use. See the [demo contract](docs/contracts/CONVENTIONS.md#gemini-business-analyst-demo).
 
