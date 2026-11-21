@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.Edition" t-inherit="res_config_edition" t-inherit-mode="extension">
+        <xpath expr="//h3" position="replace">
+            <h3 class="px-0">Busiimu <t t-esc="serverVersion"/></h3>
+        </xpath>
+        <xpath expr="//div[@id='settings']/small" position="replace">
+            <details>
+                <summary>Upstream software and license</summary>
+                <div>$0</div>
+            </details>
+        </xpath>
+    </t>
+    <t t-name="busiimu_brand.SessionExpired" t-inherit="web.SessionExpiredDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="title.translate">Busiimu session expired</attribute>
+        </xpath>
+        <xpath expr="//div[@role='alert']/p" position="replace">
+            <p class="text-prewrap">Your Busiimu session expired. This page will refresh.</p>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.ErrorDetails" t-inherit="web.ErrorDialog" t-inherit-mode="extension">
+        <xpath expr="//b[@t-esc='title or this.constructor.title']" position="attributes">
+            <attribute name="t-esc">(title or this.constructor.title).toString().replace('Odoo ', 'Busiimu ')</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.WarningDialog" t-inherit="web.WarningDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="title">title.toString().replace('Odoo ', 'Busiimu ')</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.RedirectWarningDialog" t-inherit="web.RedirectWarningDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="title">title.toString().replace('Odoo ', 'Busiimu ')</attribute>
+        </xpath>
+    </t>
+</templates>

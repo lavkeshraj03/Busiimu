@@ -38,6 +38,16 @@ def main():
     login = read("/web/login").decode()
     assert "<title>Busiimu</title>" in login
     assert "busiimu-login-frame" in login
+    assert "Powered by Odoo" not in login
+    offline = read("/odoo/offline").decode()
+    assert "<title>Busiimu is offline</title>" in offline
+    assert "Odoo logo" not in offline
+    manifest = json.loads(read("/web/manifest.webmanifest"))
+    assert manifest["name"] == "Busiimu"
+    assert manifest["theme_color"] == "#081e3a"
+    for size, icon in zip((192, 512), manifest["icons"], strict=True):
+        assert icon["sizes"] == f"{size}x{size}"
+        assert read(icon["src"]).startswith(b"\x89PNG")
     assert 'alt="Busiimu"' in login
     assert 'name="csrf_token"' in login
     assert read("/busiimu_brand/static/img/wordmark.png").startswith(b"\x89PNG")
@@ -50,9 +60,18 @@ def main():
     assert session["uid"] and session["server_version_info"][0] == 19
     backend = read("/odoo").decode()
     assert "<title>Busiimu</title>" in backend
+    assert 'rel="apple-touch-icon" href="/busiimu_brand/static/img/app-192.png"' in backend
     scripts = re.findall(r'src="(/web/assets/[^"]+\.js)"', backend)
     assert any(b"busiimu_brand" in read(path) for path in scripts), "Missing backend brand assets"
 
+    invite_id = model(
+        "ir.model.data", "search_read",
+        [["module", "=", "auth_signup"], ["name", "=", "set_password_email"]],
+        fields=["res_id"],
+    )[0]["res_id"]
+    invite = model("mail.template", "read", [invite_id], fields=["subject", "body_html"])[0]
+    assert "sign in to Busiimu" in invite["subject"]
+    assert not re.search(r"\bOdoo(?:Bot)?\b", invite["body_html"])
     installed = model(
         "ir.module.module", "search_read", [["state", "=", "installed"]], fields=["name"]
     )

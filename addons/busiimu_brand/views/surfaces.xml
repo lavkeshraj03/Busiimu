@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="workspace_metadata" inherit_id="web.webclient_bootstrap" name="Busiimu workspace metadata">
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content">#081e3a</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href">/busiimu_brand/static/img/app-192.png</attribute>
+        </xpath>
+    </template>
+
+    <template id="offline" inherit_id="web.webclient_offline" name="Busiimu offline screen">
+        <xpath expr="//t[@t-set='title']" position="replace">
+            <t t-set="title">Busiimu is offline</t>
+        </xpath>
+        <xpath expr="//div[@class='card']/img" position="replace">
+            <img src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu"/>
+        </xpath>
+        <xpath expr="//div[@class='card']/p" position="replace">
+            <p>Check your internet connection. Busiimu will reload when you are back online.</p>
+        </xpath>
+    </template>
+
+    <template id="portal_sidebar" inherit_id="portal.portal_record_sidebar" name="Busiimu portal records">
+        <xpath expr="//div[@id='sidebar_content']/div[a[contains(@href, 'utm_medium=portal')]]" position="replace">
+            <div class="d-none d-lg-block mt-5 small text-center text-muted">Powered by Busiimu</div>
+        </xpath>
+    </template>
+
+    <template id="mail_footer" inherit_id="mail.mail_notification_layout" name="Busiimu notification footer">
+        <xpath expr="//a[contains(@href, 'utm_medium=email')]" position="replace">
+            <span>Busiimu</span>
+        </xpath>
+    </template>
+
+    <template id="mail_footer_light" inherit_id="mail.mail_notification_light" name="Busiimu compact notification footer">
+        <xpath expr="//a[contains(@href, 'utm_medium=email')]" position="replace">
+            <span>Busiimu</span>
+        </xpath>
+    </template>
+
+    <record id="general_settings" model="ir.ui.view">
+        <field name="name">Busiimu general settings labels</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='partner_autocomplete']" position="attributes">
+                <attribute name="title">Select a company to fill in its available contact details and logo.</attribute>
+            </xpath>
+            <xpath expr="//setting[@id='allow_import']/preceding-sibling::setting[1]" position="attributes">
+                <attribute name="help">Use API keys to access Busiimu with external tools.</attribute>
+            </xpath>
+            <xpath expr="//block[@id='pwa_settings']/setting" position="attributes">
+                <attribute name="help">Name shown when Busiimu is installed from the browser.</attribute>
+            </xpath>
+            <xpath expr="//field[@name='web_app_name']" position="attributes">
+                <attribute name="placeholder">Busiimu</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contact_website_example" model="ir.ui.view">
+        <field name="name">Busiimu contact website example</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='website' and @widget='url']" position="attributes">
+                <attribute name="placeholder">e.g. https://example.com</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="contact_address_website_example" model="ir.ui.view">
+        <field name="name">Busiimu contact website example</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_address_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='website' and @widget='url']" position="attributes">
+                <attribute name="placeholder">e.g. https://example.com</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <function model="ir.config_parameter" name="_apply_busiimu_identity"/>
+</odoo>

@@ -18,6 +18,19 @@ async function main() {
     await page.getByRole("button", { name: "Log in", exact: true }).click();
     await page.waitForURL(`${origin}/odoo**`);
     await page.locator(".busiimu-navbar-logo img").waitFor();
+    await page.locator(".o_user_menu .dropdown-toggle").click();
+    await page.getByText("My Preferences", { exact: true }).waitFor();
+    assert.equal(await page.getByText("My Odoo.com Account", { exact: true }).count(), 0);
+    await page.locator(".o_user_menu .dropdown-toggle").click();
+
+    await page.locator(".busiimu-apps-trigger").click();
+    await page.locator(".busiimu-app-option").filter({ hasText: /^Settings$/ }).click();
+    await page.getByRole("heading", { name: /^Busiimu 19/ }).waitFor();
+    assert.equal(await page.getByRole("heading", { name: /Odoo/ }).count(), 0);
+    const attribution = page.getByRole("link", { name: "Odoo S.A." });
+    assert.equal(await attribution.count(), 0);
+    await page.getByText("Upstream software and license", { exact: true }).click();
+    await attribution.waitFor();
     await page.locator(".busiimu-apps-trigger").click();
     const sales = page.locator(".busiimu-app-option").filter({ hasText: /^Sales$/ });
     await sales.click();

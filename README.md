@@ -1,9 +1,7 @@
 # Busiimu
 
-Busiimu runs on Odoo Community 19 with a Busiimu-branded sign-in, workspace,
-and app menu. Contacts, CRM, Sales, Purchase, Inventory, and Invoicing are
-installed at initial setup. Additional Community applications are available
-in the Apps menu.
+Busiimu is a business workspace for Contacts, CRM, Sales, Purchase,
+Inventory, and Invoicing. Install additional applications from the Apps menu.
 
 ## Start the ERP
 
