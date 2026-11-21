@@ -11,7 +11,7 @@ Requires Docker with Compose and OpenSSL.
 sh scripts/start-busiimu-erp.sh
 ```
 
-Open [Busiimu ERP](http://127.0.0.1:8069/web/login). Sign in as `admin` using
+Open [Busiimu ERP](http://127.0.0.1:8069/busiimu). Sign in as `admin` using
 `BUSIIMU_ERP_INITIAL_PASSWORD` from the ignored `.env.erp` file created by
 the startup script. [Setup and cutover runbook](docs/development/BUSIIMU_ERP_CUTOVER.md)
 

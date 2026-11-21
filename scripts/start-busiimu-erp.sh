@@ -20,6 +20,6 @@ if [ ! -f .env.erp ]; then
 fi
 
 docker compose --env-file .env.erp -f compose.yaml up -d --build --wait --wait-timeout 900
-echo "Busiimu ERP is ready. Its address is shown below."
-docker compose --env-file .env.erp -f compose.yaml port erp 8069
+address=$(docker compose --env-file .env.erp -f compose.yaml port erp 8069)
+printf 'Busiimu ERP is ready at http://%s/busiimu\n' "$address"
 echo "Sign in as admin. The initial password is in the ignored .env.erp file."

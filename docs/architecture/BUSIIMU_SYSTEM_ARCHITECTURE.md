@@ -29,6 +29,12 @@ only the ERP HTTP port on loopback. Module permissions and record rules
 control access inside the application. Preserve those rules and the owning
 module's transaction boundaries when extending business workflows.
 
+## Workspace URLs
+
+The authenticated home is `/busiimu`. It lists the apps available to the signed-in
+user. Application and record links stay under the same prefix. Existing
+bookmarks redirect to their corresponding workspace paths.
+
 ## Develop and operate
 
 Start the project with `sh scripts/start-busiimu-erp.sh`. The launcher uses
