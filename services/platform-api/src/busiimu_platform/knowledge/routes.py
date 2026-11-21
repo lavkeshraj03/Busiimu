@@ -14,6 +14,7 @@ from busiimu_platform.knowledge.storage import Storage, StorageUnavailable, Unsa
 from busiimu_platform.knowledge.text import Upload
 from busiimu_platform.security import Principal, require
 from busiimu_platform.services import Services
+from busiimu_platform.tenancy.service import Scope
 from busiimu_platform.tenant_http import Key, Limit, Offset, Page, Reader, Svc, Writer
 from busiimu_platform.workflow import Row, authorized, execute, fetch, first, one
 
@@ -262,18 +263,37 @@ async def search(
     q: Annotated[str, Query(min_length=1, max_length=200)],
     limit: Annotated[int, Query(ge=1, le=20)] = 10,
 ) -> list[Evidence]:
-    require(bool(q.strip()) and all(char.isprintable() for char in q), 422, "Enter a search query")
     async with authorized(svc, user, organization_id, "knowledge.read") as current:
-        rows = await fetch(
-            current,
-            f"""SELECT {EVIDENCE_FIELDS} {READY_CHUNKS}
-             AND c.keywords @@ plainto_tsquery('simple',:q)
-             ORDER BY ts_rank(c.keywords,plainto_tsquery('simple',:q)) DESC,
-               c.document_id,c.ordinal LIMIT :limit""",
-            q=q,
-            limit=limit,
-        )
-        return [Evidence.model_validate(row) for row in rows]
+        return await find_evidence(current, q, limit)
+
+
+async def find_evidence(current: Scope, query: str, limit: int) -> list[Evidence]:
+    require(
+        bool(query.strip()) and all(char.isprintable() for char in query),
+        422,
+        "Enter a search query",
+    )
+    rows = await fetch(
+        current,
+        f"""SELECT {EVIDENCE_FIELDS} {READY_CHUNKS}
+         AND c.keywords @@ plainto_tsquery('simple',:q)
+         ORDER BY ts_rank(c.keywords,plainto_tsquery('simple',:q)) DESC,
+           c.document_id,c.ordinal LIMIT :limit""",
+        q=query,
+        limit=limit,
+    )
+    return [Evidence.model_validate(row) for row in rows]
+
+
+async def read_evidence(current: Scope, document_id: UUID, ordinal: int) -> Evidence | None:
+    row = await first(
+        current,
+        f"""SELECT {EVIDENCE_FIELDS} {READY_CHUNKS}
+        AND c.document_id=:id AND c.ordinal=:ordinal""",
+        id=document_id,
+        ordinal=ordinal,
+    )
+    return Evidence.model_validate(row) if row is not None else None
 
 
 @router.get("/documents/{document_id}/chunks/{ordinal}")
@@ -281,11 +301,7 @@ async def citation(
     organization_id: UUID, document_id: UUID, ordinal: int, svc: Svc, user: Reader
 ) -> Evidence:
     async with authorized(svc, user, organization_id, "knowledge.read") as current:
-        row = await one(
-            current,
-            f"""SELECT {EVIDENCE_FIELDS} {READY_CHUNKS}
-                        AND c.document_id=:id AND c.ordinal=:ordinal""",
-            id=document_id,
-            ordinal=ordinal,
-        )
-        return Evidence.model_validate(row)
+        evidence = await read_evidence(current, document_id, ordinal)
+        require(evidence is not None, 404, "Resource not found")
+        assert evidence is not None
+        return evidence

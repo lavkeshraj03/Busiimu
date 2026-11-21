@@ -200,3 +200,9 @@ DOCUMENT_SCANNER_PORT=3310
 ```
 
 Run `docker compose --profile documents up -d documents-s3 documents-scanner`, let ClamAV load its signatures, and recreate the API with `docker compose up -d --build platform-api`. The document dependencies have no published host ports. S3Mock accepts local fixture credentials and is for testing. A deployed environment requires a private HTTPS S3-compatible endpoint, a dedicated unversioned bucket, restricted object credentials and a ClamAV daemon reachable only through the private scanner network. Back up the document bucket independently of PostgreSQL and verify both in recovery. See the [ClamAV protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html) and [S3Mock documentation](https://github.com/adobe/S3Mock).
+
+### Gemini document excerpts
+
+POST `/api/v1/organizations/{organization_id}/knowledge/answers` takes `{"q":"search terms"}` in the configured synthetic Gemini demo organization. It requires `knowledge.read`, origin and CSRF checks. This operation shares the commercial analyst's actor and tenant limits. With no matching passages the API returns an empty excerpt list without calling Gemini.
+
+The service ranks source passages within the current tenant and sends at most three passages to Gemini. The provider receives passage text and temporary numeric labels. It receives no search terms, tenant IDs, document IDs or filenames. Each returned excerpt must match a contiguous substring of its selected passage. The service rechecks the session, permission and every included passage before returning verified quotes with source citations. If evidence changed during the request, the API returns 409. Provider errors and unverifiable output return 503, and quota failures return 429. Audit records use the answer run ID without storing passage content.

@@ -156,6 +156,30 @@ test("verified accounts, two organizations, invitations, stale membership, audit
         .getByRole("link", { name: "Open source citation" })
         .getAttribute("href");
       expect((await a.request.get(citation!)).status()).toBe(200);
+      const availabilityUrl = `**/api/v1/organizations/${tenantA}/analytics/analyst`;
+      const excerptsUrl = `**/api/v1/organizations/${tenantA}/knowledge/answers`;
+      const evidenceResponse = await a.request.get(citation!);
+      const source = await evidenceResponse.json();
+      await owner.route(availabilityUrl, (route) =>
+        route.fulfill({ json: { available: true } }),
+      );
+      await owner.route(excerptsUrl, (route) => {
+        expect(route.request().postDataJSON()).toEqual({ q: "equipment" });
+        return route.fulfill({
+          json: { excerpts: [{ quote: "inspection checklist.", source }] },
+        });
+      });
+      await owner.reload();
+      await owner.getByLabel("Search terms").fill("equipment");
+      await owner.getByRole("button", { name: "Search", exact: true }).click();
+      await owner
+        .getByRole("button", { name: "Find cited excerpts with Gemini" })
+        .click();
+      await expect(
+        owner.getByText("inspection checklist.", { exact: true }),
+      ).toBeVisible();
+      await owner.unroute(availabilityUrl);
+      await owner.unroute(excerptsUrl);
       owner.once("dialog", (dialog) => dialog.accept());
       await owner.getByRole("button", { name: "Remove", exact: true }).click();
       await expect(owner.getByText("No documents on this page.")).toBeVisible();
