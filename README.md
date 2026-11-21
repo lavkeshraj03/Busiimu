@@ -35,7 +35,7 @@ docker compose run --rm migrate
 docker compose up -d --wait platform-api web
 ```
 
-Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The web opens the organization/account UI; the diagnostic readiness screen remains at /foundation. The environment generator refuses to overwrite .env and never prints generated passwords. Do not commit .env. `docker compose down` preserves PostgreSQL data.
+Open http://localhost:3000 and http://localhost:8000/api/v1/docs. The homepage introduces the app catalog. After signing in, choose an organization to open its permission-filtered workspace. The diagnostic readiness screen is at /foundation. The environment generator refuses to overwrite .env and never prints generated passwords. Do not commit .env. `docker compose down` preserves PostgreSQL data.
 
 ## Documentation
 

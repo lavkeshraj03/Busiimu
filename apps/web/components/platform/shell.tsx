@@ -25,8 +25,11 @@ export function Shell({
   return (
     <main className="platform">
       <header>
-        <Link className="brand" href="/organizations">
-          <span className="mark">b</span>Busiimu
+        <Link className="brand" href="/" aria-label="Busiimu home">
+          <span className="mark" aria-hidden="true">
+            B
+          </span>
+          Busiimu
         </Link>
         <nav aria-label="Account">
           <Link href="/organizations">Organizations</Link>

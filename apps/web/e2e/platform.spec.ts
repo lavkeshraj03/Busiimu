@@ -106,6 +106,20 @@ async function createNote(page: Page, title: string, body: string) {
   await page.getByRole("button", { name: "Create note", exact: true }).click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
 }
+test("public homepage filters the app catalog", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Run your business.",
+  );
+  await page.getByRole("button", { name: "Operations" }).click();
+  await expect(page.getByRole("heading", { name: "Accounting" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "CRM" })).toHaveCount(0);
+  await page.getByRole("button", { name: "All apps" }).click();
+  await expect(page.getByRole("heading", { name: "CRM" })).toBeVisible();
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/register$/);
+});
+
 test("verified accounts, two organizations, invitations, stale membership, audit and password reset", async ({
   browser,
 }) => {
@@ -134,6 +148,22 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await register(member, memberEmail);
     const tenantA = await create(owner, "Browser organization A");
     const tenantB = await create(member, "Browser organization B");
+    await owner.getByRole("link", { name: "Workspace", exact: true }).click();
+    await expect(owner).toHaveURL(`/organizations/${tenantA}/workspace`);
+    await owner.getByRole("link", { name: /^Contacts/ }).click();
+    await expect(
+      owner.getByRole("heading", { name: "Contacts", exact: true }),
+    ).toBeVisible();
+    await owner.getByText("Add contact", { exact: true }).click();
+    await owner
+      .getByLabel("Name", { exact: true })
+      .fill("Browser fixture customer");
+    await owner.getByRole("button", { name: "Save contact" }).click();
+    await expect(
+      owner.getByRole("cell", { name: "Browser fixture customer" }),
+    ).toBeVisible();
+    await owner.getByRole("link", { name: "Workspace", exact: true }).click();
+    await owner.getByRole("link", { name: /^Organization settings/ }).click();
     await owner.getByRole("link", { name: "Documents", exact: true }).click();
     await expect(owner).toHaveURL(`/organizations/${tenantA}/documents`);
     await expect(owner.getByText("No documents on this page.")).toBeVisible();
