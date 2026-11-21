@@ -77,6 +77,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
     app.state.module_registry = builtin_registry()
     if platform_services is not None:
         from busiimu_platform import business_foundation, commercial_workflow
+        from busiimu_platform.analytics.analyst import router as analyst_router
         from busiimu_platform.analytics.routes import router as analytics_router
         from busiimu_platform.contacts import service as contacts
         from busiimu_platform.contacts.routes import router as contacts_router
@@ -100,6 +101,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(event_router)
         app.include_router(integrations_router)
         app.include_router(analytics_router)
+        app.include_router(analyst_router)
 
     app.add_middleware(
         CORSMiddleware,

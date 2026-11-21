@@ -9,6 +9,7 @@ from fastapi import APIRouter
 from busiimu_platform.events.service import daily_activity
 from busiimu_platform.identity.routes import Body
 from busiimu_platform.security import require
+from busiimu_platform.tenancy.service import Scope
 from busiimu_platform.tenant_http import Reader, Svc
 from busiimu_platform.workflow import authorized
 
@@ -37,14 +38,20 @@ async def commercial_daily(
     svc: Svc,
     user: Reader,
 ) -> CommercialDailyReport:
+    async with authorized(svc, user, organization_id, "events.read") as current:
+        return await read_commercial_daily(current, from_date, to_date)
+
+
+async def read_commercial_daily(
+    current: Scope, from_date: date, to_date: date
+) -> CommercialDailyReport:
     span = (to_date - from_date).days + 1
     require(1 <= span <= 90, 422, "Select an inclusive range of 1 to 90 UTC days")
-    async with authorized(svc, user, organization_id, "events.read") as current:
-        rows = await daily_activity(
-            current,
-            datetime.combine(from_date, time.min, UTC),
-            datetime.combine(to_date, time.max, UTC),
-        )
+    rows = await daily_activity(
+        current,
+        datetime.combine(from_date, time.min, UTC),
+        datetime.combine(to_date, time.max, UTC),
+    )
     per_day = {row["day"]: row for row in rows}
     items = []
     for index in range(span):

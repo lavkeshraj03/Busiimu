@@ -1,5 +1,6 @@
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import UUID
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -66,6 +67,13 @@ class PlatformSettings(Settings):
     pre_session_seconds: int = Field(default=600, ge=60)
     mail_delivery_enabled: bool = False
     module_entitlement_policy: Literal["disabled", "development"] = "disabled"
+    gemini_api_key: SecretStr | None = None
+    gemini_demo_tenant_id: UUID | None = None
+
+    @field_validator("gemini_api_key", "gemini_demo_tenant_id", mode="before")
+    @classmethod
+    def optional_gemini_setting(cls, value: object) -> object:
+        return None if value == "" else value
 
     @field_validator("identity_database_url")
     @classmethod
@@ -81,6 +89,15 @@ class PlatformSettings(Settings):
     @property
     def secure_cookie(self) -> bool:
         return self.app_env not in {"local", "test"}
+
+    @property
+    def gemini_demo_enabled(self) -> bool:
+        return (
+            self.app_env in {"local", "test"}
+            and self.gemini_demo_tenant_id is not None
+            and self.gemini_api_key is not None
+            and bool(self.gemini_api_key.get_secret_value().strip())
+        )
 
     def validate_security(self) -> None:
         from cryptography.fernet import Fernet
