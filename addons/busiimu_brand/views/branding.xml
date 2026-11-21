@@ -61,6 +61,9 @@
         <xpath expr="//label[@for='login']" position="replace">
             <label for="login" class="form-label">Email or username</label>
         </xpath>
+        <xpath expr="//input[@type='hidden' and @name='redirect']" position="attributes">
+            <attribute name="t-att-value">redirect or '/busiimu'</attribute>
+        </xpath>
         <xpath expr="//input[@id='login']" position="attributes">
             <attribute name="placeholder">Email or username</attribute>
         </xpath>

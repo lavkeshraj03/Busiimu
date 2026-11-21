@@ -33,31 +33,14 @@
     .o_main_navbar .busiimu-apps-trigger {
         display: inline-flex;
         gap: .45rem;
+        padding-inline: .85rem;
+        text-decoration: none;
         align-items: center;
         margin-inline-end: .35rem;
         border-radius: .45rem;
         color: var(--busiimu-ink) !important;
         background-color: #edf2f7;
         font-weight: 650;
-    }
-
-    .busiimu-app-option {
-        display: flex;
-        align-items: center;
-        gap: .65rem;
-        min-height: 2.8rem;
-        font-weight: 550;
-    }
-
-    .busiimu-app-icon {
-        display: inline-grid;
-        flex: 0 0 2rem;
-        height: 2rem;
-        place-items: center;
-        color: #215933;
-        background: #e6f3e9;
-        border-radius: .45rem;
-        font-weight: 750;
     }
 
     .o_control_panel {
@@ -80,15 +63,6 @@
     .o_control_panel :focus-visible {
         outline: 2px solid #a44a00;
         outline-offset: -2px;
-    }
-}
-
-@media (min-width: 768px) {
-    .o_web_client .o-dropdown--menu:has(.busiimu-app-option) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(9.5rem, 1fr));
-        gap: .2rem;
-        padding: .5rem;
     }
 }
 

@@ -1,0 +1,122 @@
+.busiimu-launcher {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    color: #081e3a;
+    background:
+        radial-gradient(ellipse at 18% 10%, #e1eee9 0, transparent 45%),
+        radial-gradient(ellipse at 92% 32%, #f6e9da 0, transparent 38%),
+        #f3f6f8;
+}
+
+.busiimu-launcher + .o_action_manager {
+    display: none !important;
+}
+
+.busiimu-launcher-inner {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(1.4rem, 4vw, 4rem);
+}
+
+.busiimu-launcher-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    margin-bottom: clamp(1.3rem, 4vw, 2.8rem);
+
+    h1 {
+        margin: 0;
+        font-size: clamp(1.9rem, 4vw, 3rem);
+        font-weight: 730;
+        letter-spacing: -.045em;
+    }
+}
+
+.busiimu-app-search {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    max-width: 19rem;
+    padding: .58rem .85rem;
+    color: #4d5f76;
+    background: #fff;
+    border: 1px solid #d7e1eb;
+    border-radius: .75rem;
+
+    &:focus-within {
+        outline: 2px solid #08745a;
+        outline-offset: 2px;
+    }
+
+    input {
+        width: 100%;
+        min-width: 0;
+        color: #081e3a;
+        background: transparent;
+        border: 0;
+        outline: 0;
+    }
+}
+
+.busiimu-app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: clamp(.6rem, 1.7vw, 1.4rem);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li { min-width: 0; }
+}
+
+.busiimu-app-card {
+    display: flex;
+    width: 100%;
+    min-height: 9rem;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: .8rem;
+    padding: .75rem .35rem;
+    color: #081e3a;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 1.1rem;
+    font-size: .96rem;
+    font-weight: 680;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+
+    &:hover { background: #ffffffa8; border-color: #dce5ed; }
+    &:focus-visible { outline: 2px solid #08745a; outline-offset: 2px; }
+}
+
+.busiimu-launcher-icon {
+    display: grid;
+    place-items: center;
+    width: clamp(3.9rem, 8vw, 5.4rem);
+    aspect-ratio: 1;
+    color: var(--app-ink, #235b79);
+    background: linear-gradient(145deg, #fff 48%, var(--app-wash, #e6f1f9));
+    border: 1px solid #fff;
+    border-radius: 1.28rem;
+    box-shadow: 0 .55rem 1.45rem #19334c12;
+    font-size: clamp(1.55rem, 3vw, 2.35rem);
+
+    &.is-green { --app-ink: #08664f; --app-wash: #dceee7; }
+    &.is-gold { --app-ink: #9a4c09; --app-wash: #fae9d4; }
+}
+
+@media (min-width: 1050px) {
+    .busiimu-app-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    .busiimu-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .busiimu-app-card { min-height: 7.4rem; }
+}

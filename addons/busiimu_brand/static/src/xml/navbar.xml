@@ -2,31 +2,30 @@
 <templates xml:space="preserve">
     <t t-name="busiimu_brand.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
         <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before">
-            <span class="busiimu-navbar-logo">
+            <a class="busiimu-navbar-logo" href="/busiimu" aria-label="Workspace home">
                 <img src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu" width="113" height="25"/>
-            </span>
+            </a>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.WorkspaceMenuPath" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//a[@t-ref='menuApps']" position="attributes">
+            <attribute name="href">/busiimu</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.MobileAppsPath" t-inherit="web.NavBar.AppsMenu.Sidebar" t-inherit-mode="extension">
+        <xpath expr="//a[@t-on-click.prevent='onAllAppsBtnClick']" position="attributes">
+            <attribute name="href">/busiimu</attribute>
         </xpath>
     </t>
 
     <t t-name="busiimu_brand.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
-        <xpath expr="//button[@data-hotkey='h']" position="attributes">
-            <attribute name="title">Workspace apps</attribute>
-            <attribute name="aria-label">Workspace apps</attribute>
-            <attribute name="class">busiimu-apps-trigger</attribute>
-        </xpath>
-        <xpath expr="//button[@data-hotkey='h']/i" position="after">
-            <span>Apps</span>
-        </xpath>
-        <xpath expr="//DropdownItem[@t-foreach='apps']" position="attributes">
-            <attribute name="class">{ o_app: true, 'busiimu-app-option': true, focus: menuService.getCurrentApp() === app }</attribute>
-            <attribute name="t-esc"/>
-        </xpath>
-        <xpath expr="//DropdownItem[@t-foreach='apps']" position="inside">
-            <span class="busiimu-app-icon" aria-hidden="true">
-                <img t-if="app.webIconData" t-att-src="app.webIconData" alt="" width="23" height="23"/>
-                <t t-else="" t-esc="app.name.slice(0, 1)"/>
-            </span>
-            <span t-esc="app.name"/>
+        <xpath expr="//div[@class='o_navbar_apps_menu']/Dropdown" position="replace">
+            <a href="/busiimu" class="busiimu-apps-trigger" data-hotkey="h" aria-label="Workspace apps">
+                <i class="oi oi-apps" aria-hidden="true"/>
+                <span>Apps</span>
+            </a>
         </xpath>
     </t>
 </templates>

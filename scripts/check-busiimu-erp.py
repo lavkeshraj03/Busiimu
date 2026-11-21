@@ -39,11 +39,12 @@ def main():
     assert "<title>Busiimu</title>" in login
     assert "busiimu-login-frame" in login
     assert "Powered by Odoo" not in login
-    offline = read("/odoo/offline").decode()
+    offline = read("/busiimu/offline").decode()
     assert "<title>Busiimu is offline</title>" in offline
     assert "Odoo logo" not in offline
     manifest = json.loads(read("/web/manifest.webmanifest"))
     assert manifest["name"] == "Busiimu"
+    assert manifest["start_url"] == manifest["scope"] == "/busiimu"
     assert manifest["theme_color"] == "#081e3a"
     for size, icon in zip((192, 512), manifest["icons"], strict=True):
         assert icon["sizes"] == f"{size}x{size}"
@@ -58,7 +59,7 @@ def main():
         "/web/session/authenticate", {"db": "busiimu", "login": "admin", "password": password}
     )
     assert session["uid"] and session["server_version_info"][0] == 19
-    backend = read("/odoo").decode()
+    backend = read("/busiimu").decode()
     assert "<title>Busiimu</title>" in backend
     assert 'rel="apple-touch-icon" href="/busiimu_brand/static/img/app-192.png"' in backend
     scripts = re.findall(r'src="(/web/assets/[^"]+\.js)"', backend)

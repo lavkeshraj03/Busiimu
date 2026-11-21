@@ -14,7 +14,7 @@ sh scripts/start-busiimu-erp.sh
 
 The script creates an ignored, local `.env.erp` on the first run and carries
 forward credentials from the previous configuration when present. Open
-[http://127.0.0.1:8069/web/login](http://127.0.0.1:8069/web/login), sign in as
+[http://127.0.0.1:8069/busiimu](http://127.0.0.1:8069/busiimu), sign in as
 `admin`, and use the value of `BUSIIMU_ERP_INITIAL_PASSWORD` from that file.
 Set `BUSIIMU_ERP_PORT` in the file if port 8069 is already in use.
 

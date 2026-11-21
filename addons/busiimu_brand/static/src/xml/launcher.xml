@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.Workspace" t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//ActionContainer" position="before">
+            <WorkspaceLauncher t-if="state.busiimuHome"
+                               apps="menuService.getApps().filter((app) => app.actionID)"
+                               open.bind="openWorkspaceApp"/>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.Launcher">
+        <main class="busiimu-launcher">
+            <div class="busiimu-launcher-inner">
+                <header class="busiimu-launcher-header">
+                    <h1>Workspace apps</h1>
+                    <label class="busiimu-app-search">
+                        <i class="fa fa-search" aria-hidden="true"/>
+                        <input type="search" aria-label="Find an app" placeholder="Find an app"
+                               t-model="state.search"/>
+                    </label>
+                </header>
+                <ul class="busiimu-app-grid">
+                    <li t-foreach="visibleApps" t-as="app" t-key="app.id">
+                        <button type="button" class="busiimu-app-card" t-on-click="() => props.open(app)">
+                            <span t-attf-class="busiimu-launcher-icon is-#{icon(app)[1]}" aria-hidden="true">
+                                <i t-attf-class="fa fa-#{icon(app)[0]}"/>
+                            </span>
+                            <span t-esc="app.name"/>
+                        </button>
+                    </li>
+                </ul>
+                <p t-if="!visibleApps.length" role="status">
+                    <t t-if="state.search.trim()">No apps match your search.</t>
+                    <t t-else="">No workspace apps are available to your account.</t>
+                </p>
+            </div>
+        </main>
+    </t>
+</templates>
