@@ -2,6 +2,12 @@
 
 Read README.md, docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md, the current milestone plan and relevant ADRs before changing architecture. Inspect existing files first.
 
+## Default backend
+
+The Busiimu ERP architecture and the deployment in `compose.yaml` govern new
+workspace runtime work. The original Platform API milestone rules below apply
+to the legacy rollback deployment and its retained data.
+
 ## Scope and integrity
 
 - Implement only the user-authorized milestone and its dependencies.

@@ -1,4 +1,4 @@
-"""Verify the branded frontend and the real Odoo ORM in a disposable ERP deployment."""
+"""Verify the branded frontend and the backend ORM in a disposable ERP deployment."""
 
 import http.cookiejar
 import json
@@ -84,7 +84,7 @@ def main():
         assert model("res.partner", "read", [identifier], fields=["name"])[0]["name"] == name
     finally:
         model("res.partner", "unlink", [identifier])
-    print("Busiimu branding, session, Community applications and real ORM writes passed.")
+    print("Busiimu branding, session, installed applications and real ORM writes passed.")
 
 
 if __name__ == "__main__":

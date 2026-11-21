@@ -1,15 +1,15 @@
 name: busiimu-erp
 
 x-erp: &erp
-  image: odoo:19.0-20261112
+  image: busiimu-erp:local
+  build: ./deployment/erp
   environment: &erp-environment
     HOST: database
     USER: busiimu_app
-    PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.odoo}
+    PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.erp}
   volumes:
-    - erp_filestore:/var/lib/odoo
-    - ./addons:/mnt/extra-addons:ro
-    - ./deployment/odoo/odoo.conf:/etc/odoo/odoo.conf:ro
+    - erp_filestore:/var/lib/busiimu
+    - ./addons:/mnt/busiimu-addons:ro
 
 services:
   database:
@@ -17,11 +17,11 @@ services:
     environment:
       POSTGRES_USER: busiimu_db_owner
       POSTGRES_DB: busiimu
-      POSTGRES_PASSWORD: ${BUSIIMU_ERP_POSTGRES_PASSWORD:?Set BUSIIMU_ERP_POSTGRES_PASSWORD in .env.odoo}
-      BUSIIMU_ERP_DB_PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.odoo}
+      POSTGRES_PASSWORD: ${BUSIIMU_ERP_POSTGRES_PASSWORD:?Set BUSIIMU_ERP_POSTGRES_PASSWORD in .env.erp}
+      BUSIIMU_ERP_DB_PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.erp}
     volumes:
       - erp_database:/var/lib/postgresql/data
-      - ./deployment/odoo/postgres-init.sh:/docker-entrypoint-initdb.d/10-busiimu.sh:ro
+      - ./deployment/erp/postgres-init.sh:/docker-entrypoint-initdb.d/10-busiimu.sh:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "busiimu_db_owner", "-d", "busiimu"]
       interval: 3s
@@ -32,13 +32,8 @@ services:
     <<: *erp
     environment:
       <<: *erp-environment
-      BUSIIMU_ERP_INITIAL_PASSWORD: ${BUSIIMU_ERP_INITIAL_PASSWORD:?Set BUSIIMU_ERP_INITIAL_PASSWORD in .env.odoo}
-    volumes:
-      - erp_filestore:/var/lib/odoo
-      - ./addons:/mnt/extra-addons:ro
-      - ./deployment/odoo/odoo.conf:/etc/odoo/odoo.conf:ro
-      - ./deployment/odoo:/mnt/busiimu:ro
-    entrypoint: ["/bin/sh", "/mnt/busiimu/setup.sh"]
+      BUSIIMU_ERP_INITIAL_PASSWORD: ${BUSIIMU_ERP_INITIAL_PASSWORD:?Set BUSIIMU_ERP_INITIAL_PASSWORD in .env.erp}
+    command: ["setup"]
     depends_on:
       database:
         condition: service_healthy

@@ -148,7 +148,7 @@ jobs:
           uv run --frozen alembic upgrade head
           uv run --frozen python -m busiimu_platform.provision
           uv run --frozen pytest -m integration
-      - name: Verify the connector against disposable Odoo 19
+      - name: Verify the legacy connector against an external ERP fixture
         working-directory: services/platform-api
         env:
           ODOO_CONTAINER: ${{ job.services.odoo.id }}
@@ -213,22 +213,22 @@ jobs:
           docker compose --env-file .env.example -f compose.legacy.yaml restart postgres redis platform-api web
           docker compose --env-file .env.example -f compose.legacy.yaml up -d --wait
           curl --fail http://localhost:8000/health/ready
-      - name: Verify branded Odoo Community ERP and database writes
+      - name: Verify the Busiimu backend and browser workspaces
         run: |
           sh scripts/start-busiimu-erp.sh
           set -a
-          . ./.env.odoo
+          . ./.env.erp
           set +a
           python3 scripts/check-busiimu-erp.py
           npm ci --prefix apps/web
           apps/web/node_modules/.bin/playwright install --with-deps chromium
           NODE_PATH="$PWD/apps/web/node_modules" node scripts/check-busiimu-erp-browser.cjs
       - name: Show ERP diagnostics on failure
-        if: failure() && hashFiles('.env.odoo') != ''
-        run: docker compose --env-file .env.odoo -f compose.yaml logs --no-color setup erp
+        if: failure() && hashFiles('.env.erp') != ''
+        run: docker compose --env-file .env.erp -f compose.yaml logs --no-color setup erp
       - name: Clean disposable ERP volumes
-        if: always() && hashFiles('.env.odoo') != ''
-        run: docker compose --env-file .env.odoo -f compose.yaml down --volumes
+        if: always() && hashFiles('.env.erp') != ''
+        run: docker compose --env-file .env.erp -f compose.yaml down --volumes
       - name: Clean disposable CI volumes
         if: always()
         run: docker compose --env-file .env.example -f compose.legacy.yaml down --volumes

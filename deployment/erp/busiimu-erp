@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+case "${1:-serve}" in
+    serve)
+        if [ "$#" -gt 0 ]; then shift; fi
+        ;;
+    setup)
+        exec /bin/sh /opt/busiimu/setup.sh
+        ;;
+esac
+
+exec /entrypoint.sh odoo "$@"

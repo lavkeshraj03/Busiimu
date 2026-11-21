@@ -6,7 +6,7 @@ if [ "${#BUSIIMU_ERP_INITIAL_PASSWORD}" -lt 16 ]; then
     exit 1
 fi
 
-/entrypoint.sh odoo --no-http --stop-after-init --without-demo \
+busiimu-erp --no-http --stop-after-init --without-demo \
     --init=busiimu_brand,contacts,crm,sale_management,sale_stock,purchase_stock,account \
     --update=busiimu_brand
-/entrypoint.sh odoo shell --no-http < /mnt/busiimu/bootstrap.py
+busiimu-erp shell --no-http < /opt/busiimu/bootstrap.py
