@@ -42,11 +42,15 @@ async def generate(
     prompt: str,
     *,
     transport: httpx.AsyncBaseTransport | None = None,
+    json_output: bool = False,
 ) -> str:
+    generation: dict[str, int | str] = {"maxOutputTokens": 768, "candidateCount": 1}
+    if json_output:
+        generation["responseMimeType"] = "application/json"
     payload = {
         "systemInstruction": {"parts": [{"text": instruction}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"maxOutputTokens": 768, "candidateCount": 1},
+        "generationConfig": generation,
     }
     try:
         async with (

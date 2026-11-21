@@ -84,6 +84,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         from busiimu_platform.events.routes import router as event_router
         from busiimu_platform.identity.routes import router as identity_router
         from busiimu_platform.integrations.routes import router as integrations_router
+        from busiimu_platform.knowledge.answers import router as knowledge_answers_router
         from busiimu_platform.knowledge.routes import router as knowledge_router
         from busiimu_platform.module_engine.routes import router as module_router
         from busiimu_platform.tenancy.routes import router as tenancy_router
@@ -102,6 +103,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(event_router)
         app.include_router(integrations_router)
         app.include_router(knowledge_router)
+        app.include_router(knowledge_answers_router)
         app.include_router(analytics_router)
         app.include_router(analyst_router)
 

@@ -20,6 +20,18 @@ type Evidence = {
   body: string;
 };
 
+type Answer = { excerpts: { quote: string; source: Evidence }[] };
+
+function SourceLink({ endpoint, row }: { endpoint: string; row: Evidence }) {
+  return (
+    <a
+      href={`/api/v1/${endpoint}/documents/${row.document_id}/chunks/${row.ordinal}`}
+    >
+      Open source citation
+    </a>
+  );
+}
+
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Request failed";
 }
@@ -32,6 +44,21 @@ export function DocumentsPage({ id, email }: { id: string; email: string }) {
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
   const [evidence, setEvidence] = useState<Evidence[]>();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [geminiAvailable, setGeminiAvailable] = useState(false);
+  const [answer, setAnswer] = useState<Answer>();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void api<{ available: boolean }>(`organizations/${id}/analytics/analyst`, {
+      signal: controller.signal,
+    })
+      .then((data) => {
+        if (!controller.signal.aborted) setGeminiAvailable(data.available);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -104,11 +131,22 @@ export function DocumentsPage({ id, email }: { id: string; email: string }) {
     event.preventDefault();
     const query = String(new FormData(event.currentTarget).get("query"));
     setEvidence(undefined);
+    setAnswer(undefined);
     await run(async () => {
       setEvidence(
         await api<Evidence[]>(
           `${endpoint}/search?${new URLSearchParams({ q: query })}`,
         ),
+      );
+      setSearchQuery(query);
+    });
+  }
+
+  function selectExcerpts() {
+    setAnswer(undefined);
+    void run(async () => {
+      setAnswer(
+        await mutate<Answer>(`${endpoint}/answers`, { q: searchQuery }),
       );
     });
   }
@@ -117,6 +155,7 @@ export function DocumentsPage({ id, email }: { id: string; email: string }) {
     if (!window.confirm(`Remove ${document.filename} from storage and search?`))
       return;
     setEvidence(undefined);
+    setAnswer(undefined);
     void run(async () => {
       try {
         await mutate(
@@ -168,6 +207,17 @@ export function DocumentsPage({ id, email }: { id: string; email: string }) {
           {evidence && (
             <section className="card" aria-live="polite">
               <h2>Search results</h2>
+              {geminiAvailable && evidence.length > 0 && (
+                <>
+                  <p>
+                    This demo sends up to three matching synthetic passages to
+                    Gemini.
+                  </p>
+                  <button disabled={working} onClick={selectExcerpts}>
+                    Find cited excerpts with Gemini
+                  </button>
+                </>
+              )}
               {evidence.length === 0 && <p>No matching passages.</p>}
               {evidence.map((row) => (
                 <article key={`${row.document_id}/${row.ordinal}`}>
@@ -180,11 +230,29 @@ export function DocumentsPage({ id, email }: { id: string; email: string }) {
                   >
                     {row.body}
                   </p>
-                  <a
-                    href={`/api/v1/${endpoint}/documents/${row.document_id}/chunks/${row.ordinal}`}
+                  <SourceLink endpoint={endpoint} row={row} />
+                </article>
+              ))}
+            </section>
+          )}
+          {answer && (
+            <section className="card" aria-live="polite">
+              <h2>Gemini excerpts</h2>
+              {answer.excerpts.length === 0 && (
+                <p>No excerpts were selected.</p>
+              )}
+              {answer.excerpts.map(({ quote, source }) => (
+                <article key={`${source.document_id}/${source.ordinal}`}>
+                  <h3>
+                    {source.filename} · lines {source.first_line}–
+                    {source.first_line + source.line_count - 1}
+                  </h3>
+                  <blockquote
+                    style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
                   >
-                    Open source citation
-                  </a>
+                    {quote}
+                  </blockquote>
+                  <SourceLink endpoint={endpoint} row={source} />
                 </article>
               ))}
             </section>
