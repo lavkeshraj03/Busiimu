@@ -20,6 +20,8 @@ The Commercial activity screen and API give Owners and Admins a daily report for
 
 The Business Analyst demo can use Gemini 3.5 Flash-Lite to explain a synthetic organization's daily report. Configure `GEMINI_API_KEY` and `GEMINI_DEMO_TENANT_ID` privately for local or test use. See the [demo contract](docs/contracts/CONVENTIONS.md#gemini-business-analyst-demo).
 
+The Documents screen gives Owners and Admins scanned UTF-8 text uploads, private storage, keyword search and source line citations. The optional documents profile supplies disposable local dependencies. See the [document contract and setup](docs/contracts/CONVENTIONS.md#document-intake-and-keyword-retrieval).
+
 ## Local startup
 
 Requires Docker running, working registry access and several GB of free disk space. The startup sequence is verified both on a clean GitHub Linux runner and locally on this Mac (ARM64), including migrations and restart persistence.

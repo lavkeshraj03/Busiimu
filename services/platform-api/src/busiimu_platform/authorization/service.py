@@ -41,6 +41,8 @@ for role in ("owner", "admin"):
 
 PERMISSIONS["owner"].update(("events.read", "events.redrive", "integrations.odoo.write"))
 PERMISSIONS["admin"].add("events.read")
+for role in ("owner", "admin"):
+    PERMISSIONS[role].update(("knowledge.read", "knowledge.write"))
 
 
 def check(role: str, permission: str) -> None:

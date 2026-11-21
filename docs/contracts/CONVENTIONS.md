@@ -172,3 +172,31 @@ GET `/api/v1/organizations/{organization_id}/analytics/analyst` returns `{availa
 The response includes a run `id`, `model`, generated `answer` and the exact authoritative `source` report used for the answer. Gemini receives a predefined question, report dates and aggregate counts. The service keeps the provider key server-side and sends no tenant ID, record IDs, customer details or documents. Use the source report for decisions involving business data. The analyst submits no domain mutations and has no access to model tools. Audit actions `analytics.analyst.requested` and `analytics.analyst.completed` use the same run ID and omit provider payloads. The API checks the session and permission again before returning any answer.
 
 Use a Google AI Studio project on the free tier without billing enabled. Google's unpaid-service terms restrict sending confidential, sensitive and personal information. Set `GEMINI_API_KEY` and `GEMINI_DEMO_TENANT_ID` in the private local environment using a disposable tenant seeded only with synthetic data. Restart the API after changing these values. The demo is disabled in staging and production and is available in local/test for only the configured tenant. Local limits allow at most 3 requests per actor per minute and 5 per tenant per minute, with a 25-request daily tenant limit. The API returns 429 for exhausted local or provider quota and 503 for an unavailable provider. See [Google's Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing/) and [unpaid-service terms](https://ai.google.dev/gemini-api/terms).
+
+### Document intake and keyword retrieval
+
+The Documents screen uses `/api/v1/organizations/{organization_id}/knowledge`. Owners and Admins have `knowledge.read` and `knowledge.write`. Access applies to the organization's library and is checked on every request. Both tables enforce PostgreSQL FORCE RLS. A Member receives 403, and callers outside the organization receive 404. Writes require the normal session, origin and CSRF protections.
+
+| Method and path | Contract |
+|---|---|
+| GET `/documents` | Paginated metadata for ready and unfinished documents. |
+| POST `/documents` | JSON with `filename` ending in `.txt` and `text` containing up to 8192 bytes of UTF-8 plain text. Requires `Idempotency-Key` and returns 201 after indexing. |
+| GET `/search?q=...` | Ranked keyword search across ready passages. Returns up to 10 matches by default and 20 at most. |
+| GET `/documents/{id}/chunks/{ordinal}` | The same authorized passage with document ID, filename, chunk number, first source line and line count. |
+| DELETE `/documents/{id}` | Withdraws citations and search results, deletes the original, and returns 204. Repeat after a 503 to finish an interrupted deletion. |
+
+The API rejects binary formats, oversized inputs and scanner detections before storage. It limits upload attempts to 20 per minute per organization. It stores the original UTF-8 text in a private S3-compatible bucket and indexes passages in PostgreSQL. A network failure after reservation leaves a pending upload. The same actor, key and payload resume it. A changed payload or reuse after deletion returns 409. Keep the original file and operation key until the upload completes. Repeated deletion of a completed document succeeds, and audit records contain IDs and outcomes without document content. Search and citations use only the current ready index. This slice uses keyword ranking. Gemini stays on the separate synthetic commercial-report workflow.
+
+For local development with synthetic text, apply the normal migration command and set these fields in the private `.env`:
+
+```dotenv
+DOCUMENT_STORAGE_ENDPOINT=http://documents-s3:9090
+DOCUMENT_STORAGE_BUCKET=busiimu-documents
+DOCUMENT_STORAGE_REGION=us-east-1
+DOCUMENT_STORAGE_ACCESS_KEY=local-test-access
+DOCUMENT_STORAGE_SECRET_KEY=local-test-secret
+DOCUMENT_SCANNER_HOST=documents-scanner
+DOCUMENT_SCANNER_PORT=3310
+```
+
+Run `docker compose --profile documents up -d documents-s3 documents-scanner`, let ClamAV load its signatures, and recreate the API with `docker compose up -d --build platform-api`. The document dependencies have no published host ports. S3Mock accepts local fixture credentials and is for testing. A deployed environment requires a private HTTPS S3-compatible endpoint, a dedicated unversioned bucket, restricted object credentials and a ClamAV daemon reachable only through the private scanner network. Back up the document bucket independently of PostgreSQL and verify both in recovery. See the [ClamAV protocol](https://docs.clamav.net/manual/Usage/ClamdProtocol.html) and [S3Mock documentation](https://github.com/adobe/S3Mock).

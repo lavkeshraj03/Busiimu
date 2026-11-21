@@ -95,6 +95,16 @@ jobs:
           USER: odoo
           PASSWORD: ci-only-odoo-database-password
         ports: ['8069:8069']
+      documents-s3:
+        image: adobe/s3mock:5.2.3
+        env:
+          COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: busiimu-documents
+        ports: ['9090:9090']
+      documents-scanner:
+        image: clamav/clamav:1.4
+        env:
+          CLAMAV_NO_FRESHCLAMD: 'true'
+        ports: ['3310:3310']
     env:
       APP_ENV: test
       PGHOST: localhost
@@ -107,6 +117,11 @@ jobs:
       MIGRATION_DATABASE_URL: postgresql+psycopg://busiimu_migrator:ci-only-migration@localhost:5432/busiimu_test
       REDIS_URL: redis://localhost:6379/0
       RUN_INTEGRATION: '1'
+      RUN_DOCUMENT_PROVIDERS: '1'
+      DOCUMENT_STORAGE_ENDPOINT: http://127.0.0.1:9090
+      DOCUMENT_STORAGE_ACCESS_KEY: disposable-document-access
+      DOCUMENT_STORAGE_SECRET_KEY: disposable-document-secret
+      DOCUMENT_SCANNER_HOST: 127.0.0.1
       IDENTITY_DATABASE_PASSWORD: ci-only-identity-password
       MAIL_DATABASE_PASSWORD: ci-only-mail-password
       EVENT_DATABASE_PASSWORD: ci-only-event-database-password

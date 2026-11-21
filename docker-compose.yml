@@ -47,6 +47,13 @@ services:
       ODOO_API_KEY: ${ODOO_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_DEMO_TENANT_ID: ${GEMINI_DEMO_TENANT_ID:-}
+      DOCUMENT_STORAGE_ENDPOINT: ${DOCUMENT_STORAGE_ENDPOINT:-}
+      DOCUMENT_STORAGE_ACCESS_KEY: ${DOCUMENT_STORAGE_ACCESS_KEY:-}
+      DOCUMENT_STORAGE_SECRET_KEY: ${DOCUMENT_STORAGE_SECRET_KEY:-}
+      DOCUMENT_STORAGE_BUCKET: ${DOCUMENT_STORAGE_BUCKET:-busiimu-documents}
+      DOCUMENT_STORAGE_REGION: ${DOCUMENT_STORAGE_REGION:-us-east-1}
+      DOCUMENT_SCANNER_HOST: ${DOCUMENT_SCANNER_HOST:-}
+      DOCUMENT_SCANNER_PORT: ${DOCUMENT_SCANNER_PORT:-3310}
       MODULE_ENTITLEMENT_POLICY: ${MODULE_ENTITLEMENT_POLICY:-disabled}
     ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
     depends_on:
@@ -57,7 +64,7 @@ services:
       interval: 10s
       timeout: 6s
       retries: 6
-    networks: [data, edge]
+    networks: [data, edge, documents]
   web:
     image: busiimu-web:local
     build:
@@ -135,12 +142,34 @@ services:
       rabbitmq: {condition: service_healthy}
     networks: [data]
 
+  documents-s3:
+    profiles: [documents]
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: busiimu-documents
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    volumes:
+      - documents_object_data:/s3mockroot
+    networks: [documents]
+  documents-scanner:
+    profiles: [documents]
+    image: clamav/clamav:1.4
+    volumes:
+      - documents_scanner_data:/var/lib/clamav
+    networks: [documents, scanner-egress]
+
 volumes:
   postgres_data:
   events_broker_data:
+  documents_object_data:
+  documents_scanner_data:
 networks:
   data:
     internal: true
   # Separate bridge for loopback-only access from host developer tools.
   host-access:
   edge:
+  documents:
+    internal: true
+  scanner-egress:
