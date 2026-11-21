@@ -16,7 +16,7 @@ Phase 1 homepage is a truthful foundation/status screen, not a simulated login o
 | services/platform-api/ | FastAPI package, configuration, health endpoints, logging, dependency setup, Dockerfile and dependency lock |
 | services/platform-api/alembic/ | Controlled migration environment and documented baseline |
 | services/platform-api/tests/ | Configuration/API/health and dependency-failure checks |
-| docker-compose.yml | web, platform-api, postgres and redis; health checks, private networking and named volumes |
+| compose.legacy.yaml | web, platform-api, postgres and redis; health checks, private networking and named volumes |
 | .env.example | Documented local configuration with placeholders and no real secrets |
 | .github/workflows/ci.yml | Lint, type, test, migration, build and scanning jobs |
 | docs/development/LOCAL_SETUP.md | Verified prerequisites, startup, migration, tests, shutdown and troubleshooting commands |

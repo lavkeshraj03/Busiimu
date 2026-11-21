@@ -904,7 +904,7 @@ busiimu/
 │   ├── e2e/
 │   └── performance/
 │
-├── docker-compose.yml
+├── compose.legacy.yaml
 ├── .env.example
 ├── README.md
 └── AGENTS.md

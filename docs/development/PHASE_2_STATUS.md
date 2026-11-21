@@ -27,13 +27,13 @@ For a real browser journey, first build `apps/web`, install Playwright's Chromiu
 
 ## Email deployment and key handling
 
-The default Compose stack does not start a mail worker. Configure SMTP/TLS privately in `.env`, set `MAIL_DELIVERY_ENABLED=true`, and start `docker compose --profile mail up -d notification-worker` only when actual email delivery is intended. The flag describes deployment configuration; it is not proof of provider delivery. The API queues email atomically even when delivery is disabled. Expired proofs cannot be consumed; the worker removes expired encrypted payloads when run.
+The default Compose stack does not start a mail worker. Configure SMTP/TLS privately in `.env`, set `MAIL_DELIVERY_ENABLED=true`, and start `docker compose -f compose.legacy.yaml --profile mail up -d notification-worker` only when actual email delivery is intended. The flag describes deployment configuration; it is not proof of provider delivery. The API queues email atomically even when delivery is disabled. Expired proofs cannot be consumed; the worker removes expired encrypted payloads when run.
 
 `OUTBOX_KEYS` contains comma-separated Fernet keys, newest first. To rotate: back up the current keys in the deployment secret store, prepend the new key for API and worker, deploy both, then retain old keys until all earlier queued payloads have been delivered or expired and purged. Wrong keys retain encrypted payloads for bounded retries, without printing proofs or SMTP errors. If every key is lost, queued messages cannot be recovered: restore the keys or allow proof expiry and request fresh verification/reset/invitation links. Never publish keys or copy proofs from database/logs as a recovery procedure.
 
 ## Migration and release
 
-Migration `0002_platform` creates the schema and policies transactionally. New roles initially have NOLOGIN; the controlled migration job then provisions distinct identity/mail login passwords. Existing developer volumes use the same `docker compose run --rm migrate` step. Migration credentials are absent from application and web containers. Data-bearing rollback uses a reviewed forward repair; `downgrade base` destroys Phase 2 schemas and is exercised only on disposable test databases.
+Migration `0002_platform` creates the schema and policies transactionally. New roles initially have NOLOGIN; the controlled migration job then provisions distinct identity/mail login passwords. Existing developer volumes use the same `docker compose -f compose.legacy.yaml run --rm migrate` step. Migration credentials are absent from application and web containers. Data-bearing rollback uses a reviewed forward repair; `downgrade base` destroys Phase 2 schemas and is exercised only on disposable test databases.
 
 Before customer onboarding: configure HTTPS and working live mail, verify deployment backups/restore and key escrow, review abuse limits and hashing resource cost, set retention and incident ownership, and define support-assisted recovery. Module installation, CRM, AI features, MFA/SSO and account deletion are outside this milestone.
 
