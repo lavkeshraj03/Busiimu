@@ -1,0 +1,68 @@
+name: busiimu-erp
+
+x-erp: &erp
+  image: odoo:19.0-20261112
+  environment: &erp-environment
+    HOST: database
+    USER: busiimu_app
+    PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.odoo}
+  volumes:
+    - erp_filestore:/var/lib/odoo
+    - ./addons:/mnt/extra-addons:ro
+    - ./deployment/odoo/odoo.conf:/etc/odoo/odoo.conf:ro
+
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: busiimu_db_owner
+      POSTGRES_DB: busiimu
+      POSTGRES_PASSWORD: ${BUSIIMU_ERP_POSTGRES_PASSWORD:?Set BUSIIMU_ERP_POSTGRES_PASSWORD in .env.odoo}
+      BUSIIMU_ERP_DB_PASSWORD: ${BUSIIMU_ERP_DB_PASSWORD:?Set BUSIIMU_ERP_DB_PASSWORD in .env.odoo}
+    volumes:
+      - erp_database:/var/lib/postgresql/data
+      - ./deployment/odoo/postgres-init.sh:/docker-entrypoint-initdb.d/10-busiimu.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "busiimu_db_owner", "-d", "busiimu"]
+      interval: 3s
+      timeout: 5s
+      retries: 25
+
+  setup:
+    <<: *erp
+    environment:
+      <<: *erp-environment
+      BUSIIMU_ERP_INITIAL_PASSWORD: ${BUSIIMU_ERP_INITIAL_PASSWORD:?Set BUSIIMU_ERP_INITIAL_PASSWORD in .env.odoo}
+    volumes:
+      - erp_filestore:/var/lib/odoo
+      - ./addons:/mnt/extra-addons:ro
+      - ./deployment/odoo/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./deployment/odoo:/mnt/busiimu:ro
+    entrypoint: ["/bin/sh", "/mnt/busiimu/setup.sh"]
+    depends_on:
+      database:
+        condition: service_healthy
+
+  erp:
+    <<: *erp
+    ports:
+      - "127.0.0.1:${BUSIIMU_ERP_PORT:-8069}:8069"
+    depends_on:
+      database:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8069/web/login?db=busiimu', timeout=10).close()"
+      interval: 8s
+      timeout: 12s
+      retries: 15
+      start_period: 15s
+
+volumes:
+  erp_database:
+  erp_filestore:

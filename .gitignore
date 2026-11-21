@@ -32,3 +32,6 @@ coverage/
 # Local browser verification artifacts
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Local ERP cutover backups and parked frontend work
+.busiimu-backups/

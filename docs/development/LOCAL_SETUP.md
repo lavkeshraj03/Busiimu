@@ -21,9 +21,9 @@ Alternatively copy .env.example to .env and replace the two password placeholder
 ```sh
 docker compose config --quiet
 docker compose build
-docker compose up -d --wait postgres redis
-docker compose run --rm migrate
-docker compose up -d --wait platform-api web
+docker compose -f compose.legacy.yaml up -d --wait postgres redis
+docker compose -f compose.legacy.yaml run --rm migrate
+docker compose -f compose.legacy.yaml up -d --wait platform-api web
 ```
 
 The `migrate` service is a one-off tools-profile job, not a fifth long-running service. Elevated migration credentials are supplied only to PostgreSQL bootstrap and this job; the API receives the restricted runtime URL. Migrations do not run implicitly on API startup.
@@ -112,12 +112,12 @@ From apps/web: `npm audit --omit=dev --audit-level=high`. CI also scans applicat
 ## Stop and recover
 
 ```sh
-docker compose down
+docker compose -f compose.legacy.yaml down
 ```
 
 This preserves PostgreSQL data. Restart using the startup sequence; upgrading an already current database is safe. Password/bootstrap role setup runs only for a new PostgreSQL volume, so editing .env does not rotate an existing role's password. Rotate deliberately with an authorized database operation and update URLs together.
 
-For a deliberate fresh start of **disposable local data only**, `docker compose down --volumes` deletes the project's database volume. It permanently removes all local database records. Never use it as a production recovery command.
+For a deliberate fresh start of **disposable local data only**, `docker compose -f compose.legacy.yaml down --volumes` deletes the project's database volume. It permanently removes all local database records. Never use it as a production recovery command.
 
 If readiness is 503, inspect `docker compose ps` and dependency logs locally, ensure the migration job completed, and check configuration without sharing credentials. `docker compose config` without --quiet may print secrets. When macOS reports ENOSPC or unreadable offloaded files, free user-selected space and restore files rather than deleting unrelated caches/data. Remote staging, TLS, backups and production recovery remain later operational work.
 
@@ -132,20 +132,20 @@ Test the guard without contacting GitHub: `python3 -m unittest discover -s tests
 
 Fresh checkouts use `python3 scripts/configure-local.py`, which generates distinct migration, tenant-runtime, identity and mail credentials plus private outbox/rate keys. It refuses to overwrite `.env`. Existing checkouts need the additional settings in `.env.example`; preserve their existing database passwords and volume, generate distinct new URL-safe role passwords and a Fernet encryption key, and keep `.env` private (mode 0600). Never copy demonstration keys into a shared deployment.
 
-`docker compose run --rm migrate` now also provisions the restricted identity/mail logins on existing volumes. Rebuild and restart the API/web afterward. The API has no migration credential; the web only has its fixed internal API origin. Open `/organizations` for the application and `/foundation` for diagnostics. Email delivery is disabled by default; controlled tests and the deliberate mail-worker startup are documented in [Phase 2 status](PHASE_2_STATUS.md).
+`docker compose -f compose.legacy.yaml run --rm migrate` now also provisions the restricted identity/mail logins on existing volumes. Rebuild and restart the API/web afterward. The API has no migration credential; the web only has its fixed internal API origin. Open `/organizations` for the application and `/foundation` for diagnostics. Email delivery is disabled by default; controlled tests and the deliberate mail-worker startup are documented in [Phase 2 status](PHASE_2_STATUS.md).
 
 ## Phase 3B local module installation
 
-After building the updated API image, run `docker compose run --rm migrate` before restarting the API. Migrations add schema without changing Phase 2 data. Existing `.env` files need an explicit `MODULE_ENTITLEMENT_POLICY=development` to enable the allowlisted local demo; the default is disabled. Keep this policy out of staging/production. The migration job uses its existing restricted-role provisioning step. Never downgrade a data-bearing development database to test recovery; use the disposable integration helper.
+After building the updated API image, run `docker compose -f compose.legacy.yaml run --rm migrate` before restarting the API. Migrations add schema without changing Phase 2 data. Existing `.env` files need an explicit `MODULE_ENTITLEMENT_POLICY=development` to enable the allowlisted local demo; the default is disabled. Keep this policy out of staging/production. The migration job uses its existing restricted-role provisioning step. Never downgrade a data-bearing development database to test recovery; use the disposable integration helper.
 
 The new API endpoints are described in [PHASE_3B_API.md](../contracts/PHASE_3B_API.md). A successful install is inactive. Module screens and activation commands arrive in later slices; no real SMTP relay is needed for controlled tests. `BUSIIMU_TEST_VENV=/absolute/path/to/venv python3 scripts/check-integration.py` can select a clean verification environment if macOS offloads the checkout virtual environment.
 
 ## Phase 3C activation and access
 
-Rebuild the API and apply `docker compose run --rm migrate` before restarting it; readiness requires migration 0005. Existing module data is preserved. Owner lifecycle commands now include explicit activate/suspend. Workspace Notes APIs require ACTIVE state, valid current permissions/entitlement and healthy required dependencies. See [3C API](../contracts/PHASE_3C_API.md). Module screens are still planned for 3E.
+Rebuild the API and apply `docker compose -f compose.legacy.yaml run --rm migrate` before restarting it; readiness requires migration 0005. Existing module data is preserved. Owner lifecycle commands now include explicit activate/suspend. Workspace Notes APIs require ACTIVE state, valid current permissions/entitlement and healthy required dependencies. See [3C API](../contracts/PHASE_3C_API.md). Module screens are still planned for 3E.
 
 The disposable browser harness accepts `BUSIIMU_TEST_VENV` and `BUSIIMU_TEST_WEB` absolute paths for clean temporary environments when macOS offloads dependencies. Build that web source copy first, use Node 24 on PATH, and set RUN_BROWSER=1 (plus BROWSER_EXECUTABLE for an existing local Chrome). Browser SMTP is confined to a random loopback port and the test database; no live mail settings are needed.
 
 ## Phase 3D updates and retention
 
-Rebuild the API image, run `docker compose run --rm migrate` and restart the API before using new lifecycle commands. Migrations 0006/0007 preserve existing data; existing 0.1.0 installations are not upgraded automatically. New installs select 0.2.0 unless an exact older version is requested. Update/uninstall require a current Owner, recent authentication, fresh preview and idempotency key. Uninstall additionally requires explicit retained-data confirmation. Reinstall defaults to the retained version/configuration and stays inactive. See [3D contract](../contracts/PHASE_3D_API.md). Never downgrade the development database to test recovery; use the disposable integration/backup helpers. Live SMTP remains disabled.
+Rebuild the API image, run `docker compose -f compose.legacy.yaml run --rm migrate` and restart the API before using new lifecycle commands. Migrations 0006/0007 preserve existing data; existing 0.1.0 installations are not upgraded automatically. New installs select 0.2.0 unless an exact older version is requested. Update/uninstall require a current Owner, recent authentication, fresh preview and idempotency key. Uninstall additionally requires explicit retained-data confirmation. Reinstall defaults to the retained version/configuration and stays inactive. See [3D contract](../contracts/PHASE_3D_API.md). Never downgrade the development database to test recovery; use the disposable integration/backup helpers. Live SMTP remains disabled.

@@ -190,8 +190,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - run: docker compose --env-file .env.example config --quiet
-      - run: docker compose --env-file .env.example build
+      - run: docker compose --env-file .env.example -f compose.legacy.yaml config --quiet
+      - run: docker compose --env-file .env.example -f compose.legacy.yaml build
       - name: Scan application images
         run: |
           for image in busiimu-platform:local busiimu-web:local; do
@@ -202,17 +202,33 @@ jobs:
           docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.76.2 fs --scanners secret --exit-code 1 /repo
       - name: Start clean Compose stack, apply migrations and verify health
         run: |
-          docker compose --env-file .env.example up -d --wait postgres redis
-          docker compose --env-file .env.example run --rm migrate
-          docker compose --env-file .env.example up -d --wait platform-api web
+          docker compose --env-file .env.example -f compose.legacy.yaml up -d --wait postgres redis
+          docker compose --env-file .env.example -f compose.legacy.yaml run --rm migrate
+          docker compose --env-file .env.example -f compose.legacy.yaml up -d --wait platform-api web
           curl --fail http://localhost:8000/health/ready
           curl --fail http://localhost:3000/ > /dev/null
           python3 -c 'import socket; [socket.create_connection(("127.0.0.1", port), timeout=5).close() for port in (55432, 56379)]'
       - name: Verify persistence across container restart
         run: |
-          docker compose --env-file .env.example restart postgres redis platform-api web
-          docker compose --env-file .env.example up -d --wait
+          docker compose --env-file .env.example -f compose.legacy.yaml restart postgres redis platform-api web
+          docker compose --env-file .env.example -f compose.legacy.yaml up -d --wait
           curl --fail http://localhost:8000/health/ready
+      - name: Verify branded Odoo Community ERP and database writes
+        run: |
+          sh scripts/start-busiimu-erp.sh
+          set -a
+          . ./.env.odoo
+          set +a
+          python3 scripts/check-busiimu-erp.py
+          npm ci --prefix apps/web
+          apps/web/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH="$PWD/apps/web/node_modules" node scripts/check-busiimu-erp-browser.cjs
+      - name: Show ERP diagnostics on failure
+        if: failure() && hashFiles('.env.odoo') != ''
+        run: docker compose --env-file .env.odoo -f compose.yaml logs --no-color setup erp
+      - name: Clean disposable ERP volumes
+        if: always() && hashFiles('.env.odoo') != ''
+        run: docker compose --env-file .env.odoo -f compose.yaml down --volumes
       - name: Clean disposable CI volumes
         if: always()
-        run: docker compose --env-file .env.example down --volumes
+        run: docker compose --env-file .env.example -f compose.legacy.yaml down --volumes
