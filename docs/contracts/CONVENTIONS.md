@@ -155,3 +155,12 @@ An Owner can import up to 50 active Odoo partners with POST `/integrations/odoo/
 The import creates unmapped parties. Existing email matches and invalid contact data are counted as skipped for owner review. The source and external ID have a durable tenant-scoped mapping. Success saves the cursor, import receipt, Contacts audit and connector audit in one transaction. A failure upstream leaves the cursor available for retry. The network request runs before the write lock, and the API rechecks the session, tenant permission and cursor before saving. GET on the same route lists the tenant's paginated import history. Repeated POST with the same key returns its original summary. A fresh key continues from the latest committed cursor. The connector supports on-demand, create-only import.
 
 Set `ODOO_TENANT_ID`, `ODOO_ORIGIN`, `ODOO_DATABASE` and `ODOO_API_KEY` privately after deploying migration `0012_odoo_partner_imports`. Choose an Odoo 19 instance whose JSON-2 API is available. The repository's integration job uses a disposable official Odoo image and a temporary key. Production configuration should use a dedicated Odoo user with least-privilege partner read access.
+
+
+## Phase 7 commercial reporting
+
+GET `/api/v1/organizations/{organization_id}/analytics/commercial-daily` requires the current tenant's `events.read` permission, granted to Owners and Admins. Members without this permission receive 403. Callers outside the organization receive 404 for a valid query.
+
+Supply required `from_date` and `to_date` parameters as ISO dates. The inclusive range covers 1–90 UTC dates. Invalid ranges return 422. The response includes `from_date`, `to_date`, `timezone` (`UTC`), `last_projected_at` and `items`. Each item has `day`, `orders_shipped` and `invoices_posted`. Items are in ascending date order and include days with zero activity.
+
+Counts use the deduplicated Phase 6 event projection and reflect committed business activity as the worker processes it. `last_projected_at` is the most recent projection time among events in the requested range, or null if the range contains no projected events. Enable the [Compose events profile](#phase-6-internal-events) to process queued events. The report reads the existing projection and requires no additional migration.
