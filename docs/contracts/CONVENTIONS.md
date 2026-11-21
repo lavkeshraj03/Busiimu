@@ -130,6 +130,46 @@ All routes below are relative to `/api/v1/organizations/{organization_id}`. Use 
 - Migration `0010_commercial_workflow` requires the previous foundation revision and adds 14 FORCE RLS tables. Runtime DML excludes document, movement, payment and journal edits or deletion. Cross-domain handoffs call the owning application interface in the same transaction. Retained workflow data requires forward repair. Run the standard Compose migration command before starting the upgraded API.
 
 
+## Purchase orders and warehouse receipts
+
+All routes are relative to `/api/v1/organizations/{organization_id}`. Owners
+and Admins have `purchase.read` and `purchase.write`. Posting receipts also
+requires `inventory.write`. The API verifies tenant access and current
+permissions for each request. All commands require CSRF and an
+`Idempotency-Key`. Transitions and receipt posting also require the latest
+quoted `If-Match` version from purchase order detail. An authorized retry with
+the same operation, key, and payload returns the original result.
+
+| Method and path | Contract |
+|---|---|
+| POST `/purchase-orders` | Create a draft RFQ with `supplier_id`, `branch_id`, `warehouse_id`, `currency_id` and 1–50 unique variant `lines` with `variant_id`, `quantity`, and `unit_price`. Returns `id`, `state`, and `version`. |
+| GET `/purchase-orders` | Paginated summaries with supplier, destination, state, version, currency code, and amount. |
+| GET `/purchase-orders/{id}` | Order summary, line snapshots and received and remaining quantities per line. Returns the current `ETag`. |
+| POST `/purchase-orders/{id}/transitions/confirm` | Confirm the draft with no body. Returns the order ID, `confirmed` state and updated version. |
+| POST `/purchase-orders/{id}/transitions/cancel` | Cancel a draft or confirmed order before any receipt, with no body. Returns the order ID, `cancelled` state and updated version. |
+| POST `/purchase-orders/{id}/receipts` | Post `lines` with unique `order_line_id` values and positive `quantity` values up to the line's remaining quantity. Returns the receipt `id`, `order_id`, new order `version`, and `partially_received` or `received` state. |
+| GET `/purchase-orders/{id}/receipts` | Paginated immutable receipt headers for this order. |
+| GET `/purchase-orders/{id}/receipts/{receipt_id}` | Receipt header and lines with variant, order-line and Inventory movement IDs, and received quantity. |
+
+Quantities and prices are decimal strings. Each line rounds its amount half up
+to the order currency precision before summing. The API requires a positive
+total, an active supplier, active references, a warehouse in the branch's
+company, and items without a tax classification. Confirmation rechecks the
+supplier and destination references and creates no stock. A posted receipt
+changes Inventory stock, inserts the matching immutable movement and Purchase
+receipt records, advances the order version, and writes their audits in the
+same transaction. Purchase derives received quantities from the posted receipt
+lines. Concurrent commands are serialized within the tenant. Stale versions,
+invalid transitions, excess quantities, and changed payloads under a repeated
+key return 409.
+
+Migration `0014_purchase_workflow` adds four tenant tables with FORCE RLS,
+tenant-inclusive references, and restricted runtime grants. Apply the standard
+migration command before starting the upgraded API. Retained purchase data
+requires forward repair. The slice tracks a single warehouse and currency per
+order. Vendor bills, payments, returns, taxes, RFQ edits and sending, and stock
+valuation remain separate work.
+
 ## Phase 6 internal events
 
 Sales emits `sales.order.shipped` after successful shipment. Accounting emits `accounting.invoice.posted` after journal posting. Each version-1 envelope has `event_id`, `event_type`, `schema_version`, `occurred_at`, `producer`, `tenant_id`, `correlation_id`, nullable `causation_id` and `data.resource_id`. Event payloads carry the order or invoice ID. The allowlisted schema validates version, producer, tenant and shape.

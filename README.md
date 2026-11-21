@@ -14,6 +14,8 @@ Phase 4 adds the shared business foundation. Contacts provides parties, addresse
 
 Phase 5 adds the first commercial workflow. Use the [commercial API](docs/contracts/CONVENTIONS.md#phase-5-commercial-workflow) to qualify a lead, confirm a quotation, reserve and ship stock, then post a single-currency invoice and record payments. The same workflow runs through authenticated APIs in the integration suite.
 
+The Purchase backend adds supplier RFQs, order confirmation and partial or full warehouse receipts linked to immutable stock movements. See the [Purchase API](docs/contracts/CONVENTIONS.md#purchase-orders-and-warehouse-receipts) and [Odoo backend roadmap](docs/development/ODOO_BACKEND_ROADMAP.md).
+
 The internal Phase 6 event pipeline captures shipped orders and posted invoices in the business transaction. The optional Compose events profile delivers them through RabbitMQ and produces a tenant-scoped activity feed. Phase 6 also includes an Owner-controlled Odoo 19 partner import. See the [event profile](docs/contracts/CONVENTIONS.md#phase-6-internal-events) and [connector contract](docs/contracts/CONVENTIONS.md#odoo-19-contact-import).
 
 The Commercial activity screen and API give Owners and Admins a daily report for a selected UTC date range. It reports shipped orders and posted invoices from the tenant's event projection. See the [reporting contract](docs/contracts/CONVENTIONS.md#phase-7-commercial-reporting).
