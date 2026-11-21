@@ -2,7 +2,13 @@
 
 AI-native, multi-tenant, modular business operating system.
 
-## Current status
+## Busiimu ERP on Odoo Community
+
+Start the ERP profile with `sh scripts/start-busiimu-erp.sh`. It runs the
+Busiimu workspace and Odoo Community 19 on local port 8069 with its own
+database and filestore. See the [ERP runbook and cutover notes](docs/development/BUSIIMU_ERP_CUTOVER.md).
+
+## Previous Platform API and workspace
 
 Phase 0 was approved on 17 November 2026. Phase 1 is implemented and all four hosted CI jobs pass: backend, frontend, database integration and containers. Image/secret scans, clean Docker Compose startup, migrations, readiness and restart persistence passed in GitHub Actions. Local desktop/mobile browser checks also passed. See [verification evidence and remaining environment/account setup](docs/development/PHASE_1_STATUS.md).
 

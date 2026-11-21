@@ -1,0 +1,123 @@
+.busiimu-login {
+    --busiimu-navy: #081e3a;
+    --busiimu-orange: #ff941b;
+    --busiimu-green: #74c88f;
+    color: var(--busiimu-navy);
+    background: #f1f4f8;
+
+    .busiimu-login-frame {
+        display: grid;
+        grid-template-columns: 1fr minmax(24rem, .82fr);
+        min-height: 100svh;
+    }
+
+    .busiimu-login-intro {
+        display: grid;
+        align-items: center;
+        padding: clamp(3rem, 7vw, 8rem);
+        color: #fff;
+        background:
+            radial-gradient(ellipse at 0 105%, #174765, transparent 56%),
+            repeating-linear-gradient(90deg, transparent 0 51px, #ffffff09 52px 53px),
+            repeating-linear-gradient(0deg, transparent 0 51px, #ffffff09 52px 53px),
+            var(--busiimu-navy);
+    }
+
+    .busiimu-login-intro-content {
+        max-width: 31rem;
+        margin-inline: auto;
+    }
+
+    .busiimu-login-icon {
+        display: grid;
+        place-items: center;
+        width: 3.5rem;
+        height: 3.5rem;
+        border: 1px solid #ffffff43;
+        border-radius: .9rem;
+        margin-bottom: 2rem;
+        background: #ffffff14;
+    }
+
+    .busiimu-login-name {
+        color: var(--busiimu-green);
+        font-size: .775rem;
+        font-weight: 700;
+        letter-spacing: .13em;
+    }
+
+    .busiimu-login-headline {
+        margin-block: 1rem 2rem;
+        font-size: clamp(2.75rem, 5vw, 5rem);
+        font-weight: 680;
+        letter-spacing: -.055em;
+        line-height: .99;
+        text-wrap: balance;
+    }
+
+    .busiimu-login-apps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .45rem;
+        margin-top: 1rem;
+
+        span {
+            padding: .35rem .7rem;
+            border: 1px solid #ffffff3d;
+            border-radius: 2rem;
+            color: #f0f4fb;
+            font-size: .875rem;
+        }
+    }
+
+    .busiimu-login-panel {
+        align-self: center;
+        justify-self: center;
+        width: min(calc(100% - 3rem), 29rem);
+        color: var(--busiimu-navy);
+        background: #fff;
+        border-radius: 1.15rem;
+        box-shadow: 0 20px 60px #081e3a16;
+
+        .card-body { padding: clamp(1.5rem, 4vw, 2.75rem); }
+        .form-label { font-size: .875rem; font-weight: 600; }
+        .form-control { min-height: 2.85rem; color: var(--busiimu-navy); background: #fff; }
+        .form-control:focus { border-color: #b45800; box-shadow: 0 0 0 .18rem #ff941b3b; }
+        .btn-primary {
+            --btn-color: #081e3a;
+            --btn-bg: #ff941b;
+            --btn-border-color: #ff941b;
+            --btn-hover-color: #081e3a;
+            --btn-hover-bg: #ffad48;
+            --btn-hover-border-color: #ffad48;
+            min-height: 2.65rem;
+            color: #081e3a;
+            background-color: var(--busiimu-orange);
+            border-color: var(--busiimu-orange);
+            font-weight: 700;
+        }
+        .btn-primary:hover { background-color: #ffad48; }
+        :focus-visible { outline: 2px solid #9e4900; outline-offset: 2px; }
+    }
+
+    .busiimu-login-brand { margin-bottom: 1.6rem; }
+    .busiimu-login-title {
+        margin-bottom: 1.25rem;
+        color: var(--busiimu-navy);
+        font-size: 2rem;
+        font-weight: 720;
+        letter-spacing: -.045em;
+    }
+    .busiimu-login-footer { color: #52627a; }
+}
+
+@media (max-width: 740px) {
+    .busiimu-login {
+        .busiimu-login-frame { grid-template-columns: 1fr; align-content: start; }
+        .busiimu-login-intro { padding: 2rem 1.5rem; }
+        .busiimu-login-intro-content { width: 100%; }
+        .busiimu-login-icon, .busiimu-login-apps { display: none; }
+        .busiimu-login-headline { font-size: clamp(2.15rem, 8.5vw, 3.25rem); margin: .55rem 0 0; }
+        .busiimu-login-panel { margin-block: 1.25rem 2rem; }
+    }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before">
+            <span class="busiimu-navbar-logo">
+                <img src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu" width="113" height="25"/>
+            </span>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//button[@data-hotkey='h']" position="attributes">
+            <attribute name="title">Workspace apps</attribute>
+            <attribute name="class">busiimu-apps-trigger</attribute>
+        </xpath>
+        <xpath expr="//button[@data-hotkey='h']/i" position="after">
+            <span>Apps</span>
+        </xpath>
+        <xpath expr="//DropdownItem[@t-foreach='apps']" position="attributes">
+            <attribute name="class">{ o_app: true, 'busiimu-app-option': true, focus: menuService.getCurrentApp() === app }</attribute>
+            <attribute name="t-esc"/>
+        </xpath>
+        <xpath expr="//DropdownItem[@t-foreach='apps']" position="inside">
+            <span class="busiimu-app-icon" aria-hidden="true">
+                <img t-if="app.webIconData" t-att-src="app.webIconData" alt="" width="23" height="23"/>
+                <t t-else="" t-esc="app.name.slice(0, 1)"/>
+            </span>
+            <span t-esc="app.name"/>
+        </xpath>
+    </t>
+</templates>
