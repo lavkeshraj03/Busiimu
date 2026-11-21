@@ -134,6 +134,46 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await register(member, memberEmail);
     const tenantA = await create(owner, "Browser organization A");
     const tenantB = await create(member, "Browser organization B");
+    const analystPath = `/organizations/${tenantA}/analyst`;
+    await owner
+      .getByRole("link", { name: "Business Analyst", exact: true })
+      .click();
+    await expect(owner).toHaveURL(analystPath);
+    await expect(
+      owner.getByText("The Gemini demo is disabled for this organization."),
+    ).toBeVisible();
+    const analystApi = `**/api/v1/organizations/${tenantA}/analytics/analyst`;
+    await owner.route(analystApi, async (route) => {
+      if (route.request().method() === "GET")
+        return route.fulfill({ json: { available: true } });
+      expect(route.request().postDataJSON()).toEqual({
+        from_date: "2026-11-01",
+        to_date: "2026-11-01",
+        question: "shipments",
+      });
+      return route.fulfill({
+        json: {
+          model: "gemini-3.5-flash-lite",
+          answer: "The projection includes one shipment.",
+          source: {
+            last_projected_at: "2026-11-01T13:00:01Z",
+            items: [
+              { day: "2026-11-01", orders_shipped: 1, invoices_posted: 0 },
+            ],
+          },
+        },
+      });
+    });
+    await owner.reload();
+    await owner.getByLabel("Question").selectOption("shipments");
+    await owner.getByLabel("From date (UTC)").fill("2026-11-01");
+    await owner.getByLabel("To date (UTC)").fill("2026-11-01");
+    await owner.getByRole("button", { name: "Analyze activity" }).click();
+    await expect(
+      owner.getByText("The projection includes one shipment."),
+    ).toBeVisible();
+    await expect(owner.getByRole("cell", { name: "2026-11-01" })).toBeVisible();
+    await owner.unroute(analystApi);
     // No tenant membership: backend rejects both reads and mutations through the browser proxy.
     expect(
       (
@@ -164,6 +204,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await expect(member).toHaveURL(
       new RegExp(`/organizations/${tenantA}/settings$`),
     );
+    await expect(
+      member.getByRole("link", { name: "Business Analyst" }),
+    ).toHaveCount(0);
     expect(
       (
         await b.request.get(`/api/v1/organizations/${tenantA}/memberships`)
