@@ -134,6 +134,34 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await register(member, memberEmail);
     const tenantA = await create(owner, "Browser organization A");
     const tenantB = await create(member, "Browser organization B");
+    await owner.getByRole("link", { name: "Documents", exact: true }).click();
+    await expect(owner).toHaveURL(`/organizations/${tenantA}/documents`);
+    await expect(owner.getByText("No documents on this page.")).toBeVisible();
+    if (process.env.RUN_DOCUMENT_PROVIDERS === "1") {
+      await owner.getByLabel("UTF-8 plain text, up to 8 KB").setInputFiles({
+        name: "browser-fixture.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("Synthetic equipment inspection checklist."),
+      });
+      await owner.getByRole("button", { name: "Scan and upload" }).click();
+      await expect(
+        owner.getByText("browser-fixture.txt · ready"),
+      ).toBeVisible();
+      await owner.getByLabel("Search terms").fill("equipment");
+      await owner.getByRole("button", { name: "Search", exact: true }).click();
+      await expect(
+        owner.getByText("Synthetic equipment inspection checklist."),
+      ).toBeVisible();
+      const citation = await owner
+        .getByRole("link", { name: "Open source citation" })
+        .getAttribute("href");
+      expect((await a.request.get(citation!)).status()).toBe(200);
+      owner.once("dialog", (dialog) => dialog.accept());
+      await owner.getByRole("button", { name: "Remove", exact: true }).click();
+      await expect(owner.getByText("No documents on this page.")).toBeVisible();
+      expect((await a.request.get(citation!)).status()).toBe(404);
+    }
+    await owner.getByRole("link", { name: "Organization settings" }).click();
     await owner
       .getByRole("link", { name: "Commercial activity", exact: true })
       .click();
@@ -225,6 +253,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     );
     await expect(
       member.getByRole("link", { name: "Commercial activity" }),
+    ).toHaveCount(0);
+    await expect(
+      member.getByRole("link", { name: "Documents", exact: true }),
     ).toHaveCount(0);
     await expect(
       member.getByRole("link", { name: "Business Analyst" }),

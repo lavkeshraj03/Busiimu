@@ -69,6 +69,13 @@ class PlatformSettings(Settings):
     module_entitlement_policy: Literal["disabled", "development"] = "disabled"
     gemini_api_key: SecretStr | None = None
     gemini_demo_tenant_id: UUID | None = None
+    document_storage_endpoint: str = ""
+    document_storage_bucket: str = "busiimu-documents"
+    document_storage_region: str = "us-east-1"
+    document_storage_access_key: SecretStr = Field(default=SecretStr(""))
+    document_storage_secret_key: SecretStr = Field(default=SecretStr(""))
+    document_scanner_host: str = ""
+    document_scanner_port: int = Field(default=3310, ge=1, le=65535)
 
     @field_validator("gemini_api_key", "gemini_demo_tenant_id", mode="before")
     @classmethod
