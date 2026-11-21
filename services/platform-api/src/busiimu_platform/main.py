@@ -87,6 +87,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         from busiimu_platform.knowledge.answers import router as knowledge_answers_router
         from busiimu_platform.knowledge.routes import router as knowledge_router
         from busiimu_platform.module_engine.routes import router as module_router
+        from busiimu_platform.purchase import routes as purchase
         from busiimu_platform.tenancy.routes import router as tenancy_router
         from busiimu_platform.tenant_records import storage_ready as business_storage_ready
         from busiimu_platform.workflow import workflow_ready
@@ -100,6 +101,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
         app.include_router(contacts_router)
         app.include_router(business_foundation.router)
         app.include_router(commercial_workflow.router)
+        app.include_router(purchase.router)
         app.include_router(event_router)
         app.include_router(integrations_router)
         app.include_router(knowledge_router)
@@ -229,6 +231,7 @@ def create_app(settings: Settings | None = None, readiness: Readiness | None = N
                     platform_services,
                     (
                         *commercial_workflow.tables,
+                        *purchase.tables,
                         "events.outbox",
                         "events.commercial_activity",
                         "integrations.odoo_partner_map",

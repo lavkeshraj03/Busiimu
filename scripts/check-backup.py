@@ -225,6 +225,7 @@ def seed_commercial_witness(connection, tenant, party, company, branch, currency
         uuid4() for _ in range(9)
     )
     receivable, revenue, cash = (uuid4() for _ in range(3))
+    purchase, purchase_line, purchase_receipt, inbound = (uuid4() for _ in range(4))
     statements = (
         ("""INSERT INTO crm.leads(id,tenant_id,display_name,party_id,active,qualified)
            VALUES(%s,%s,'Witness lead',%s,true,true)""", (lead, tenant, party)),
@@ -247,7 +248,7 @@ def seed_commercial_witness(connection, tenant, party, company, branch, currency
         ("""INSERT INTO inventory.positions(id,tenant_id,warehouse_id,variant_id,on_hand,reserved)
            VALUES(%s,%s,%s,%s,4,0)""", (position, tenant, warehouse, variant)),
         ("""INSERT INTO inventory.movements(id,tenant_id,position_id,kind,quantity)
-           VALUES(%s,%s,%s,'receipt',5)""", (uuid4(), tenant, position)),
+           VALUES(%s,%s,%s,'receipt',5)""", (inbound, tenant, position)),
         ("""INSERT INTO inventory.movements(id,tenant_id,position_id,order_id,kind,quantity)
            VALUES(%s,%s,%s,%s,'shipment',-1)""", (uuid4(), tenant, position, order)),
         ("""INSERT INTO inventory.reservations(id,tenant_id,order_id,warehouse_id,state)
@@ -258,6 +259,29 @@ def seed_commercial_witness(connection, tenant, party, company, branch, currency
     )
     for query, values in statements:
         connection.execute(query, values)
+    connection.execute(
+        """INSERT INTO purchase.orders
+        (tenant_id,id,supplier_id,supplier_name,branch_id,company_id,warehouse_id,currency_id,
+         currency_code,minor_units,amount,state,version)
+        VALUES(%s,%s,%s,'Witness supplier',%s,%s,%s,%s,'INR',2,26.25,'received',3)""",
+        (tenant, purchase, party, branch, company, warehouse, currency),
+    )
+    connection.execute(
+        """INSERT INTO purchase.order_lines
+        (tenant_id,order_id,id,position,variant_id,sku,display_name,unit_code,quantity,unit_price,amount)
+        VALUES(%s,%s,%s,1,%s,'COMMERCIAL-SKU','Commercial witness variant','EA',5,5.25,26.25)""",
+        (tenant, purchase, purchase_line, variant),
+    )
+    connection.execute(
+        "INSERT INTO purchase.receipts (tenant_id,order_id,id) VALUES(%s,%s,%s)",
+        (tenant, purchase, purchase_receipt),
+    )
+    connection.execute(
+        """INSERT INTO purchase.receipt_lines
+        (tenant_id,order_id,receipt_id,order_line_id,movement_id,quantity)
+        VALUES(%s,%s,%s,%s,%s,5)""",
+        (tenant, purchase, purchase_receipt, purchase_line, inbound),
+    )
     for identifier, role, code in (
         (receivable, "receivable", "AR"), (revenue, "revenue", "REV"), (cash, "cash", "CASH"),
     ):
@@ -336,7 +360,7 @@ def main():
         "inventory.movements", "inventory.reservations", "inventory.reservation_lines",
         "accounting.accounts", "accounting.invoices", "accounting.payments", "accounting.journals",
         "events.outbox", "events.commercial_activity", "integrations.odoo_partner_imports",
-        "knowledge.documents",
+        "knowledge.documents", "purchase.orders", "purchase.order_lines", "purchase.receipts",
     )
     for table in business_tables:
         query += f", (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY id)::text) FROM {table} r)"
@@ -344,6 +368,8 @@ def main():
                  FROM integrations.odoo_partner_map m)"""
     query += """, (SELECT md5(jsonb_agg(to_jsonb(c) ORDER BY tenant_id,document_id,ordinal)::text)
                  FROM knowledge.chunks c)"""
+    query += """, (SELECT md5(jsonb_agg(to_jsonb(r) ORDER BY tenant_id,order_id,receipt_id,order_line_id)::text)
+                 FROM purchase.receipt_lines r)"""
     with tempfile.TemporaryDirectory(prefix="busiimu-restore-") as directory:
         dump = (
             "/tmp/busiimu-test-backup.dump"
@@ -373,20 +399,20 @@ def main():
             assert all(int(value) > 0 for value in before.strip().split("|")[15:18]), (
                 "Contacts backup witnesses are missing"
             )
-            business_hashes = before.strip().split("|")[-(len(business_tables) + 2):]
+            business_hashes = before.strip().split("|")[-(len(business_tables) + 3):]
             assert all(len(value) == 32 for value in business_hashes), (
                 "Business foundation backup witnesses are missing"
             )
             assert before == after, "Restored domain/audit row counts differ"
-            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting','events','integrations','knowledge') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
+            checks = "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('tenancy','module_engine','workspace_notes','contacts','organization','reference_data','catalogue','crm','sales','inventory','accounting','events','integrations','knowledge','purchase') AND c.relkind='r' AND c.relrowsecurity AND c.relforcerowsecurity"
             assert (
                 command(
                     "psql", "--dbname", "busiimu_restored", "-Atc", checks, capture=True
                 ).stdout.strip()
-                == "42"
+                == "46"
             )
             print(
-                "PASS: disposable backup restored foundation, domain data, document index and all 42 tenant FORCE RLS tables."
+                "PASS: disposable backup restored foundation, domain data, document index and all 46 tenant FORCE RLS tables."
             )
         finally:
             command("dropdb", "busiimu_restored")

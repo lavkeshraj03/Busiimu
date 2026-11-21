@@ -36,7 +36,7 @@ for domain in ("organization.structure", "reference_data", "catalogue"):
 for domain in ("crm", "sales", "inventory"):
     PERMISSIONS["member"].add(f"{domain}.read")
 for role in ("owner", "admin"):
-    for domain in ("crm", "sales", "inventory", "accounting"):
+    for domain in ("crm", "sales", "inventory", "accounting", "purchase"):
         PERMISSIONS[role].update((f"{domain}.read", f"{domain}.write"))
 
 PERMISSIONS["owner"].update(("events.read", "events.redrive", "integrations.odoo.write"))
