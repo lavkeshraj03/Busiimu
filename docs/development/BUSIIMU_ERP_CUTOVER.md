@@ -1,12 +1,8 @@
-# Busiimu ERP on Odoo Community
+# Busiimu ERP deployment and recovery
 
-The ERP profile runs the official Odoo Community 19 image with an add-on that
-owns the Busiimu sign-in page, branding, workspace navigation, and theme.
-Odoo supplies authentication, PostgreSQL models, permissions, application
-installation, and business operations. The profile starts with Contacts, CRM,
-Sales, Purchase, Inventory, and Accounting. Other Community applications are
-available through Apps and use their upstream dependency graph. Enterprise
-add-ons require their own distribution and licensing.
+The default runtime image is `busiimu-erp:local`. It serves the workspace and
+the installed Contacts, CRM, Sales, Purchase, Inventory, and Invoicing
+modules. See the [system architecture](../architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md).
 
 ## Local setup
 
@@ -16,7 +12,8 @@ Install Docker with Compose and run from the repository root:
 sh scripts/start-busiimu-erp.sh
 ```
 
-The script creates an ignored, local `.env.odoo` on the first run. Open
+The script creates an ignored, local `.env.erp` on the first run and carries
+forward credentials from the previous configuration when present. Open
 [http://127.0.0.1:8069/web/login](http://127.0.0.1:8069/web/login), sign in as
 `admin`, and use the value of `BUSIIMU_ERP_INITIAL_PASSWORD` from that file.
 Set `BUSIIMU_ERP_PORT` in the file if port 8069 is already in use.
@@ -31,14 +28,12 @@ superuser or role-creation privileges.
 Stop the profile with:
 
 ```sh
-docker compose --env-file .env.odoo -f compose.yaml down
+docker compose --env-file .env.erp -f compose.yaml down
 ```
 
-This retains the PostgreSQL and Odoo filestore volumes. A backup must include
-both PostgreSQL and the filestore. To install a newer version of the branding
-add-on after editing its views, plan an Odoo module upgrade with `-u
-busiimu_brand` and restart the ERP service. Keep upstream upgrade tests tied
-to the pinned image version.
+This retains the PostgreSQL and Busiimu filestore volumes. A backup must include
+both PostgreSQL and the filestore. Run the setup job when applying workspace module upgrades. Keep
+upgrade tests tied to the pinned runtime version.
 
 ## Existing Busiimu data
 
@@ -57,14 +52,14 @@ document object storage through their existing backup procedures. The
 PostgreSQL dump may contain customer data and must remain private. Preserve
 the original volumes until the backup is available and recoverable.
 
-The Odoo profile uses only its own database and filestore. Legacy users,
+The Busiimu ERP deployment uses only its own database and filestore. Legacy users,
 tenant IDs, orders, invoices, documents, and audit history stay with the old
 database. The old service definitions serve as the rollback path during the
 transition.
 
-## Upstream
+## Upstream runtime
 
-The runtime is [Odoo Community 19](https://github.com/odoo/odoo/tree/19.0)
-from its [official image](https://hub.docker.com/_/odoo). Upstream code,
-copyright notices, and [license terms](https://github.com/odoo/odoo/blob/19.0/LICENSE)
-remain with the runtime. The Busiimu add-on extends upstream interfaces.
+The runtime image pins a specific Community release. Upgrade it with the
+standard ERP checks and preserve the existing module identifiers and storage
+paths. See [third-party software notices](../../THIRD_PARTY_NOTICES.md) for
+the upstream source and license.

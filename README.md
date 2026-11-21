@@ -12,14 +12,16 @@ sh scripts/start-busiimu-erp.sh
 ```
 
 Open [Busiimu ERP](http://127.0.0.1:8069/web/login). Sign in as `admin` using
-`BUSIIMU_ERP_INITIAL_PASSWORD` from the ignored `.env.odoo` file created by
+`BUSIIMU_ERP_INITIAL_PASSWORD` from the ignored `.env.erp` file created by
 the startup script. [Setup and cutover runbook](docs/development/BUSIIMU_ERP_CUTOVER.md)
 
 ## Project layout
 
-- `compose.yaml` starts Odoo Community, its initialization job, and PostgreSQL.
+[System architecture](docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md)
+
+- `compose.yaml` starts the Busiimu backend, its setup job, and PostgreSQL.
 - `addons/busiimu_brand/` contains the Busiimu frontend add-on.
-- `deployment/odoo/` contains runtime and first-run configuration.
+- `deployment/erp/` builds the Busiimu runtime image and contains first-run configuration.
 - `compose.legacy.yaml` retains the previous Busiimu deployment for backup and rollback.
   [Legacy local setup](docs/development/LOCAL_SETUP.md)
 
