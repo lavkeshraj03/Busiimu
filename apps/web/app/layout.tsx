@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { headers } from "next/headers";
 export const metadata: Metadata = {
-  title: "Busiimu · Your organizations",
-  description: "Your organizations, people and account in one place.",
+  title: "Busiimu · Business workspace",
+  description:
+    "Manage your organizations, business records, and documents in Busiimu.",
 };
 export default async function RootLayout({
   children,

@@ -208,6 +208,7 @@ export function OrganizationPage({
       {settings ? (
         <>
           <nav className="tabs" aria-label="Organization">
+            <Link href={`/organizations/${id}/workspace`}>Workspace</Link>
             <Link
               aria-current={view === "settings" ? "page" : undefined}
               href={`/organizations/${id}/settings`}

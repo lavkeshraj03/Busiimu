@@ -112,7 +112,7 @@ export function Organizations({
                 <Link
                   className="org-card"
                   key={o.id}
-                  href={`/organizations/${o.id}/settings`}
+                  href={`/organizations/${o.id}/workspace`}
                 >
                   <span className="org-icon">
                     {o.display_name.slice(0, 1).toUpperCase()}
