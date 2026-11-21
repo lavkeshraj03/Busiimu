@@ -1,0 +1,120 @@
+import re
+from base64 import b64encode
+
+from markupsafe import Markup
+
+from odoo import _, api, models
+from odoo.tools import file_open
+
+
+class ConfigParameter(models.Model):
+    _inherit = "ir.config_parameter"
+
+    @api.model
+    def _apply_busiimu_identity(self):
+        # Only change known upstream defaults on upgrade.
+        if self.get_param("web.web_app_name") in (False, "Odoo"):
+            self.set_param("web.web_app_name", "Busiimu")
+
+        bot = self.env.ref("base.partner_root")
+        if bot.name == "OdooBot":
+            with file_open("busiimu_brand/static/img/app-192.png", "rb") as icon:
+                bot.write({"name": "Busiimu Bot", "image_1920": b64encode(icon.read())})
+
+        announcement = self.env.ref("mail.module_install_notification", raise_if_not_found=False)
+        if announcement and announcement.subject == "Welcome to Odoo!":
+            announcement.subject = "Welcome to Busiimu!"
+
+        old_greeting = "Odoo's chat helps employees collaborate efficiently."
+        greetings = self.env["mail.message"].search([
+            ("author_id", "=", bot.id),
+            ("model", "=", "discuss.channel"),
+            ("body", "like", old_greeting),
+        ])
+        for message in greetings:
+            message.body = message.body.replace(
+                old_greeting, "Busiimu Discuss helps employees collaborate efficiently."
+            )
+
+        self._brand_stock_sign_in_templates()
+
+        notification_group = self.env.ref("mail.group_mail_notification_type_inbox")
+        if notification_group.name == "Receive notifications in Odoo":
+            notification_group.name = "Receive notifications in Busiimu"
+
+
+    @api.model
+    def _brand_stock_sign_in_templates(self):
+        footer = re.compile(
+            r'<a\b(?=[^>]*https?://www\.odoo\.com\?utm_source=db)[^>]*>Odoo</a>'
+        )
+        for xml_id in (
+            "auth_signup.set_password_email",
+            "auth_signup.mail_template_user_signup_account_created",
+            "auth_signup.portal_set_password_email",
+        ):
+            template = self.env.ref(xml_id, raise_if_not_found=False)
+            if not template:
+                continue
+            body = footer.sub("<span>Busiimu</span>", template.body_html or "")
+            for old, new in (
+                ("Welcome to Odoo", "Welcome to Busiimu"),
+                ("connect on Odoo.", "sign in to Busiimu."),
+                ("Your Odoo domain is:", "Your Busiimu workspace is at"),
+                ("http://yourcompany.odoo.com", "https://example.com"),
+                (">OdooBot</t>", ">Busiimu Bot</t>"),
+                (
+                    "Never heard of Odoo? It’s an all-in-one business software loved by 12+ million users. "
+                    "It will considerably improve your experience at work and increase your productivity.",
+                    "Use Busiimu to work with your team.",
+                ),
+                ("Enjoy Odoo!", "Welcome aboard."),
+            ):
+                body = body.replace(old, new)
+            body = re.sub(
+                r"Have a look at the <a\b[^>]*www\.odoo\.com/page/tour[^>]*>Odoo Tour</a> to discover the tool\.",
+                "",
+                body,
+            )
+            subject = (template.subject or "").replace(
+                "invites you to connect to Odoo", "invites you to sign in to Busiimu"
+            )
+            values = {}
+            if subject != (template.subject or ""):
+                values["subject"] = subject
+            if body != (template.body_html or ""):
+                values["body_html"] = body
+            if values:
+                template.write(values)
+
+
+class ResUsers(models.Model):
+    _inherit = "res.users"
+
+    def _init_odoobot(self):
+        self.ensure_one()
+        bot = self.env.ref("base.partner_root")
+        channel = self.env["discuss.channel"]._get_or_create_chat([bot.id, self.partner_id.id])
+        channel.sudo().message_post(
+            author_id=bot.id,
+            body=Markup("%s<br/><b>%s</b> <span>:)</span>")
+            % (
+                _("Welcome to Busiimu Discuss. I can help you try its messaging features."),
+                _("Try sending me an emoji."),
+            ),
+            message_type="comment",
+            silent=True,
+            subtype_xmlid="mail.mt_comment",
+        )
+        self.sudo().odoobot_state = "onboarding_emoji"
+        return channel
+
+
+class MailBot(models.AbstractModel):
+    _inherit = "mail.bot"
+
+    def _get_answer(self, channel, body, values, command=False):
+        answer = super()._get_answer(channel, body, values, command=command)
+        if answer:
+            answer = answer.replace("OdooBot", "Busiimu Bot")
+        return answer
