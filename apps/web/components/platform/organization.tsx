@@ -218,9 +218,14 @@ export function OrganizationPage({
               <Link href={`/organizations/${id}/modules`}>Modules</Link>
             )}
             {allowed("events.read") && (
-              <Link href={`/organizations/${id}/analyst`}>
-                Business Analyst
-              </Link>
+              <>
+                <Link href={`/organizations/${id}/commercial-activity`}>
+                  Commercial activity
+                </Link>
+                <Link href={`/organizations/${id}/analyst`}>
+                  Business Analyst
+                </Link>
+              </>
             )}
             {allowed("platform.membership.read") && (
               <Link

@@ -134,6 +134,23 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await register(member, memberEmail);
     const tenantA = await create(owner, "Browser organization A");
     const tenantB = await create(member, "Browser organization B");
+    await owner
+      .getByRole("link", { name: "Commercial activity", exact: true })
+      .click();
+    await expect(owner).toHaveURL(
+      `/organizations/${tenantA}/commercial-activity`,
+    );
+    await expect(
+      owner.getByText("No events have been projected for this range."),
+    ).toBeVisible();
+    await owner.getByLabel("From date (UTC)").fill("2026-11-01");
+    await owner.getByLabel("To date (UTC)").fill("2026-11-02");
+    await owner.getByRole("button", { name: "Update report" }).click();
+    await expect(
+      owner.getByRole("heading", { name: "2026-11-01 to 2026-11-02" }),
+    ).toBeVisible();
+    await expect(owner.getByRole("cell", { name: "2026-11-02" })).toBeVisible();
+    await owner.getByRole("link", { name: "Organization settings" }).click();
     const analystPath = `/organizations/${tenantA}/analyst`;
     await owner
       .getByRole("link", { name: "Business Analyst", exact: true })
@@ -156,6 +173,8 @@ test("verified accounts, two organizations, invitations, stale membership, audit
           model: "gemini-3.5-flash-lite",
           answer: "The projection includes one shipment.",
           source: {
+            from_date: "2026-11-01",
+            to_date: "2026-11-01",
             last_projected_at: "2026-11-01T13:00:01Z",
             items: [
               { day: "2026-11-01", orders_shipped: 1, invoices_posted: 0 },
@@ -204,6 +223,9 @@ test("verified accounts, two organizations, invitations, stale membership, audit
     await expect(member).toHaveURL(
       new RegExp(`/organizations/${tenantA}/settings$`),
     );
+    await expect(
+      member.getByRole("link", { name: "Commercial activity" }),
+    ).toHaveCount(0);
     await expect(
       member.getByRole("link", { name: "Business Analyst" }),
     ).toHaveCount(0);
