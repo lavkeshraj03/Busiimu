@@ -73,7 +73,7 @@
             <xpath expr="//t[@t-name='card']/aside" position="replace">
                 <div class="busiimu-catalog-card-header">
                     <img class="busiimu-catalog-icon" t-att-src="record.busiimu_icon_url.raw_value"
-                         width="52" height="52" alt=""/>
+                         width="56" height="56" alt=""/>
                     <span t-if="record.state.raw_value === 'installed'" class="busiimu-catalog-status is-installed">
                         <i class="fa fa-check" aria-hidden="true"/> Installed
                     </span>

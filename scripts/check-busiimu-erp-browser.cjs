@@ -184,8 +184,8 @@ async function main() {
           has: page.getByRole("heading", { name: "Sales", exact: true }),
         });
         await salesCard.getByText("Installed", { exact: true }).waitFor();
-        const salesIcon = "/busiimu_brand/static/img/apps/sale_management.svg";
-        assert.equal(await salesCard.locator("img.busiimu-catalog-icon").getAttribute("src"), salesIcon);
+        const salesIcon = await salesCard.locator("img.busiimu-catalog-icon").getAttribute("src");
+        assert.equal(new URL(salesIcon, origin).pathname, "/busiimu_brand/static/img/apps/sale_management.svg");
         const catalogApps = await context.request.post(`${origin}/web/dataset/call_kw/ir.module.module/search_read`, {
           data: {
             jsonrpc: "2.0",
@@ -200,7 +200,9 @@ async function main() {
         assert.ok(modules.length >= 54);
         assert.equal(new Set(modules.map((item) => item.busiimu_icon_url)).size, modules.length);
         for (const { name, busiimu_icon_url: icon } of modules) {
-          assert.equal(icon, `/busiimu_brand/static/img/apps/${name}.svg`);
+          const iconUrl = new URL(icon, origin);
+          assert.equal(iconUrl.pathname, `/busiimu_brand/static/img/apps/${name}.svg`);
+          assert.match(iconUrl.searchParams.get("v"), /^[0-9a-f]{12}$/);
           const asset = await context.request.get(origin + icon);
           assert.ok(asset.ok(), `Missing app logo for ${name}`);
           assert.match(asset.headers()["content-type"], /^image\/svg\+xml/);
@@ -348,6 +350,24 @@ async function main() {
       return heading.getBoundingClientRect().bottom <= window.innerHeight;
     }), true);
     assert.deepEqual(errors, []);
+
+    const launchPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const playerRoot = `${origin}/busiimu_brand/static/media`;
+    const range = await launchPage.request.get(`${playerRoot}/busiimu-launch.mp4`, { headers: { Range: "bytes=0-1023" } });
+    assert.equal(range.status(), 206);
+    assert.match(range.headers()["content-type"], /^video\/mp4/);
+    assert.equal((await range.body()).byteLength, 1024);
+    await launchPage.goto(`${playerRoot}/launch.html`);
+    const player = launchPage.locator("video");
+    await player.evaluate(async (video) => {
+      video.muted = true;
+      await video.play();
+    });
+    await launchPage.waitForFunction(() => document.querySelector("video").currentTime > 0.4);
+    assert.equal(await player.evaluate((video) => video.videoWidth), 1920);
+    const download = launchPage.waitForEvent("download");
+    await launchPage.getByRole("link", { name: "Download MP4" }).click();
+    assert.equal((await download).suggestedFilename(), "busiimu-launch.mp4");
   } finally {
     await browser.close();
   }

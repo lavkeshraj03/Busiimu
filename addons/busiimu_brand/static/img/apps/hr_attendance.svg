@@ -1,6 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-    <rect x="2" y="2" width="60" height="60" rx="16" fill="#e6f3ff"/>
-    <path d="M3 45c15 4 25-1 32-11s13-12 27-12v23c0 10-7 17-17 17H19C10 62 4 55 3 45Z" fill="#d6eafa"/>
-    <circle cx="48" cy="17" r="3" fill="#5292c1"/>
-    <path d="M11 11h16v26H11z M20 25h19 M32 18l7 7-7 7" transform="translate(8 8)" fill="none" stroke="#214f78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+    <defs>
+        <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#1b3e59"/><stop offset="1" stop-color="#071a31"/>
+        </linearGradient>
+        <radialGradient id="halo" cx="60%" cy="63%" r="62%">
+            <stop stop-color="#8edbff" stop-opacity=".28"/><stop offset="1" stop-color="#8edbff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="main" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#effbff"/><stop offset=".45" stop-color="#8edbff"/><stop offset="1" stop-color="#377ac8"/>
+        </linearGradient>
+        <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#377ac8"/><stop offset="1" stop-color="#183d57"/>
+        </linearGradient>
+        <linearGradient id="accent" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#d4fffa"/><stop offset="1" stop-color="#43c7c6"/>
+        </linearGradient>
+        <linearGradient id="warm" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#ffe8b2"/><stop offset="1" stop-color="#ff9b51"/>
+        </linearGradient>
+        <filter id="depth" x="-30%" y="-25%" width="160%" height="175%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#061729" flood-opacity=".65"/>
+        </filter>
+    </defs>
+    <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#tile)" stroke="#3f7296" stroke-width="2"/>
+    <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#halo)"/>
+    <path d="M10 31c0-12 9-21 21-21h29" fill="none" stroke="#e0fff3" opacity=".16" stroke-width="1.5" stroke-linecap="round"/>
+    <g filter="url(#depth)">
+        <path d="M25 25h23v47H25q-6 0-6-6V31q0-6 6-6Z" fill="url(#main)"/>
+        <path d="M48 25l14 8v33l-14 6Z" fill="url(#shade)"/>
+        <path d="M34 49h41m-12-10 12 10-12 10" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z" transform="translate(70 28)" fill="url(#warm)"/>
+    </g>
 </svg>

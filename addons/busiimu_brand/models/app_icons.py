@@ -1,12 +1,14 @@
+from hashlib import blake2s
 from pathlib import Path
 
 from odoo import api, fields, models
 
 
-APP_ICONS = frozenset(path.stem for path in (
-    Path(__file__).resolve().parents[1] / "static" / "img" / "apps"
-).glob("*.svg"))
 ICON_ROOT = "/busiimu_brand/static/img"
+APP_ICONS = {
+    path.stem: f"{ICON_ROOT}/apps/{path.name}?v={blake2s(path.read_bytes(), digest_size=6).hexdigest()}"
+    for path in (Path(__file__).resolve().parents[1] / "static" / "img" / "apps").glob("*.svg")
+}
 MENU_ICONS = {
     "base.menu_administration": "settings",
     "base.menu_management": "apps",
@@ -17,7 +19,7 @@ MODULE_ICONS = {"hr_timesheet": "timesheet_grid", "sale": "sale_management"}
 
 def _app_icon(module):
     key = MODULE_ICONS.get(module, module)
-    return f"{ICON_ROOT}/apps/{key if key in APP_ICONS else 'default'}.svg"
+    return APP_ICONS.get(key, APP_ICONS["default"])
 
 
 class AppCatalogModule(models.Model):
