@@ -214,7 +214,18 @@ async function main() {
     const analystStatus = await context.request.get(`${origin}/busiimu/analyst/status`);
     assert.ok(analystStatus.ok());
     const analystConfig = await analystStatus.json();
-    await rail.getByRole("button", { name: "Ask Busiimu", exact: true }).click();
+    await rail.getByRole("button", { name: "Nila AI", exact: true }).click();
+    const nila = page.locator(".busiimu-nila");
+    await nila.getByRole("heading", { name: "Meet Nila", exact: true }).waitFor();
+    await nila.getByRole("button", { name: "Show sales this month", exact: true }).click();
+    await nila.getByRole("button", { name: "Run command", exact: true }).click();
+    await nila.getByRole("heading", { name: "Confirmed sales orders", exact: true }).waitFor();
+    await nila.getByRole("textbox", { name: "What would you like to do?" }).fill("Create a CRM lead named Preview test");
+    await nila.getByRole("button", { name: "Run command", exact: true }).click();
+    await nila.getByRole("heading", { name: "Review operation", exact: true }).waitFor();
+    await nila.getByRole("button", { name: "Cancel", exact: true }).click();
+    await nila.getByRole("heading", { name: "Review operation", exact: true }).waitFor({ state: "hidden" });
+    await page.goto(`${origin}/busiimu/ask-busiimu`);
     const analyst = page.locator(".busiimu-analyst");
     await analyst.getByRole("heading", { name: "Ask Busiimu", exact: true }).waitFor();
     if (!analystConfig.enabled) {
@@ -257,6 +268,37 @@ async function main() {
     await page.locator(".busiimu-app-card").filter({ hasText: /^Dashboards$/ }).click();
     await page.locator(".busiimu-dashboard-heading h1").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.addInitScript(() => {
+      window.SpeechRecognition = class {
+        get processLocally() {
+          return this.local;
+        }
+        set processLocally(value) {
+          this.local = value;
+        }
+        static async available(options) {
+          if (!options.processLocally) throw new Error("Expected local recognition");
+          return "available";
+        }
+        start() {
+          if (!this.processLocally) throw new Error("Expected local recognition");
+          queueMicrotask(() => {
+            this.onresult({ results: [[{ transcript: "Show shipments last week" }]] });
+            this.onend();
+          });
+        }
+      };
+    });
+    await page.goto(`${origin}/busiimu`);
+    await page.locator(".busiimu-app-card").filter({ hasText: /^Nila AI$/ }).click();
+    await nila.getByRole("heading", { name: "Meet Nila", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await nila.getByRole("button", { name: "Dictate", exact: true }).click();
+    await nila.getByText("Review your transcript, then run the command.").waitFor();
+    assert.equal(await nila.getByRole("textbox").inputValue(), "Show shipments last week");
+    assert.equal(await nila.getByRole("heading", { name: "Report results" }).count(), 0);
+    await nila.getByRole("button", { name: "Run command", exact: true }).click();
+    await nila.getByRole("heading", { name: "Completed shipments", exact: true }).waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

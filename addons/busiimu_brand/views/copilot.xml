@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="menu_analyst" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="action_nila" model="ir.actions.client">
+        <field name="name">Nila AI</field>
+        <field name="tag">busiimu_brand.nila</field>
+        <field name="path">nila</field>
+    </record>
+    <menuitem id="menu_nila" name="Nila AI" action="action_nila" groups="base.group_user" sequence="51"/>
+</odoo>

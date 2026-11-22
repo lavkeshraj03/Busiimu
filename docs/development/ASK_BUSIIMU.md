@@ -1,4 +1,43 @@
-# Ask Busiimu demo
+# Nila AI
+
+Open **Nila AI** from the app launcher or go to `/busiimu/nila`. Type a
+command, choose an example, or use **Dictate** with an on-device English
+speech pack and microphone access. Review dictated text before running it.
+
+| Command | Result |
+| --- | --- |
+| `Show sales this month` | Confirmed sales orders |
+| `Show quotations last month` | Draft or sent quotations |
+| `Show CRM leads` | Leads and opportunities |
+| `Show posted invoices and vendor bills last 14 days` | Separate reports for posted customer invoices and vendor bills |
+| `Show shipments last week` | Completed outgoing deliveries |
+| `Show purchases today` | Confirmed purchase orders |
+| `Show business overview` | Sales, CRM, shipments and invoices that the user can read |
+| `Create a CRM lead named Website inquiry` | Preview a new lead |
+| `Draft a quotation for Exact Customer Name` | Preview a draft quotation for one matching customer. Add products and quantities in Sales. |
+
+The default reporting window is 30 days in the user's timezone. Reports show
+counts, up to six recent records and, where applicable, tax-inclusive totals
+grouped by currency. Native ERP fields and database aggregations supply figures.
+Nila interprets these commands locally and keeps live records in the ERP.
+
+Both endpoints accept URL-encoded form data and return private JSON responses.
+They require an authenticated internal user and a CSRF token. The selected
+company must belong to the user. The user must pass native model permissions
+and record rules for reports and writes.
+
+| Endpoint | Contract |
+| --- | --- |
+| `POST /busiimu/nila/command` | Accepts `command` and `csrf_token`. Returns `kind: report` or a `kind: approval` preview with an opaque token. |
+| `POST /busiimu/nila/confirm` | Accepts the preview `token` and `csrf_token`. Returns `kind: created` and a record reference. |
+
+Invalid commands return HTTP 400. Insufficient permissions return HTTP 403.
+Each preview is valid for ten minutes in its original session and company.
+Confirming the same token again returns the original record, subject to current
+read access. The internal approval record links the operator, company and
+created record. Expired unused previews are cleaned up by ERP autovacuum.
+
+## Ask Busiimu synthetic demo
 
 Ask Busiimu is an administrator-only, read-only demo in the active ERP. The source
 report always contains synthetic daily shipment and posted-invoice counts computed
@@ -11,7 +50,7 @@ The qualifier on the source table applies to the entire report.
 Set `BUSIIMU_AI_DEMO_DB=busiimu` in the private, ignored `.env.erp` used by the
 default Compose setup. The setting must match the database name exactly. Run
 `sh scripts/start-busiimu-erp.sh` to apply the add-on upgrade and environment.
-Open **Ask Busiimu** from the app launcher as the ERP administrator.
+Open `/busiimu/ask-busiimu` as the ERP administrator.
 
 Set `GEMINI_API_KEY` in the same private environment to enable Gemini explanations.
 The adapter uses Gemini 3.5 Flash-Lite. With no key, **View report** displays the source

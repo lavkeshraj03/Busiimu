@@ -23,11 +23,12 @@ bills, payments, and journal entries. The initial administrator can use the
 Community accounting features through the existing accounting roles.
 The **Advanced Accounting** catalog entry requires a separate licensed package.
 
-## Ask Busiimu
+## Nila AI
 
-Ask Busiimu is a local analyst demo for shipments and posted invoices.
-It gives ERP administrators a synthetic source report and can use Gemini
-to explain it. [Setup and API contract](docs/development/ASK_BUSIIMU.md)
+Open **Nila AI** from the app launcher to type or dictate commands for live
+ERP reports and preview CRM leads and draft quotations. Reporting and record
+creation follow the signed-in user's ERP permissions and active company.
+[Commands, permissions and API contract](docs/development/ASK_BUSIIMU.md)
 
 ## Project layout
 

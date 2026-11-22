@@ -1,0 +1,124 @@
+.o_web_client .o_action_manager > .busiimu-nila {
+    display: block;
+    overflow: auto;
+    background: #edf2f7;
+    color: #081e3a;
+}
+
+.busiimu-nila-inner { max-width: 68rem; margin-inline: auto; padding: clamp(.85rem, 3vw, 2.4rem); }
+
+.busiimu-nila-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 12rem;
+    margin-bottom: 1rem;
+    padding: clamp(1rem, 4vw, 2.4rem);
+    overflow: hidden;
+    border-radius: 1.15rem;
+    color: #fff;
+    background: radial-gradient(ellipse at 85% 24%, #14564d, transparent 57%), #081e3a;
+
+    h1 { margin: 0 0 .4rem; color: #fff; font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 760; }
+    p { max-width: 28rem; margin: 0; color: #deedea; font-size: clamp(.95rem, 2vw, 1.25rem); }
+}
+
+.busiimu-nila-orb {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(4rem, 17vw, 9rem);
+    aspect-ratio: 1;
+    margin-inline-end: clamp(0rem, 4vw, 2rem);
+    border: 1px solid #99e4c6a3;
+    border-radius: 50%;
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        inset: -.55rem;
+        border: 1px solid #b7f6da50;
+        border-radius: 50%;
+    }
+
+    &::after { inset: -1.1rem; border-color: #b7f6da26; }
+}
+
+.busiimu-nila-core {
+    display: grid;
+    place-items: center;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #081e3a;
+    background: radial-gradient(circle at 31% 28%, #fcf6d5, #9be8c8 58%, #23906e);
+    box-shadow: 0 0 2.2rem #8aefc46b;
+    font-size: clamp(1.4rem, 4vw, 2.7rem);
+}
+
+.busiimu-nila-panel {
+    margin-bottom: 1rem;
+    padding: clamp(.9rem, 2.3vw, 1.4rem);
+    border: 1px solid #dbe5ee;
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 3px 15px #081e3a0c;
+
+    h2, label { color: #081e3a; font-weight: 710; }
+    h2 { font-size: 1.22rem; }
+    .btn { border-radius: .5rem; }
+}
+
+.busiimu-nila-command label { display: block; margin-bottom: .45rem; }
+.busiimu-nila-command textarea { border-radius: .7rem; color: #081e3a; resize: vertical; }
+.busiimu-nila-command-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin-top: .75rem; }
+.busiimu-nila-note { margin: .65rem 0 0; color: #4d5f76; }
+.busiimu-nila-examples { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+
+.busiimu-nila-examples button {
+    padding: .38rem .65rem;
+    border: 1px solid #cce2d9;
+    border-radius: 1rem;
+    color: #145843;
+    background: #edf7f2;
+    text-align: start;
+
+    &:hover { background: #dff2e9; }
+}
+
+.busiimu-nila-reports {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .7rem;
+    margin-top: .9rem;
+
+    article { min-width: 0; padding: .85rem; border: 1px solid #dbe5ee; border-radius: .65rem; background: #f5f8fb; }
+    h3 { color: #355069; font-size: 1rem; }
+    strong { color: #075643; font-size: 1.85rem; }
+    ul { list-style: none; margin: .55rem 0 0; padding: 0; }
+    button { padding: .26rem 0; border: 0; color: #075643; background: transparent; overflow-wrap: anywhere; text-align: start; }
+    button:hover { text-decoration: underline; }
+}
+
+.busiimu-nila-review { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; }
+.busiimu-nila-review dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .busiimu-nila-hero { animation: busiimu-nila-enter .45s ease-out both; }
+    .busiimu-nila-command { animation: busiimu-nila-enter .5s .1s ease-out both; }
+    .busiimu-nila-orb::after { animation: busiimu-nila-ring 2.3s ease-out 2; }
+
+    @keyframes busiimu-nila-enter {
+        from { opacity: 0; transform: translateY(.65rem); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes busiimu-nila-ring {
+        from { opacity: .9; transform: scale(.8); }
+        to { opacity: .1; transform: scale(1.14); }
+    }
+}
