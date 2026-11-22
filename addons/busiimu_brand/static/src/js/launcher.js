@@ -40,12 +40,14 @@ class WorkspaceLauncher extends Component {
     }
 
     icon = appIcon;
+    isNila = isNila;
+}
+
+function isNila(app) {
+    return app.xmlid === "busiimu_brand.menu_nila";
 }
 
 function appIcon(app) {
-    if (app.xmlid === "busiimu_brand.menu_nila") {
-        return ["magic", "green"];
-    }
     if (app.xmlid === "base.menu_administration") {
         return ["cog", "blue"];
     }
@@ -58,6 +60,7 @@ class WorkspaceRail extends Component {
     static props = { apps: Array, open: Function, active: { type: Number, optional: true } };
 
     icon = appIcon;
+    isNila = isNila;
 }
 
 function isHome() {

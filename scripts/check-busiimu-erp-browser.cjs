@@ -214,15 +214,28 @@ async function main() {
     const analystStatus = await context.request.get(`${origin}/busiimu/analyst/status`);
     assert.ok(analystStatus.ok());
     const analystConfig = await analystStatus.json();
+    await page.setViewportSize({ width: 1360, height: 620 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await rail.getByRole("button", { name: "Nila AI", exact: true }).click();
     const nila = page.locator(".busiimu-nila");
+    const intro = nila.locator(".busiimu-nila-intro");
+    const nilaScroll = nila.getByRole("region", { name: "Nila workspace" });
+    assert.equal(await intro.evaluate((el) => getComputedStyle(el).animationName), "busiimu-nila-intro-out");
+    await intro.waitFor({ state: "hidden" });
     await nila.getByRole("heading", { name: "Meet Nila", exact: true }).waitFor();
+    assert.ok(await nila.locator(".busiimu-nila-hero-mark").evaluate((img) => img.decode().then(() => img.naturalWidth)));
     await nila.getByRole("button", { name: "Show sales this month", exact: true }).click();
     await nila.getByRole("button", { name: "Run command", exact: true }).click();
     await nila.getByRole("heading", { name: "Confirmed sales orders", exact: true }).waitFor();
     await nila.getByRole("textbox", { name: "What would you like to do?" }).fill("Create a CRM lead named Preview test");
     await nila.getByRole("button", { name: "Run command", exact: true }).click();
     await nila.getByRole("heading", { name: "Review operation", exact: true }).waitFor();
+    await nilaScroll.hover();
+    await page.mouse.wheel(0, 1400);
+    await page.waitForFunction(() => document.querySelector(".busiimu-nila-scroll").scrollTop > 0);
+    assert.equal(await nila.getByRole("button", { name: "Confirm creation" }).evaluate((button) => {
+      return button.getBoundingClientRect().bottom <= window.innerHeight;
+    }), true);
     await nila.getByRole("button", { name: "Cancel", exact: true }).click();
     await nila.getByRole("heading", { name: "Review operation", exact: true }).waitFor({ state: "hidden" });
     await page.goto(`${origin}/busiimu/ask-busiimu`);
@@ -289,8 +302,13 @@ async function main() {
         }
       };
     });
+    await page.setViewportSize({ width: 390, height: 568 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`${origin}/busiimu`);
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Nila AI$/ }).click();
+    const nilaApp = page.locator(".busiimu-app-card").filter({ hasText: /^Nila AI$/ });
+    assert.ok(await nilaApp.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth)));
+    await nilaApp.click();
+    assert.equal(await intro.evaluate((el) => getComputedStyle(el).display), "none");
     await nila.getByRole("heading", { name: "Meet Nila", exact: true }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await nila.getByRole("button", { name: "Dictate", exact: true }).click();
@@ -299,6 +317,14 @@ async function main() {
     assert.equal(await nila.getByRole("heading", { name: "Report results" }).count(), 0);
     await nila.getByRole("button", { name: "Run command", exact: true }).click();
     await nila.getByRole("heading", { name: "Completed shipments", exact: true }).waitFor();
+    await nilaScroll.press("End");
+    await page.waitForFunction(() => {
+      const scroll = document.querySelector(".busiimu-nila-scroll");
+      return scroll.scrollTop > 0 && scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 1;
+    });
+    assert.equal(await nila.getByRole("heading", { name: "Completed shipments", exact: true }).evaluate((heading) => {
+      return heading.getBoundingClientRect().bottom <= window.innerHeight;
+    }), true);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

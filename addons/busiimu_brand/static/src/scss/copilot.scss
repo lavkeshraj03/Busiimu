@@ -1,11 +1,36 @@
+.o_web_client > .o_action_manager:has(> .busiimu-nila) {
+    min-height: 0;
+}
+
 .o_web_client .o_action_manager > .busiimu-nila {
-    display: block;
-    overflow: auto;
+    position: relative;
+    display: flex;
+    isolation: isolate;
+    overflow: hidden;
     background: #edf2f7;
     color: #081e3a;
 }
 
-.busiimu-nila-inner { max-width: 68rem; margin-inline: auto; padding: clamp(.85rem, 3vw, 2.4rem); }
+.busiimu-nila-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scrollbar-color: #8ba3b4 transparent;
+    scrollbar-gutter: stable;
+
+    &:focus-visible { outline: 2px solid #08745a; outline-offset: -2px; }
+}
+
+.busiimu-nila-inner {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: clamp(.85rem, 3vw, 2.4rem);
+    padding-bottom: calc(clamp(1rem, 3vw, 2.4rem) + env(safe-area-inset-bottom));
+}
+
+.busiimu-nila-rail-mark { width: 1.65rem; height: 1.65rem; }
+.busiimu-nila-launcher-mark { object-fit: contain; }
 
 .busiimu-nila-hero {
     position: relative;
@@ -14,50 +39,24 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 12rem;
+    min-height: 9.5rem;
     margin-bottom: 1rem;
     padding: clamp(1rem, 4vw, 2.4rem);
     overflow: hidden;
     border-radius: 1.15rem;
     color: #fff;
-    background: radial-gradient(ellipse at 85% 24%, #14564d, transparent 57%), #081e3a;
+    background: radial-gradient(ellipse at 86% 38%, #194f50, transparent 62%), #081e3a;
 
     h1 { margin: 0 0 .4rem; color: #fff; font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 760; }
     p { max-width: 28rem; margin: 0; color: #deedea; font-size: clamp(.95rem, 2vw, 1.25rem); }
 }
 
-.busiimu-nila-orb {
-    position: relative;
+.busiimu-nila-hero-mark {
     flex: none;
-    display: grid;
-    place-items: center;
-    width: clamp(4rem, 17vw, 9rem);
-    aspect-ratio: 1;
+    width: clamp(3.35rem, 13vw, 6.25rem);
+    height: auto;
     margin-inline-end: clamp(0rem, 4vw, 2rem);
-    border: 1px solid #99e4c6a3;
-    border-radius: 50%;
-
-    &::before, &::after {
-        content: "";
-        position: absolute;
-        inset: -.55rem;
-        border: 1px solid #b7f6da50;
-        border-radius: 50%;
-    }
-
-    &::after { inset: -1.1rem; border-color: #b7f6da26; }
-}
-
-.busiimu-nila-core {
-    display: grid;
-    place-items: center;
-    width: 75%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    color: #081e3a;
-    background: radial-gradient(circle at 31% 28%, #fcf6d5, #9be8c8 58%, #23906e);
-    box-shadow: 0 0 2.2rem #8aefc46b;
-    font-size: clamp(1.4rem, 4vw, 2.7rem);
+    filter: drop-shadow(0 .55rem 1.25rem #06162a88);
 }
 
 .busiimu-nila-panel {
@@ -76,6 +75,7 @@
 .busiimu-nila-command label { display: block; margin-bottom: .45rem; }
 .busiimu-nila-command textarea { border-radius: .7rem; color: #081e3a; resize: vertical; }
 .busiimu-nila-command-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin-top: .75rem; }
+.busiimu-nila-command-actions .fa-microphone { margin-inline-end: .32rem; }
 .busiimu-nila-note { margin: .65rem 0 0; color: #4d5f76; }
 .busiimu-nila-examples { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
 
@@ -107,18 +107,97 @@
 .busiimu-nila-review { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; }
 .busiimu-nila-review dd { margin: 0; overflow-wrap: anywhere; }
 
-@media (prefers-reduced-motion: no-preference) {
-    .busiimu-nila-hero { animation: busiimu-nila-enter .45s ease-out both; }
-    .busiimu-nila-command { animation: busiimu-nila-enter .5s .1s ease-out both; }
-    .busiimu-nila-orb::after { animation: busiimu-nila-ring 2.3s ease-out 2; }
+.busiimu-nila-intro { display: none; }
 
-    @keyframes busiimu-nila-enter {
-        from { opacity: 0; transform: translateY(.65rem); }
-        to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+    .busiimu-nila-intro {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        overflow: hidden;
+        color: #f0fbf7;
+        background: radial-gradient(ellipse at center, #173f48 0, #081e3a 58%, #06162b 100%);
+        animation: busiimu-nila-intro-out 1.2s ease-in-out both;
     }
 
-    @keyframes busiimu-nila-ring {
-        from { opacity: .9; transform: scale(.8); }
-        to { opacity: .1; transform: scale(1.14); }
+    .busiimu-nila:focus-within .busiimu-nila-intro {
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    .busiimu-nila-intro-lockup {
+        display: grid;
+        justify-items: center;
+        gap: 1.3rem;
+    }
+
+    .busiimu-nila-intro-emblem {
+        position: relative;
+        width: clamp(5.4rem, 20vw, 8rem);
+
+        img {
+            position: relative;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 1.65rem #6fe0b34d);
+            animation: busiimu-nila-logo-in .58s cubic-bezier(.19, 1, .22, 1) both;
+        }
+    }
+
+    .busiimu-nila-intro-orbit {
+        position: absolute;
+        inset: -.8rem;
+        border: 1px solid #78dbb561;
+        border-radius: 35%;
+        box-shadow: 0 0 0 .75rem #78dbb515;
+        animation: busiimu-nila-orbit-in .94s cubic-bezier(.12, .76, .28, 1) both;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: .4rem .65rem auto auto;
+            width: .45rem;
+            height: .45rem;
+            border-radius: 50%;
+            background: #ffbf75;
+            box-shadow: 0 0 .8rem #ffa856b3;
+        }
+    }
+
+    .busiimu-nila-intro-name {
+        display: flex;
+        align-items: baseline;
+        gap: .45rem;
+        font-size: clamp(2.8rem, 8vw, 4rem);
+        font-weight: 760;
+        line-height: 1;
+        letter-spacing: -.06em;
+        animation: busiimu-nila-logo-in .44s .16s ease-out both;
+
+        span {
+            color: #a2e9cc;
+            font-size: .33em;
+            letter-spacing: .1em;
+        }
+    }
+
+    @keyframes busiimu-nila-logo-in {
+        from { opacity: 0; transform: translateY(.6rem) scale(.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes busiimu-nila-orbit-in {
+        from { opacity: 0; transform: rotate(-40deg) scale(.7); }
+        45% { opacity: 1; }
+        to { opacity: .7; transform: rotate(14deg) scale(1); }
+    }
+
+    @keyframes busiimu-nila-intro-out {
+        0%, 66% { opacity: 1; visibility: visible; }
+        99% { opacity: 0; visibility: visible; }
+        to { opacity: 0; visibility: hidden; }
     }
 }
