@@ -88,7 +88,9 @@ async function main() {
     await page.waitForURL(`${origin}/busiimu`, { waitUntil: "domcontentloaded" });
     const sales = page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true });
     assert.equal(await sales.getAttribute("title"), "Sales");
-    assert.equal((await sales.textContent()).trim(), "");
+    const salesLabel = sales.locator(".busiimu-launcher-name");
+    assert.equal(await salesLabel.innerText(), "Sales");
+    assert.ok((await salesLabel.boundingBox()).y > (await sales.locator("img").boundingBox()).y + 56);
     assert.equal(await cssColor(sales, "background-color"), "rgba(0, 0, 0, 0)");
     assert.equal(await cssColor(sales.locator("img"), "border-top-width"), "0px");
     await sales.click();
@@ -292,6 +294,9 @@ async function main() {
     await page.locator(".busiimu-navbar-logo img").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.ok((await launcherIcons.first().boundingBox()).width <= 48);
+    const dashboardLabel = page.locator(".busiimu-launcher")
+      .getByRole("button", { name: "Dashboards", exact: true }).locator(".busiimu-launcher-name");
+    assert.ok(await dashboardLabel.evaluate((label) => label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight))));
     await page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true }).click();
     await page.locator(".o_control_panel").waitFor();
     assert.equal(await rail.isVisible(), false);
