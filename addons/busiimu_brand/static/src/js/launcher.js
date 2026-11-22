@@ -7,24 +7,7 @@ import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
 import { workspace } from "./workspace_router";
 
-const appIcons = {
-    account: ["balance-scale", "gold"],
-    base_setup: ["cog", "blue"],
-    calendar: ["calendar", "blue"],
-    contacts: ["address-book", "green"],
-    crm: ["bullseye", "green"],
-    hr: ["users", "blue"],
-    mail: ["comments", "blue"],
-    mrp: ["industry", "gold"],
-    point_of_sale: ["shopping-basket", "gold"],
-    project: ["tasks", "green"],
-    purchase: ["shopping-cart", "gold"],
-    sale: ["line-chart", "blue"],
-    sale_management: ["line-chart", "blue"],
-    spreadsheet_dashboard: ["th-large", "green"],
-    stock: ["cubes", "green"],
-    website: ["globe", "blue"],
-};
+const fallbackIcon = "/busiimu_brand/static/img/apps/default.svg";
 
 class WorkspaceLauncher extends Component {
     static template = "busiimu_brand.Launcher";
@@ -39,13 +22,14 @@ class WorkspaceLauncher extends Component {
         return this.props.apps.filter((app) => app.name.toLocaleLowerCase().includes(search));
     }
 
-    icon(app) {
-        if (app.xmlid === "base.menu_administration") {
-            return ["cog", "blue"];
-        }
-        const module = app.xmlid?.split(".")[0];
-        return appIcons[module] || ["th-large", "blue"];
-    }
+    fallbackIcon = fallbackIcon;
+}
+
+class WorkspaceRail extends Component {
+    static template = "busiimu_brand.AppRail";
+    static props = { apps: Array, open: Function, active: { type: Number, optional: true } };
+
+    fallbackIcon = fallbackIcon;
 }
 
 function isHome() {
@@ -53,13 +37,15 @@ function isHome() {
         && !router.current.action && !router.current.menu_id && !router.current.model;
 }
 
-WebClient.components = { ...WebClient.components, WorkspaceLauncher };
+WebClient.components = { ...WebClient.components, WorkspaceLauncher, WorkspaceRail };
 patch(WebClient.prototype, {
     setup() {
         super.setup(...arguments);
         this.state.busiimuHome = isHome();
+        this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
         useBus(this.env.bus, "MENUS:APP-CHANGED", () => {
             this.state.busiimuHome = false;
+            this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
         });
     },
 
@@ -69,7 +55,9 @@ patch(WebClient.prototype, {
             this.title.setParts({ action: null });
             return;
         }
-        return super.loadRouterState(...arguments);
+        const result = await super.loadRouterState(...arguments);
+        this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
+        return result;
     },
 
     async openWorkspaceApp(app) {

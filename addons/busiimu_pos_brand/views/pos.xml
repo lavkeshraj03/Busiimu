@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="register_index" inherit_id="point_of_sale.index" name="Busiimu register">
+        <xpath expr="//title" position="replace"><title>Busiimu Point of Sale</title></xpath>
+        <xpath expr="//link[@rel='icon']" position="attributes">
+            <attribute name="href">/busiimu_brand/static/img/app-192.png</attribute>
+            <attribute name="type">image/png</attribute>
+        </xpath>
+        <xpath expr="//body" position="attributes">
+            <attribute name="t-attf-class">pos busiimu-pos {{ 'busiimu-pos-dark' if request.cookies.get('pos_color_scheme') == 'dark' else '' }}</attribute>
+        </xpath>
+    </template>
+
+    <template id="display_index" inherit_id="point_of_sale.customer_display_index" name="Busiimu customer display">
+        <xpath expr="//title" position="replace"><title>Busiimu Customer Display</title></xpath>
+        <xpath expr="//link[@rel='icon']" position="attributes">
+            <attribute name="href">/busiimu_brand/static/img/app-192.png</attribute>
+            <attribute name="type">image/png</attribute>
+        </xpath>
+    </template>
+
+    <template id="ticket_request" inherit_id="point_of_sale.ticket_request_with_code" name="Busiimu receipt invoice request">
+        <xpath expr="//form" position="attributes">
+            <attribute name="class" add="busiimu-pos-ticket" separator=" "/>
+        </xpath>
+    </template>
+
+    <template id="ticket_confirmation" inherit_id="point_of_sale.ticket_validation_screen" name="Busiimu receipt invoice confirmation">
+        <xpath expr="//form" position="attributes">
+            <attribute name="class" add="busiimu-pos-ticket" separator=" "/>
+        </xpath>
+    </template>
+
+    <record id="register_dashboard" model="ir.ui.view">
+        <field name="name">Busiimu register dashboard</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_config_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="class" add="busiimu-register-dashboard" separator=" "/>
+            </xpath>
+            <xpath expr="//div[@name='card_title']" position="before">
+                <img class="busiimu-register-icon" src="/busiimu_brand/static/img/apps/point_of_sale.svg"
+                     width="44" height="44" alt="Point of Sale"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="register_settings" model="ir.ui.view">
+        <field name="name">Busiimu register settings</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='pos_use_ticket_qr_code']" position="attributes">
+                <attribute name="help">Print a code or link on receipts so customers can access their invoices in the Busiimu portal.</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

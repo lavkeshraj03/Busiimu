@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+    <defs>
+        <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#1b3e59"/><stop offset="1" stop-color="#071a31"/>
+        </linearGradient>
+        <radialGradient id="halo" cx="60%" cy="63%" r="62%">
+            <stop stop-color="#ffba69" stop-opacity=".28"/><stop offset="1" stop-color="#ffba69" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="main" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#fff4d3"/><stop offset=".45" stop-color="#ffba69"/><stop offset="1" stop-color="#e46c35"/>
+        </linearGradient>
+        <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#e46c35"/><stop offset="1" stop-color="#183d57"/>
+        </linearGradient>
+        <linearGradient id="accent" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#ffffbd"/><stop offset="1" stop-color="#efb947"/>
+        </linearGradient>
+        <linearGradient id="warm" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#ffe8b2"/><stop offset="1" stop-color="#ff9b51"/>
+        </linearGradient>
+        <filter id="depth" x="-30%" y="-25%" width="160%" height="175%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#061729" flood-opacity=".65"/>
+        </filter>
+    </defs>
+    <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#tile)" stroke="#8b6746" stroke-width="2"/>
+    <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#halo)"/>
+    <path d="M10 31c0-12 9-21 21-21h29" fill="none" stroke="#e0fff3" opacity=".16" stroke-width="1.5" stroke-linecap="round"/>
+    <g filter="url(#depth)">
+        <path d="M26 34h44l6 36q1 6-7 6H27q-8 0-7-6Z" fill="url(#main)"/>
+        <path d="M37 36v-6a11 11 0 0 1 22 0v6" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="49" cy="54" r="13" fill="url(#accent)"/>
+        <path d="M44 54l3.5 4 6.5-8" fill="none" stroke="#142f48" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 -6Q1 -1 6 0Q1 1 0 6Q-1 1 -6 0Q-1 -1 0 -6Z" transform="translate(75 27)" fill="url(#warm)"/>
+    </g>
+</svg>

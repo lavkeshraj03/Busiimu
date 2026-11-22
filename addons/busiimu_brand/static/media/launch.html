@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Busiimu Launch | Meet Nila AI</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            color: #f4fbf9;
+            background: radial-gradient(ellipse at 88% 12%, #1c4349, #081e3a 58%);
+            font-family: system-ui, sans-serif;
+            min-height: 100vh;
+        }
+        main { max-width: 68rem; margin: auto; padding: clamp(1rem, 5vw, 3.5rem); }
+        header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.35rem; }
+        header img { width: clamp(2.8rem, 8vw, 4.5rem); height: auto; }
+        h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2.75rem); line-height: 1.12; }
+        p { margin: .4rem 0 0; color: #bcdad7; }
+        video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 1px solid #487577;
+            border-radius: 1rem;
+            background: #06162b;
+        }
+        a { display: inline-block; margin-top: 1rem; color: #a8ecd3; text-underline-offset: .22em; }
+        a:focus-visible, video:focus-visible { outline: 2px solid #ffae56; outline-offset: 4px; }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <img src="../img/nila-mark.svg" alt="" width="72" height="72">
+            <div>
+                <h1>Meet Nila in Busiimu</h1>
+                <p>Busiimu launch film · 1 minute 23 seconds</p>
+            </div>
+        </header>
+        <video aria-label="Busiimu launch video" controls playsinline preload="metadata"
+               poster="launch-poster.jpg?v=2" width="1920" height="1080">
+            <source src="busiimu-launch.mp4?v=2" type="video/mp4">
+        </video>
+        <a href="busiimu-launch.mp4?v=2" download>Download MP4</a>
+    </main>
+</body>
+</html>

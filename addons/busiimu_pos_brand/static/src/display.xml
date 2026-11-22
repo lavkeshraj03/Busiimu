@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_pos_brand.CustomerDisplay" t-inherit="point_of_sale.CustomerDisplay" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_customer_display_logo')]/img" position="replace">
+            <img class="img-fluid"
+                 t-att-src="session.uses_default_logo ? '/busiimu_brand/static/img/wordmark.png' : '/logo?company=' + session.company_id"
+                 alt="Store logo"/>
+        </xpath>
+        <xpath expr="//div[OdooLogo]" position="replace">
+            <div class="busiimu-display-brand position-absolute bottom-0 mb-3">
+                <img src="/busiimu_brand/static/img/wordmark.png" width="96" height="22" alt="Busiimu"/>
+            </div>
+        </xpath>
+    </t>
+</templates>

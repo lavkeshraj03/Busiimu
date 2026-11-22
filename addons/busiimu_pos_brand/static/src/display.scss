@@ -1,0 +1,15 @@
+.o_customer_display {
+    background: #edf3f7;
+    color: #102b43;
+
+    .o_customer_display_sidebar:not([style*="background-image"]) {
+        background: #081e3a !important;
+    }
+    .o_customer_display_main { padding: clamp(.5rem, 2vw, 1.35rem); }
+    .o_customer_display_orderline { border-bottom: 1px solid #dce7ef; }
+    .busiimu-display-brand {
+        padding: .45rem .6rem;
+        border-radius: .5rem;
+        background: white;
+    }
+}

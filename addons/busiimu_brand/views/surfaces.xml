@@ -13,6 +13,43 @@
         <xpath expr="//t[@t-set='title']" position="replace">
             <t t-set="title">Busiimu is offline</t>
         </xpath>
+        <xpath expr="//t[@t-set='head']/style" position="replace">
+            <style>
+                body {
+                    margin: 0;
+                    min-height: 100dvh;
+                    display: grid;
+                    place-items: center;
+                    padding: 1.5rem;
+                    box-sizing: border-box;
+                    background: #edf2f7;
+                    color: #081e3a;
+                    font: 1rem/1.5 system-ui, sans-serif;
+                }
+                .card {
+                    width: min(100%, 26rem);
+                    padding: clamp(1rem, 5vw, 3rem);
+                    box-sizing: border-box;
+                    border: 1px solid #dce4ee;
+                    border-radius: 1.25rem;
+                    background: #fff;
+                    color: #081e3a;
+                    box-shadow: 0 12px 40px #081e3a14;
+                }
+                .card img { width: 9rem; height: auto; }
+                .card p { color: #4d5f76; }
+                .card button {
+                    background: #ff941b;
+                    color: #081e3a;
+                    border: 1px solid #e57d0b;
+                    border-radius: .65rem;
+                    padding: .55rem 1rem;
+                    cursor: pointer;
+                    font: inherit;
+                    font-weight: 700;
+                }
+            </style>
+        </xpath>
         <xpath expr="//div[@class='card']/img" position="replace">
             <img src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu"/>
         </xpath>
@@ -67,6 +104,24 @@
             <xpath expr="//field[@name='website' and @widget='url']" position="attributes">
                 <attribute name="placeholder">e.g. https://example.com</attribute>
             </xpath>
+        </field>
+    </record>
+
+    <record id="hide_iap_purchase_panel" model="ir.ui.view">
+        <field name="name">Hide upstream credit purchases in Settings</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="iap.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='iap_portal']" position="replace"/>
+        </field>
+    </record>
+
+    <record id="hide_ringover_extension_promotion" model="ir.ui.view">
+        <field name="name">Hide upstream browser extension promotion</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='ringover-voip']" position="replace"/>
         </field>
     </record>
 

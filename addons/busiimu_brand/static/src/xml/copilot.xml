@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.Nila">
+        <main class="o_action busiimu-nila">
+            <div class="busiimu-nila-intro" aria-hidden="true">
+                <div class="busiimu-nila-intro-lockup">
+                    <div class="busiimu-nila-intro-emblem">
+                        <div class="busiimu-nila-intro-orbit"/>
+                        <img src="/busiimu_brand/static/img/nila-mark.svg" alt="" width="96" height="96"/>
+                    </div>
+                    <div class="busiimu-nila-intro-name">Nila<span>AI</span></div>
+                </div>
+            </div>
+            <div class="busiimu-nila-scroll" role="region" aria-label="Nila workspace" tabindex="0">
+                <div class="busiimu-nila-inner">
+                    <header class="busiimu-nila-hero">
+                        <div class="busiimu-nila-copy">
+                            <h1>Meet Nila</h1>
+                            <p>Ask about your business or start your next CRM and Sales task.</p>
+                        </div>
+                        <img class="busiimu-nila-hero-mark" src="/busiimu_brand/static/img/nila-mark.svg" alt="" width="96" height="96"/>
+                    </header>
+
+                    <form class="busiimu-nila-panel busiimu-nila-command" t-on-submit.prevent="send">
+                        <label for="busiimu-nila-command">What would you like to do?</label>
+                        <textarea id="busiimu-nila-command" class="form-control" rows="2" maxlength="280"
+                                  placeholder="Try “Show sales this month”" t-model="state.command"/>
+                        <div class="busiimu-nila-command-actions">
+                            <button type="button" class="btn btn-outline-secondary" t-on-click="dictate"
+                                    t-att-disabled="!canDictate or state.voice === 'preparing'">
+                                <i class="fa fa-microphone" aria-hidden="true"/>
+                                <t t-if="state.voice === 'listening'">Stop dictation</t>
+                                <t t-else="">Dictate</t>
+                            </button>
+                            <button type="submit" class="btn btn-primary"
+                                    t-att-disabled="state.pending or !state.command.trim()">
+                                <t t-if="state.pending">Working…</t>
+                                <t t-else="">Run command</t>
+                            </button>
+                        </div>
+                        <p class="busiimu-nila-note" role="status" t-if="state.voiceStatus" t-esc="state.voiceStatus"/>
+                        <p class="busiimu-nila-note" t-elif="!canDictate">On-device dictation is unavailable in this browser. You can type a command.</p>
+                        <div class="busiimu-nila-examples" aria-label="Example commands">
+                            <button type="button" t-foreach="examples" t-as="example" t-key="example"
+                                    t-on-click="() => this.useExample(example)" t-esc="example"/>
+                        </div>
+                    </form>
+
+                    <p t-if="state.error" class="alert alert-warning" role="alert" t-esc="state.error"/>
+                    <section t-if="state.result?.kind === 'report'" class="busiimu-nila-panel" aria-label="Report results" aria-live="polite">
+                        <h2>Report results</h2>
+                        <p class="busiimu-nila-note"><t t-esc="state.result.company"/> · <t t-esc="state.result.from_date"/> to <t t-esc="state.result.to_date"/></p>
+                        <p t-if="state.result.restricted" class="busiimu-nila-note">Some requested reports require additional permissions.</p>
+                        <div class="busiimu-nila-reports">
+                            <article t-foreach="state.result.reports" t-as="report" t-key="report.title">
+                                <h3 t-esc="report.title"/>
+                                <strong t-esc="report.count"/>
+                                <dl t-if="report.totals.length" class="busiimu-nila-review">
+                                    <t t-foreach="report.totals" t-as="total" t-key="total.currency">
+                                        <dt>Total incl. tax · <t t-esc="total.currency"/></dt>
+                                        <dd t-esc="total.amount"/>
+                                    </t>
+                                </dl>
+                                <ul t-if="report.records.length">
+                                    <li t-foreach="report.records" t-as="record" t-key="record.id">
+                                        <button type="button" t-on-click="() => this.openRecord(record)" t-esc="record.name"/>
+                                    </li>
+                                </ul>
+                                <p t-else="" class="busiimu-nila-note">No matching records.</p>
+                            </article>
+                        </div>
+                    </section>
+                    <section t-if="state.result?.kind === 'approval'" class="busiimu-nila-panel" aria-label="Review operation" aria-live="polite">
+                        <h2>Review operation</h2>
+                        <dl class="busiimu-nila-review">
+                            <dt>Action</dt><dd t-esc="state.result.title"/>
+                            <dt>Name</dt><dd t-esc="state.result.name"/>
+                            <dt>Company</dt><dd t-esc="state.result.company"/>
+                        </dl>
+                        <p t-if="state.result.title === 'Draft quotation'" class="busiimu-nila-note">Add products and quantities in Sales after creating the draft.</p>
+                        <div class="busiimu-nila-command-actions">
+                            <button type="button" class="btn btn-outline-secondary" t-att-disabled="state.pending"
+                                    t-on-click="() => state.result = null">Cancel</button>
+                            <button type="button" class="btn btn-primary" t-on-click="confirm" t-att-disabled="state.pending">Confirm creation</button>
+                        </div>
+                    </section>
+                    <section t-if="state.result?.kind === 'created'" class="busiimu-nila-panel" aria-live="polite">
+                        <h2>Record created</h2>
+                        <button type="button" class="btn btn-outline-primary"
+                                t-on-click="() => this.openRecord(state.result.record)" t-esc="state.result.record.name"/>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </t>
+</templates>

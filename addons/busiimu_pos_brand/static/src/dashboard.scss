@@ -1,0 +1,23 @@
+.o_web_client .busiimu-pos-admin {
+    .o_control_panel {
+        border-bottom-color: #cfdee9;
+        box-shadow: 0 2px 9px #081e3a0b;
+    }
+    .o_list_table thead { border-top: 2px solid #08745a; }
+    .o_form_sheet { border-top: 3px solid #08745a; }
+    .o_kanban_record { border-radius: .7rem; }
+}
+
+.o_web_client .busiimu-register-dashboard {
+    .o_kanban_renderer { gap: 1rem; padding: clamp(.85rem, 3vw, 2rem); }
+    .o_kanban_record {
+        padding: 1.15rem;
+        border: 1px solid #d5e0eb;
+        border-top: 3px solid #08745a;
+        border-radius: .9rem;
+        box-shadow: 0 5px 18px #081e3a0e;
+    }
+    .busiimu-register-icon { display: block; margin: 0 0 .65rem .5rem; }
+    [name="card_title"] { margin-bottom: .85rem !important; }
+    [name="card_left"] .btn { border-radius: .55rem; }
+}

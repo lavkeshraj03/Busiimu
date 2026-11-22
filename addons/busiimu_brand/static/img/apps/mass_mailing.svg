@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+    <defs>
+        <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#1b3e59"/><stop offset="1" stop-color="#071a31"/>
+        </linearGradient>
+        <radialGradient id="halo" cx="60%" cy="63%" r="62%">
+            <stop stop-color="#ffb88a" stop-opacity=".28"/><stop offset="1" stop-color="#ffb88a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="main" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#fff0d4"/><stop offset=".45" stop-color="#ffb88a"/><stop offset="1" stop-color="#db6863"/>
+        </linearGradient>
+        <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#db6863"/><stop offset="1" stop-color="#183d57"/>
+        </linearGradient>
+        <linearGradient id="accent" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#ffe9a9"/><stop offset="1" stop-color="#ed9a37"/>
+        </linearGradient>
+        <linearGradient id="warm" x1="0" x2="1" y1="0" y2="1">
+            <stop stop-color="#ffe8b2"/><stop offset="1" stop-color="#ff9b51"/>
+        </linearGradient>
+        <filter id="depth" x="-30%" y="-25%" width="160%" height="175%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#061729" flood-opacity=".65"/>
+        </filter>
+    </defs>
+    <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#tile)" stroke="#886050" stroke-width="2"/>
+    <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#halo)"/>
+    <path d="M10 31c0-12 9-21 21-21h29" fill="none" stroke="#e0fff3" opacity=".16" stroke-width="1.5" stroke-linecap="round"/>
+    <g filter="url(#depth)">
+        <rect x="21" y="30" width="54" height="36" rx="8" fill="url(#main)"/>
+        <path d="M22 32l26 21 26-21Z" fill="url(#accent)"/>
+        <path d="M26 60l15-12m14 0 15 12" fill="none" stroke="url(#shade)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M0 -7Q1 -1 7 0Q1 1 0 7Q-1 1 -7 0Q-1 -1 0 -7Z" transform="translate(73 25)" fill="url(#warm)"/>
+    </g>
+</svg>

@@ -19,6 +19,10 @@ if [ ! -f .env.erp ]; then
     )
 fi
 
+if ! grep -q '^BUSIIMU_META_KEY=' .env.erp; then
+    (umask 077; printf '\nBUSIIMU_META_KEY=%s\n' "$(openssl rand -hex 32)" >> .env.erp)
+fi
+
 docker compose --env-file .env.erp -f compose.yaml up -d --build --wait --wait-timeout 900
 address=$(docker compose --env-file .env.erp -f compose.yaml port erp 8069)
 printf 'Busiimu ERP is ready at http://%s/busiimu\n' "$address"

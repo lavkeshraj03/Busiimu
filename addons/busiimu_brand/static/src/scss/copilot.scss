@@ -1,0 +1,200 @@
+.o_web_client > .o_action_manager:has(> .busiimu-nila) {
+    min-height: 0;
+}
+
+.o_web_client .o_action_manager > .busiimu-nila {
+    position: relative;
+    display: flex;
+    isolation: isolate;
+    overflow: hidden;
+    background: #edf2f7;
+    color: #081e3a;
+}
+
+.busiimu-nila-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scrollbar-color: #8ba3b4 transparent;
+    scrollbar-gutter: stable;
+
+    &:focus-visible { outline: 2px solid #08745a; outline-offset: -2px; }
+}
+
+.busiimu-nila-inner {
+    max-width: 68rem;
+    margin-inline: auto;
+    padding: clamp(.85rem, 3vw, 2.4rem);
+    padding-bottom: calc(clamp(1rem, 3vw, 2.4rem) + env(safe-area-inset-bottom));
+}
+
+.busiimu-nila-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 9.5rem;
+    margin-bottom: 1rem;
+    padding: clamp(1rem, 4vw, 2.4rem);
+    overflow: hidden;
+    border-radius: 1.15rem;
+    color: #fff;
+    background: radial-gradient(ellipse at 86% 38%, #194f50, transparent 62%), #081e3a;
+
+    h1 { margin: 0 0 .4rem; color: #fff; font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 760; }
+    p { max-width: 28rem; margin: 0; color: #deedea; font-size: clamp(.95rem, 2vw, 1.25rem); }
+}
+
+.busiimu-nila-hero-mark {
+    flex: none;
+    width: clamp(3.35rem, 13vw, 6.25rem);
+    height: auto;
+    margin-inline-end: clamp(0rem, 4vw, 2rem);
+    filter: drop-shadow(0 .55rem 1.25rem #06162a88);
+}
+
+.busiimu-nila-panel {
+    margin-bottom: 1rem;
+    padding: clamp(.9rem, 2.3vw, 1.4rem);
+    border: 1px solid #dbe5ee;
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 3px 15px #081e3a0c;
+
+    h2, label { color: #081e3a; font-weight: 710; }
+    h2 { font-size: 1.22rem; }
+    .btn { border-radius: .5rem; }
+}
+
+.busiimu-nila-command label { display: block; margin-bottom: .45rem; }
+.busiimu-nila-command textarea { border-radius: .7rem; color: #081e3a; resize: vertical; }
+.busiimu-nila-command-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; margin-top: .75rem; }
+.busiimu-nila-command-actions .fa-microphone { margin-inline-end: .32rem; }
+.busiimu-nila-note { margin: .65rem 0 0; color: #4d5f76; }
+.busiimu-nila-examples { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem; }
+
+.busiimu-nila-examples button {
+    padding: .38rem .65rem;
+    border: 1px solid #cce2d9;
+    border-radius: 1rem;
+    color: #145843;
+    background: #edf7f2;
+    text-align: start;
+
+    &:hover { background: #dff2e9; }
+}
+
+.busiimu-nila-reports {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: .7rem;
+    margin-top: .9rem;
+
+    article { min-width: 0; padding: .85rem; border: 1px solid #dbe5ee; border-radius: .65rem; background: #f5f8fb; }
+    h3 { color: #355069; font-size: 1rem; }
+    strong { color: #075643; font-size: 1.85rem; }
+    ul { list-style: none; margin: .55rem 0 0; padding: 0; }
+    button { padding: .26rem 0; border: 0; color: #075643; background: transparent; overflow-wrap: anywhere; text-align: start; }
+    button:hover { text-decoration: underline; }
+}
+
+.busiimu-nila-review { display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; }
+.busiimu-nila-review dd { margin: 0; overflow-wrap: anywhere; }
+
+.busiimu-nila-intro { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .busiimu-nila-intro {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        overflow: hidden;
+        color: #f0fbf7;
+        background: radial-gradient(ellipse at center, #173f48 0, #081e3a 58%, #06162b 100%);
+        animation: busiimu-nila-intro-out 1.2s ease-in-out both;
+    }
+
+    .busiimu-nila:focus-within .busiimu-nila-intro {
+        opacity: 0 !important;
+        visibility: hidden !important;
+    }
+
+    .busiimu-nila-intro-lockup {
+        display: grid;
+        justify-items: center;
+        gap: 1.3rem;
+    }
+
+    .busiimu-nila-intro-emblem {
+        position: relative;
+        width: clamp(5.4rem, 20vw, 8rem);
+
+        img {
+            position: relative;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 1.65rem #6fe0b34d);
+            animation: busiimu-nila-logo-in .58s cubic-bezier(.19, 1, .22, 1) both;
+        }
+    }
+
+    .busiimu-nila-intro-orbit {
+        position: absolute;
+        inset: -.8rem;
+        border: 1px solid #78dbb561;
+        border-radius: 35%;
+        box-shadow: 0 0 0 .75rem #78dbb515;
+        animation: busiimu-nila-orbit-in .94s cubic-bezier(.12, .76, .28, 1) both;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: .4rem .65rem auto auto;
+            width: .45rem;
+            height: .45rem;
+            border-radius: 50%;
+            background: #ffbf75;
+            box-shadow: 0 0 .8rem #ffa856b3;
+        }
+    }
+
+    .busiimu-nila-intro-name {
+        display: flex;
+        align-items: baseline;
+        gap: .45rem;
+        font-size: clamp(2.8rem, 8vw, 4rem);
+        font-weight: 760;
+        line-height: 1;
+        letter-spacing: -.06em;
+        animation: busiimu-nila-logo-in .44s .16s ease-out both;
+
+        span {
+            color: #a2e9cc;
+            font-size: .33em;
+            letter-spacing: .1em;
+        }
+    }
+
+    @keyframes busiimu-nila-logo-in {
+        from { opacity: 0; transform: translateY(.6rem) scale(.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes busiimu-nila-orbit-in {
+        from { opacity: 0; transform: rotate(-40deg) scale(.7); }
+        45% { opacity: 1; }
+        to { opacity: .7; transform: rotate(14deg) scale(1); }
+    }
+
+    @keyframes busiimu-nila-intro-out {
+        0%, 66% { opacity: 1; visibility: visible; }
+        99% { opacity: 0; visibility: visible; }
+        to { opacity: 0; visibility: hidden; }
+    }
+}

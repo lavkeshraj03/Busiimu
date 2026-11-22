@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.EmptyView">
+        <div class="busiimu-empty-view" role="status">
+            <span class="busiimu-empty-icon" aria-hidden="true"><i class="fa fa-inbox"/></span>
+            <div>
+                <strong>No records to display</strong>
+                <p>Try adjusting your filters. If available, use New to add a record.</p>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="busiimu_brand.SettingsPage">
+        <div class="o_setting_container busiimu-settings">
+            <nav class="busiimu-settings-navigation" t-ref="settings_tab"
+                 t-if="!state.search.value.length" aria-label="Settings categories">
+                <a t-foreach="props.modules" t-as="module" t-key="module.key"
+                        t-if="!module.isVisible" t-att-href="'#' + module.key"
+                        t-att-data-key="module.key"
+                        t-att-aria-current="state.selectedTab === module.key ? 'true' : undefined"
+                        t-on-click="() => this.onSettingTabClick(module.key)">
+                    <t t-esc="module.string"/>
+                </a>
+            </nav>
+            <ActionSwiper onRightSwipe="hasRightSwipe() ? { action: onRightSwipe.bind(this) } : undefined"
+                          onLeftSwipe="hasLeftSwipe() ? { action: onLeftSwipe.bind(this) } : undefined"
+                          animationOnMove="false" animationType="'forwards'" swipeDistanceRatio="6">
+                <div class="settings busiimu-settings-body" t-ref="settings">
+                    <div class="busiimu-empty-view busiimu-settings-empty" role="status"
+                         t-if="state.search.value.trim()">
+                        <span class="busiimu-empty-icon" aria-hidden="true"><i class="fa fa-search"/></span>
+                        <div><strong>No settings found</strong><p>Try a different search term.</p></div>
+                    </div>
+                    <t t-slot="default" selectedTab="state.selectedTab"/>
+                </div>
+            </ActionSwiper>
+        </div>
+    </t>
+
+    <t t-name="busiimu_brand.SettingsSection">
+        <section class="busiimu-settings-section">
+            <h2 t-if="props.title" t-ref="settingsContainerTitle">
+                <HighlightText originalText="props.title"/>
+            </h2>
+            <p t-if="props.tip" class="busiimu-setting-tip" t-ref="settingsContainerTip">
+                <HighlightText originalText="props.tip"/>
+            </p>
+            <div class="o_settings_container busiimu-settings-grid" t-att-class="props.class" t-ref="settingsContainer">
+                <t t-slot="default"/>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="busiimu_brand.ProfileMenu">
+        <div class="o_user_menu busiimu-profile d-none d-md-flex">
+            <DropdownGroup group="'web-navbar-group'">
+                <Dropdown menuClass="'busiimu-header-menu busiimu-account-menu'">
+                    <button class="busiimu-profile-trigger" aria-label="Account menu">
+                        <img t-att-src="source" alt="" width="32" height="32"/>
+                        <span t-esc="userName"/>
+                        <i class="fa fa-angle-down" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <div class="busiimu-account-identity">
+                            <img t-att-src="source" alt="" width="40" height="40"/>
+                            <div><strong t-esc="userName"/><small>Busiimu account</small></div>
+                        </div>
+                        <t t-foreach="getElements()" t-as="element" t-key="element_index">
+                            <t t-if="!element.hide">
+                                <t t-if="element.type === 'component'" t-component="element.contentComponent"/>
+                                <DropdownItem t-if="element.type === 'item' or element.type === 'switch'"
+                                              attrs="{href: element.href, 'data-menu': element.id}"
+                                              onSelected="element.callback">
+                                    <div class="busiimu-menu-item-content">
+                                        <t t-out="element.description"/>
+                                        <CheckBox t-if="element.type === 'switch'" value="element.isChecked"
+                                                  className="'form-switch'" onChange="element.callback"/>
+                                    </div>
+                                </DropdownItem>
+                                <div t-if="element.type === 'separator'" role="separator" class="dropdown-divider"/>
+                            </t>
+                        </t>
+                    </t>
+                </Dropdown>
+            </DropdownGroup>
+        </div>
+    </t>
+
+    <t t-name="busiimu_brand.SectionDropdown" t-inherit="web.NavBar.SectionsMenu" t-inherit-mode="extension">
+        <xpath expr="//Dropdown[button[@t-att-data-menu-xmlid]]" position="attributes">
+            <attribute name="menuClass">'busiimu-header-menu busiimu-section-menu'</attribute>
+        </xpath>
+        <xpath expr="//Dropdown[button[@t-att-data-menu-xmlid]]/button" position="inside">
+            <i class="fa fa-angle-down busiimu-header-caret" aria-hidden="true"/>
+        </xpath>
+        <xpath expr="//Dropdown[button[@t-att-data-menu-xmlid]]/t[@t-set-slot='content']/t[@t-call]" position="before">
+            <div class="busiimu-menu-title" t-esc="section.name"/>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.OverflowDropdown" t-inherit="web.NavBar.SectionsMenu.MoreDropdown" t-inherit-mode="extension">
+        <xpath expr="//Dropdown" position="attributes">
+            <attribute name="menuClass">'busiimu-header-menu busiimu-section-menu'</attribute>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.CompanyDropdown" t-inherit="web.SwitchCompanyMenu" t-inherit-mode="extension">
+        <xpath expr="//Dropdown" position="attributes">
+            <attribute name="menuClass">'o_switch_company_menu_dropdown busiimu-header-menu'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set-slot='content']/t[@t-call]" position="before">
+            <div class="busiimu-menu-title">Companies</div>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.ActivityDropdown" t-inherit="mail.ActivityMenu" t-inherit-mode="extension">
+        <xpath expr="//Dropdown" position="attributes">
+            <attribute name="menuClass">discussSystray.menuClass + ' busiimu-header-menu'</attribute>
+        </xpath>
+        <xpath expr="//div[contains(@class, 'o-mail-ActivityMenu-empty')]" position="before">
+            <div class="busiimu-menu-title">Activities</div>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.MessagesDropdown" t-inherit="mail.MessagingMenu.content" t-inherit-mode="extension">
+        <xpath expr="//t[@name='before-content']" position="before">
+            <div class="busiimu-menu-title" t-if="!env.inDiscussApp">Messages</div>
+        </xpath>
+    </t>
+</templates>

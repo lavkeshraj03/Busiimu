@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="base.menu_theme_store" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="base.theme_store" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="base.menu_third_party" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="app_catalog_details" model="ir.ui.view">
+        <field name="name">Busiimu app details</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes">
+                <attribute name="class" add="busiimu-app-details" separator=" "/>
+            </xpath>
+            <xpath expr="//sheet/field[@name='icon_image']" position="replace">
+                <field name="busiimu_icon_url" widget="image_url" class="oe_avatar busiimu-app-details-icon"
+                       options="{'size': [64, 64]}" alt=""/>
+            </xpath>
+            <xpath expr="//sheet/field[@name='description_html']" position="replace">
+                <group class="busiimu-app-details-meta">
+                    <field name="category_id" options="{'no_open': True}"/>
+                    <field name="license" invisible="license in ('OEEL-1', 'OPL-1')"/>
+                    <field name="installed_version" invisible="not installed_version"/>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='information']//field[@name='license']" position="attributes">
+                <attribute name="invisible">license in ('OEEL-1', 'OPL-1')</attribute>
+            </xpath>
+            <xpath expr="//sheet//h4[.//field[@name='author']]" position="replace"/>
+            <xpath expr="//sheet//a[contains(@href, 'utm_medium=module')]" position="replace">
+                <span class="busiimu-catalog-status"
+                      invisible="not to_buy or state not in ('uninstalled', 'uninstallable')">License required</span>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="app_catalog_list" model="ir.ui.view">
+        <field name="name">Busiimu app catalog list</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='author']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+            <xpath expr="//list/field[@name='website']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="app_catalog_kanban" model="ir.ui.view">
+        <field name="name">Busiimu app catalog</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_view_kanban"/>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="class" add="busiimu-catalog" separator=" "/>
+            </xpath>
+            <xpath expr="//kanban/templates" position="before">
+                <field name="busiimu_icon_url"/>
+            </xpath>
+            <xpath expr="//t[@t-name='menu']/a[@t-att-href]" position="replace"/>
+            <xpath expr="//t[@t-name='card']" position="attributes">
+                <attribute name="class">busiimu-catalog-card</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/aside" position="replace">
+                <div class="busiimu-catalog-card-header">
+                    <img class="busiimu-catalog-icon" t-att-src="record.busiimu_icon_url.raw_value"
+                         width="56" height="56" alt=""/>
+                    <span t-if="record.state.raw_value === 'installed'" class="busiimu-catalog-status is-installed">
+                        <i class="fa fa-check" aria-hidden="true"/> Installed
+                    </span>
+                    <span t-elif="record.state.raw_value === 'to install'" class="busiimu-catalog-status">Installing</span>
+                    <span t-elif="record.state.raw_value === 'to remove'" class="busiimu-catalog-status">Removing</span>
+                    <span t-elif="record.state.raw_value === 'to upgrade'" class="busiimu-catalog-status">Updating</span>
+                    <span t-elif="record.to_buy.raw_value" class="busiimu-catalog-status">License required</span>
+                    <span t-elif="record.state.raw_value !== 'uninstalled'" class="busiimu-catalog-status">Unavailable</span>
+                </div>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/main" position="attributes">
+                <attribute name="class">busiimu-catalog-content</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/main/field[@name='shortdesc']" position="replace">
+                <h2>
+                    <t t-if="record.name.raw_value === 'account'">Accounting &amp; Invoicing</t>
+                    <t t-elif="record.name.raw_value === 'accountant'">Advanced Accounting</t>
+                    <field t-else="" name="shortdesc"/>
+                </h2>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/main/p" position="attributes">
+                <attribute name="class">busiimu-catalog-summary</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']//footer" position="attributes">
+                <attribute name="class">busiimu-catalog-actions</attribute>
+            </xpath>
+            <xpath expr="//t[@t-name='card']//footer/a[@t-att-href or @href]" position="replace"/>
+            <xpath expr="//t[@t-name='card']//footer/button[@t-if='installed' or @disabled]" position="replace"/>
+            <xpath expr="//t[@t-name='card']//footer/a[@id='module_info']" position="replace">
+                <a type="open" id="module_info" class="btn btn-link" role="button">Details <i class="fa fa-angle-right" aria-hidden="true"/></a>
+            </xpath>
+        </field>
+    </record>
+</odoo>

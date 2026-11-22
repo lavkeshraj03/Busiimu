@@ -1,0 +1,260 @@
+.o_web_client {
+    .busiimu-empty-view {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        max-width: 45rem;
+        margin: var(--busiimu-gutter);
+        padding: 1rem 1.15rem;
+        color: var(--busiimu-navy);
+        background: var(--busiimu-panel);
+        border: 1px solid var(--busiimu-line);
+        border-inline-start: 3px solid var(--busiimu-green);
+        border-radius: .75rem;
+
+        strong { display: block; font-size: 1.08rem; }
+        p { margin: .22rem 0 0; color: #4d5f76; }
+    }
+
+    .busiimu-empty-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 2.6rem;
+        height: 2.6rem;
+        border-radius: .7rem;
+        color: #075643;
+        background: #dff4eb;
+        font-size: 1.1rem;
+    }
+
+    .o_list_renderer > .busiimu-empty-view { margin-inline: 0; }
+
+    .o_main_navbar .busiimu-profile-trigger {
+        display: flex;
+        gap: .55rem;
+        align-items: center;
+        max-width: 12rem;
+        height: 2.75rem;
+        line-height: 1.2;
+        margin-inline: .25rem;
+        padding: .25rem .7rem .25rem .33rem;
+        background: #193553;
+        border: 1px solid #45617b;
+        border-radius: 1.65rem;
+        color: #fff;
+        font-weight: 650;
+
+        img { flex: none; border: 1px solid #91ccb7; border-radius: 50%; object-fit: cover; }
+        span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .fa { color: #ffb361; }
+    }
+
+    .o_main_navbar .busiimu-header-caret { margin-inline-start: .4rem; color: #ffb361; }
+
+    .o_main_navbar .o_mobile_menu_toggle {
+        display: grid;
+        place-items: center;
+        padding-inline: .45rem;
+
+        img {
+            width: 1.9rem;
+            height: 1.9rem;
+            border: 2px solid #91ccb7;
+            border-radius: 50% !important;
+        }
+    }
+
+    .o_base_settings_view .o_form_renderer .o_setting_container.busiimu-settings {
+        display: flex;
+        flex-flow: column nowrap;
+        overflow: hidden;
+        background: var(--busiimu-canvas);
+
+        .busiimu-settings-navigation {
+            display: flex;
+            flex: 0 0 auto;
+            gap: .4rem;
+            overflow-x: auto;
+            padding: .7rem var(--busiimu-gutter);
+            border-bottom: 1px solid var(--busiimu-line);
+            background: #fff;
+
+            a {
+                flex: none;
+                padding: .5rem .8rem;
+                border: 1px solid transparent;
+                border-radius: .55rem;
+                color: #344c65;
+                font-weight: 640;
+                white-space: nowrap;
+                text-decoration: none;
+
+                &:hover { background: #eef3f7; }
+                &:focus-visible { outline: 2px solid #08745a; }
+                &[aria-current="true"] {
+                    border-color: #b7dfd1;
+                    color: #075643;
+                    background: #dff4eb;
+                }
+            }
+        }
+
+        > :not(.busiimu-settings-navigation) { flex: 1 1 auto; min-height: 0; }
+
+        .busiimu-settings-body {
+            height: 100%;
+            padding: var(--busiimu-gutter);
+            background: var(--busiimu-canvas);
+
+            .app_settings_block { max-width: 79rem; margin-inline: auto; }
+            .busiimu-settings-section {
+                padding: 1.2rem;
+                margin-block-end: 1rem;
+                border: 1px solid var(--busiimu-line);
+                border-radius: .95rem;
+                background: #fff;
+                box-shadow: 0 3px 10px #081e3a0a;
+
+                h2 {
+                    padding: 0 0 .7rem;
+                    color: var(--busiimu-navy);
+                    background: transparent;
+                    border-bottom: 1px solid var(--busiimu-line);
+                    border-radius: 0;
+                    font-size: 1.24rem;
+                    font-weight: 760;
+                }
+
+                &:has(> .busiimu-settings-grid.d-none) { display: none; }
+            }
+
+            .busiimu-setting-tip { margin: .65rem 0 0; color: #4d5f76; }
+            .busiimu-settings-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+                gap: .85rem;
+                width: auto;
+                max-width: none;
+                padding: .9rem 0 0;
+                margin: 0;
+            }
+
+            .busiimu-settings-grid > .o_setting_box {
+                width: auto;
+                min-width: 0;
+                max-width: none;
+                margin: 0 !important;
+                padding: .9rem;
+                background: #f7f9fc;
+                border: 1px solid #e4ebf2;
+                border-radius: .65rem;
+            }
+
+            .busiimu-settings-grid > .o_setting_box.col-lg-12 { grid-column: 1 / -1; }
+            .busiimu-settings-grid > :has(> .busiimu-about) { grid-column: 1 / -1; }
+            .busiimu-about {
+                display: flex;
+                align-items: flex-start;
+                gap: .8rem;
+                padding: .65rem 0 .25rem;
+
+                img { flex: none; border-radius: .65rem; }
+                h3 { padding: 0; font-size: 1.1rem; font-weight: 700; }
+            }
+            .o_setting_right_pane { border-inline-start-color: #c7d7e7; }
+        }
+
+        .busiimu-settings-empty { margin: 0 auto; }
+        .busiimu-settings-body:has(.busiimu-settings-grid:not(.d-none) .o_setting_box:not(.d-none))
+        > .busiimu-settings-empty { display: none; }
+
+        .busiimu-settings-body > .app_settings_block:not(
+            :has(.busiimu-settings-grid:not(.d-none) .o_setting_box:not(.d-none))
+        ) > .settingSearchHeader { display: none; }
+    }
+
+    .o-mail-DiscussContent-header { background: #f2f7fb; }
+    .o-mail-DiscussSidebar-item { border-radius: .65rem; }
+}
+
+.busiimu-header-menu.dropdown-menu,
+.o-dropdown--menu:has(.o-mail-MessagingMenu) {
+    padding: .45rem;
+    border: 1px solid #dce4ee;
+    border-radius: .85rem;
+    background: #fff;
+    color: #081e3a;
+    box-shadow: 0 .75rem 2.1rem #081e3a26;
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        min-height: 2.4rem;
+        border-radius: .45rem;
+        padding-block: .35rem;
+        color: #19334c;
+
+        &:hover, &:focus-visible, &.focus { background: #e8f4ef; color: #075643; }
+    }
+
+    .dropdown-header {
+        margin-block: .35rem .15rem;
+        color: #466079;
+        font-size: .8rem;
+        letter-spacing: .025em;
+    }
+
+    .busiimu-menu-title {
+        margin-bottom: .3rem;
+        padding: .55rem .75rem;
+        background: #eef3f7;
+        border-radius: .5rem;
+        color: #081e3a;
+        font-weight: 750;
+    }
+}
+
+.busiimu-section-menu { min-width: 14rem; }
+
+.busiimu-account-menu {
+    min-width: 15rem;
+
+    .busiimu-account-identity {
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: .7rem;
+        margin-bottom: .35rem;
+        border-radius: .6rem;
+        color: #fff;
+        background: #102c4a;
+
+        img { border: 1px solid #91ccb7; border-radius: 50%; object-fit: cover; }
+        small { display: block; color: #d8e7f5; }
+    }
+
+    .busiimu-menu-item-content { display: flex; width: 100%; justify-content: space-between; gap: .7rem; }
+    [data-menu="logout"] { color: #9d331d; }
+}
+
+.o_burger_menu {
+    .o_sidebar_topbar { background: #102c4a; color: #fff; }
+    .o_burger_menu_avatar { border-radius: 50% !important; }
+    .o_burger_menu_content { background: #edf2f7; }
+    .o_user_menu_mobile > a {
+        margin: .4rem 0;
+        padding: .65rem .9rem !important;
+        border: 1px solid #dce4ee;
+        border-radius: .55rem;
+        background: #fff;
+        text-decoration: none;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_web_client .o_base_settings_view .o_form_renderer .o_setting_container.busiimu-settings {
+        .busiimu-settings-body .busiimu-settings-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+}

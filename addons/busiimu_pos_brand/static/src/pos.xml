@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_pos_brand.Navbar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('navbar-menu')]" position="before">
+            <div class="busiimu-pos-brand d-none d-md-flex">
+                <img src="/busiimu_brand/static/img/wordmark.png" width="94" height="21" alt="Busiimu"/>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-centerheader')]" position="replace"/>
+    </t>
+    <t t-name="busiimu_pos_brand.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension">
+        <xpath expr="//OrderSummary" position="before">
+            <h2 class="busiimu-pos-pane-title">Current order</h2>
+        </xpath>
+        <xpath expr="//CategorySelector" position="before">
+            <h2 class="busiimu-pos-pane-title">Products</h2>
+        </xpath>
+    </t>
+    <t t-name="busiimu_pos_brand.AmountDue" t-inherit="point_of_sale.PaymentScreenDue" t-inherit-mode="extension">
+        <xpath expr="//section/div" position="before">
+            <h2 class="busiimu-pos-due-label">Amount due</h2>
+        </xpath>
+    </t>
+    <t t-name="busiimu_pos_brand.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('footer-powered-by')]/span" position="replace">
+            <span>Powered by Busiimu</span>
+        </xpath>
+    </t>
+    <t t-name="busiimu_pos_brand.LoginScreen" t-inherit="point_of_sale.LoginScreen" t-inherit-mode="extension">
+        <xpath expr="//img[@t-attf-src]" position="replace">
+            <img t-att-src="pos.company.uses_default_logo ? '/busiimu_brand/static/img/wordmark.png' : '/web/image/res.company/' + pos.company.id + '/logo'"
+                 alt="Register logo"/>
+        </xpath>
+    </t>
+    <t t-name="busiimu_pos_brand.SharedLogo" t-inherit="point_of_sale.OdooLogo" t-inherit-mode="extension">
+        <xpath expr="//svg" position="replace">
+            <img class="img-fluid" src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu"/>
+        </xpath>
+    </t>
+</templates>
