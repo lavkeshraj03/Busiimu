@@ -99,20 +99,16 @@
     &:focus-visible { outline: 2px solid #08745a; outline-offset: 2px; }
 }
 
+.busiimu-rail-mark { width: 1.9rem; height: 1.9rem; }
+
 .busiimu-launcher-icon {
-    display: grid;
-    place-items: center;
+    display: block;
     width: clamp(3.9rem, 8vw, 5.4rem);
     aspect-ratio: 1;
-    color: var(--app-ink, #235b79);
-    background: linear-gradient(145deg, #fff 48%, var(--app-wash, #e6f1f9));
+    object-fit: contain;
     border: 1px solid #fff;
     border-radius: 1.28rem;
     box-shadow: 0 .55rem 1.45rem #19334c12;
-    font-size: clamp(1.55rem, 3vw, 2.35rem);
-
-    &.is-green { --app-ink: #08664f; --app-wash: #dceee7; }
-    &.is-gold { --app-ink: #9a4c09; --app-wash: #fae9d4; }
 }
 
 @media (min-width: 1050px) {

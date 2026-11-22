@@ -29,9 +29,6 @@
     padding-bottom: calc(clamp(1rem, 3vw, 2.4rem) + env(safe-area-inset-bottom));
 }
 
-.busiimu-nila-rail-mark { width: 1.65rem; height: 1.65rem; }
-.busiimu-nila-launcher-mark { object-fit: contain; }
-
 .busiimu-nila-hero {
     position: relative;
     isolation: isolate;

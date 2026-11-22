@@ -1,4 +1,5 @@
 from . import analyst
+from . import app_icons
 from . import branding
 from . import dashboard
 from . import workspace_assets

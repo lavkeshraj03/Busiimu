@@ -22,8 +22,7 @@
                     <button type="button" t-att-title="app.name" t-att-aria-label="app.name"
                             t-att-aria-current="props.active === app.id ? 'true' : undefined"
                             t-on-click="() => props.open(app)">
-                        <img t-if="isNila(app)" class="busiimu-nila-rail-mark" src="/busiimu_brand/static/img/nila-mark.svg" alt=""/>
-                        <i t-else="" t-attf-class="fa fa-#{icon(app)[0]}" aria-hidden="true"/>
+                        <img class="busiimu-rail-mark" t-att-src="app.webIconData || fallbackIcon" alt=""/>
                     </button>
                 </li>
             </ul>
@@ -44,11 +43,7 @@
                 <ul class="busiimu-app-grid">
                     <li t-foreach="visibleApps" t-as="app" t-key="app.id">
                         <button type="button" class="busiimu-app-card" t-on-click="() => props.open(app)">
-                            <img t-if="isNila(app)" class="busiimu-launcher-icon busiimu-nila-launcher-mark"
-                                 src="/busiimu_brand/static/img/nila-mark.svg" alt=""/>
-                            <span t-else="" t-attf-class="busiimu-launcher-icon is-#{icon(app)[1]}" aria-hidden="true">
-                                <i t-attf-class="fa fa-#{icon(app)[0]}"/>
-                            </span>
+                            <img class="busiimu-launcher-icon" t-att-src="app.webIconData || fallbackIcon" alt=""/>
                             <span t-esc="app.name"/>
                         </button>
                     </li>

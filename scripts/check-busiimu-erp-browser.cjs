@@ -184,6 +184,27 @@ async function main() {
           has: page.getByRole("heading", { name: "Sales", exact: true }),
         });
         await salesCard.getByText("Installed", { exact: true }).waitFor();
+        const salesIcon = "/busiimu_brand/static/img/apps/sale_management.svg";
+        assert.equal(await salesCard.locator("img.busiimu-catalog-icon").getAttribute("src"), salesIcon);
+        const catalogApps = await context.request.post(`${origin}/web/dataset/call_kw/ir.module.module/search_read`, {
+          data: {
+            jsonrpc: "2.0",
+            method: "call",
+            params: {
+              model: "ir.module.module", method: "search_read",
+              args: [[["application", "=", true]]], kwargs: { fields: ["name", "busiimu_icon_url"] },
+            },
+          },
+        });
+        const { result: modules } = await catalogApps.json();
+        assert.ok(modules.length >= 54);
+        assert.equal(new Set(modules.map((item) => item.busiimu_icon_url)).size, modules.length);
+        for (const { name, busiimu_icon_url: icon } of modules) {
+          assert.equal(icon, `/busiimu_brand/static/img/apps/${name}.svg`);
+          const asset = await context.request.get(origin + icon);
+          assert.ok(asset.ok(), `Missing app logo for ${name}`);
+          assert.match(asset.headers()["content-type"], /^image\/svg\+xml/);
+        }
         assert.equal(await catalog.getByText("Learn More", { exact: true }).count(), 0);
         await page.locator(".o_menu_sections").getByRole("button", { name: "Apps", exact: true }).click();
         const appsMenu = page.locator(".busiimu-section-menu");
@@ -198,6 +219,7 @@ async function main() {
         await salesCard.getByText("Details", { exact: true }).click();
         const details = page.locator(".busiimu-app-details");
         await details.locator(".busiimu-app-details-meta").waitFor();
+        assert.equal(await details.locator(".busiimu-app-details-icon img").getAttribute("src"), salesIcon);
         assert.doesNotMatch(await details.innerText(), /\bOdoo(?: S\.A\.)?\b/i);
         assert.equal(await details.locator('a[href*="odoo.com"]').count(), 0);
         await page.goto(`${origin}/busiimu/apps`);

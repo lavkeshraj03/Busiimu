@@ -86,14 +86,14 @@
 .busiimu-catalog-card-header { padding-inline-end: 1.2rem; }
 
 .busiimu-catalog-icon {
-    flex: 0 0 2.65rem;
-    height: 2.65rem;
-    display: grid;
-    place-items: center;
-    border-radius: .72rem;
-    background: #e4edf8;
-    color: #123653;
-    font-size: 1.2rem;
+    flex: none;
+    object-fit: contain;
+}
+
+.busiimu-app-details-icon img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
 }
 
 .busiimu-catalog-status {

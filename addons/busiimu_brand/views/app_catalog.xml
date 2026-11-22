@@ -18,6 +18,10 @@
             <xpath expr="//form" position="attributes">
                 <attribute name="class" add="busiimu-app-details" separator=" "/>
             </xpath>
+            <xpath expr="//sheet/field[@name='icon_image']" position="replace">
+                <field name="busiimu_icon_url" widget="image_url" class="oe_avatar busiimu-app-details-icon"
+                       options="{'size': [64, 64]}" alt=""/>
+            </xpath>
             <xpath expr="//sheet/field[@name='description_html']" position="replace">
                 <group class="busiimu-app-details-meta">
                     <field name="category_id" options="{'no_open': True}"/>
@@ -59,26 +63,17 @@
             <xpath expr="//kanban" position="attributes">
                 <attribute name="class" add="busiimu-catalog" separator=" "/>
             </xpath>
+            <xpath expr="//kanban/templates" position="before">
+                <field name="busiimu_icon_url"/>
+            </xpath>
             <xpath expr="//t[@t-name='menu']/a[@t-att-href]" position="replace"/>
             <xpath expr="//t[@t-name='card']" position="attributes">
                 <attribute name="class">busiimu-catalog-card</attribute>
             </xpath>
             <xpath expr="//t[@t-name='card']/aside" position="replace">
                 <div class="busiimu-catalog-card-header">
-                    <t t-set="module_key" t-value="record.name.raw_value"/>
-                    <t t-set="icons" t-value="{
-                        sale_management: 'line-chart', pos_restaurant: 'cutlery',
-                        account: 'file-text-o', crm: 'bullseye', mrp: 'industry',
-                        mrp_workorder: 'industry', website: 'globe', stock: 'cubes',
-                        accountant: 'balance-scale', knowledge: 'book',
-                        purchase: 'shopping-cart', point_of_sale: 'credit-card', project: 'tasks',
-                        website_sale: 'shopping-bag', mass_mailing: 'paper-plane-o',
-                        hr_timesheet: 'clock-o', hr_expense: 'money', web_studio: 'pencil-square-o',
-                        contacts: 'address-book-o', spreadsheet_dashboard: 'bar-chart',
-                    }"/>
-                    <span class="busiimu-catalog-icon" aria-hidden="true">
-                        <i t-attf-class="fa fa-#{icons[module_key] || 'cube'}" aria-hidden="true"/>
-                    </span>
+                    <img class="busiimu-catalog-icon" t-att-src="record.busiimu_icon_url.raw_value"
+                         width="52" height="52" alt=""/>
                     <span t-if="record.state.raw_value === 'installed'" class="busiimu-catalog-status is-installed">
                         <i class="fa fa-check" aria-hidden="true"/> Installed
                     </span>
