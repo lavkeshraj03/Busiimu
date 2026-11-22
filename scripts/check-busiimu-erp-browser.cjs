@@ -178,6 +178,19 @@ async function main() {
       await page.locator(surface).first().waitFor();
       if (app === "Discuss") {
         assert.equal(await page.getByText(/Odoo ?Bot/i).count(), 0);
+        const navbar = page.locator(".o_main_navbar");
+        const navBox = await navbar.boundingBox();
+        const sections = navbar.locator(".o_menu_sections");
+        for (const item of [
+          sections.locator(".o_nav_entry").filter({ hasText: /^Discuss$/ }),
+          sections.getByRole("button", { name: "Configuration", exact: true }),
+        ]) {
+          await item.hover();
+          const box = await item.boundingBox();
+          assert.ok(box.y - navBox.y >= 6 && navBox.y + navBox.height - box.y - box.height >= 6,
+            "Menu highlights should have space above and below");
+          assert.equal(await cssColor(item, "background-color"), "rgb(32, 57, 80)");
+        }
       }
       if (app === "Dashboards") {
         const reports = page.locator(".o_spreadsheet_dashboard_search_panel");

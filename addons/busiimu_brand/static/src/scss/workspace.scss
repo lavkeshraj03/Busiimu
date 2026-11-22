@@ -25,7 +25,12 @@
         box-shadow: inset 0 -1px #ffffff26;
 
         .o_menu_systray { align-items: center; }
-        .o_menu_sections { align-self: stretch; align-items: center; }
+        .o_menu_sections {
+            align-self: stretch;
+            align-items: center;
+
+            .o_nav_entry, .dropdown-toggle { height: 2.55rem; }
+        }
         .o_nav_entry, .dropdown-toggle { border-radius: .5rem; }
 
         .o_menu_brand {
