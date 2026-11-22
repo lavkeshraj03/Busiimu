@@ -12,7 +12,12 @@ UserMenu.template = "busiimu_brand.ProfileMenu";
 
 patch(View.prototype, {
     async loadView(props) {
-        await super.loadView({ ...props, useSampleModel: false });
+        const financeClass = props.resModel?.startsWith("account.") ? "busiimu-finance-view" : "";
+        await super.loadView({
+            ...props,
+            className: [props.className, financeClass].filter(Boolean).join(" "),
+            useSampleModel: false,
+        });
 
         // Sales and Inventory can supply their own empty-state components.
         const helpers = this.componentProps?.Renderer?.components;

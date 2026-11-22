@@ -1,7 +1,8 @@
 # Busiimu
 
 Busiimu is a business workspace for Contacts, CRM, Sales, Purchase,
-Inventory, and Invoicing. Install additional applications from the Apps menu.
+Inventory, and Accounting. The Apps catalog shows what is installed, what
+can be activated, and which entries require a separate license.
 
 ## Start the ERP
 
@@ -14,6 +15,13 @@ sh scripts/start-busiimu-erp.sh
 Open [Busiimu ERP](http://127.0.0.1:8069/busiimu). Sign in as `admin` using
 `BUSIIMU_ERP_INITIAL_PASSWORD` from the ignored `.env.erp` file created by
 the startup script. [Setup and cutover runbook](docs/development/BUSIIMU_ERP_CUTOVER.md)
+
+## Accounting
+
+Open **Accounting** for the journal overview, customer invoices, vendor
+bills, payments, and journal entries. The initial administrator can use the
+Community accounting features through the existing accounting roles.
+The **Advanced Accounting** catalog entry requires a separate licensed package.
 
 ## Project layout
 

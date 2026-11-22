@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.AccountingHeading" t-inherit="account.DashboardKanbanRenderer" t-inherit-mode="extension">
+        <xpath expr="//t[@t-foreach='getGroupsOrRecords()']" position="before">
+            <header class="busiimu-finance-heading">
+                <div>
+                    <h1>Accounting overview</h1>
+                    <p>Open a journal to work with invoices, bills, payments, or entries.</p>
+                </div>
+            </header>
+        </xpath>
+    </t>
+    <t t-name="busiimu_brand.BillUploadHelp" t-inherit="account.BillGuide" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='showSampleAction']" position="replace"/>
+    </t>
+</templates>

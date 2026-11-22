@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="account.menu_finance" model="ir.ui.menu">
+        <field name="name">Accounting</field>
+    </record>
+    <record id="account.menu_board_journal_1" model="ir.ui.menu">
+        <field name="name">Overview</field>
+    </record>
+    <record id="accounting_journal_cards" model="ir.ui.view">
+        <field name="name">Busiimu Accounting journal cards</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='JournalTop']/span[1]" position="before">
+                <div class="busiimu-journal-category">
+                    <span class="busiimu-journal-glyph" aria-hidden="true">
+                        <i class="fa fa-fw fa-money" t-if="['bank', 'cash', 'credit'].includes(journal_type)" aria-hidden="true"/>
+                        <i class="fa fa-fw fa-file-text-o" t-else="" aria-hidden="true"/>
+                    </span>
+                    <span t-if="journal_type === 'sale'">Receivables</span>
+                    <span t-elif="journal_type === 'purchase'">Payables</span>
+                    <span t-elif="['bank', 'cash', 'credit'].includes(journal_type)">Bank &amp; cash</span>
+                    <span t-else="">General ledger</span>
+                </div>
+            </xpath>
+            <xpath expr="//t[@name='empty_journal_helper']" position="replace"/>
+        </field>
+    </record>
+    <record id="accounting_entry_form" model="ir.ui.view">
+        <field name="name">Busiimu Accounting transaction form</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="busiimu-finance-document" invisible="state != 'draft'">
+                    <i class="fa fa-pencil-square-o" aria-hidden="true"/>
+                    <span>Draft transaction. Review the details before posting.</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <function model="ir.config_parameter" name="_apply_busiimu_accounting_access"/>
+</odoo>

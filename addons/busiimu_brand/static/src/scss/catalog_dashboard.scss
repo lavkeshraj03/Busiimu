@@ -53,6 +53,13 @@
     p { margin: 0 0 .75rem; color: #4d5f76; }
 }
 
+.busiimu-catalog-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+}
+
 .busiimu-catalog-card-header,
 .busiimu-catalog-actions {
     display: flex;
@@ -91,7 +98,7 @@
     border-top: 1px solid #e4ebf2;
 
     .btn { border-radius: .45rem; font-weight: 670; }
-    .btn-link { display: inline-flex; align-items: center; gap: .35rem; padding-inline-start: 0; }
+    .btn-link { order: -1; display: inline-flex; align-items: center; gap: .35rem; padding-inline-start: 0; }
 }
 
 .o_web_client .o_spreadsheet_dashboard_action .busiimu-dashboard-layout {

@@ -1,12 +1,12 @@
 {
     "name": "Busiimu Workspace",
     "summary": "Busiimu sign-in, navigation and workspace design",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.6.0",
     "category": "Hidden",
     "author": "Busiimu",
-    "depends": ["base_setup", "mail_bot", "portal", "spreadsheet_dashboard", "web"],
+    "depends": ["account", "base_setup", "mail_bot", "portal", "spreadsheet_dashboard", "web"],
     "license": "LGPL-3",
-    "data": ["views/branding.xml", "views/surfaces.xml", "views/app_catalog.xml"],
+    "data": ["views/branding.xml", "views/surfaces.xml", "views/app_catalog.xml", "views/accounting.xml"],
     "assets": {
         "web._assets_primary_variables": [
             ("prepend", "busiimu_brand/static/src/scss/palette.scss"),
@@ -31,6 +31,8 @@
             "busiimu_brand/static/src/xml/workspace_surfaces.xml",
             "busiimu_brand/static/src/scss/workspace_surfaces.scss",
             "busiimu_brand/static/src/scss/catalog_dashboard.scss",
+            "busiimu_brand/static/src/scss/accounting.scss",
+            "busiimu_brand/static/src/xml/accounting.xml",
         ],
     },
 }

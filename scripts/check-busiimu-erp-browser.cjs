@@ -133,13 +133,25 @@ async function main() {
 
     const contactSheet = page.locator(".o_form_sheet");
     assert.ok(Number.parseFloat(await cssColor(contactSheet, "border-top-left-radius")) >= 12);
-    for (const app of ["CRM", "Purchase", "Inventory", "Invoicing"]) {
+    for (const app of ["CRM", "Purchase", "Inventory", "Accounting"]) {
       const icon = rail.getByRole("button", { name: app, exact: true });
       await icon.click();
       await page.locator(".o_menu_brand").filter({ hasText: new RegExp(`^${app}$`) }).waitFor();
       assert.equal(await icon.getAttribute("aria-current"), "true");
       await page.locator(".o_control_panel").waitFor();
     }
+
+    await page.getByRole("heading", { name: "Accounting overview", exact: true }).waitFor();
+    await page.locator(".busiimu-journal-category").first().waitFor();
+    for (const path of ["customer-invoices", "vendor-bills", "customer-payments", "entries"]) {
+      await page.goto(`${origin}/busiimu/${path}`);
+      await page.locator(".busiimu-finance-view.o_list_view").waitFor();
+    }
+    await page.goto(`${origin}/busiimu/customer-invoices`);
+    await page.getByRole("button", { name: "New", exact: true }).click();
+    await page.locator(".busiimu-finance-document").waitFor();
+    await page.goto(`${origin}/busiimu/accounting`);
+    await page.getByRole("heading", { name: "Accounting overview", exact: true }).waitFor();
 
     for (const [app, surface] of [
       ["Calendar", ".o_calendar_container"],

@@ -1,0 +1,126 @@
+.o_web_client .busiimu-finance-view {
+    .o_control_panel {
+        box-shadow: inset 0 3px #08745a;
+    }
+
+    .o_control_panel .breadcrumb,
+    .o_control_panel .o_breadcrumb {
+        font-weight: 740;
+        color: #081e3a;
+    }
+
+    .o_list_renderer .o_list_table {
+        background: #fff;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        thead th { background: #e2efea; }
+        td[data-name="amount_total"],
+        td[data-name="amount_residual"],
+        td[data-name="balance"],
+        td[data-name="debit"],
+        td[data-name="credit"] {
+            font-variant-numeric: tabular-nums;
+            font-weight: 640;
+        }
+    }
+
+    .o_form_sheet .oe_title {
+        margin-block-end: 1rem;
+        padding-block-end: .7rem;
+        border-bottom: 1px solid #dce4ee;
+    }
+
+    .busiimu-finance-document {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin-block: .85rem .2rem;
+        padding: .65rem .85rem;
+        border-radius: .55rem;
+        color: #75410c;
+        background: #fff2dd;
+    }
+}
+
+.o_web_client .busiimu-finance-view.o_account_kanban {
+    .o_kanban_renderer.o_kanban_ungrouped {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+        align-content: start;
+        gap: 1rem;
+        padding: var(--busiimu-gutter);
+
+        > .o_kanban_ghost { display: none; }
+        > .o_kanban_record {
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            padding: 1rem;
+            border: 1px solid #dce4ee;
+            border-radius: .85rem;
+            background: #fff;
+
+            &::after { border-inline-color: #aed9c8; }
+        }
+    }
+
+    .bill_guide_container {
+        min-width: 0;
+        width: 100%;
+        gap: .5rem;
+        flex-wrap: wrap;
+        margin-top: .5rem;
+        padding: .4rem .65rem;
+        border-radius: .55rem;
+        background: #f4f8fb;
+
+        .bill_guide_left, .bill_guide_right {
+            width: auto;
+            flex: 1 1 7rem;
+            padding-block: .25rem !important;
+        }
+
+        .separator_wrapper, img { display: none !important; }
+    }
+
+    .busiimu-finance-heading {
+        grid-column: 1 / -1;
+        padding: 1.05rem 1.2rem;
+        border: 1px solid #dce4ee;
+        border-inline-start: 4px solid #08745a;
+        border-radius: .8rem;
+        background: #fff;
+        color: #081e3a;
+
+        h1 { margin: 0 0 .3rem; font-size: 1.55rem; font-weight: 760; }
+        p { margin: 0; color: #4d5f76; }
+    }
+
+    .busiimu-journal-category {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        margin-bottom: .55rem;
+        color: #37556c;
+        font-weight: 680;
+        font-size: .82rem;
+    }
+
+    .busiimu-journal-glyph {
+        display: grid;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: .55rem;
+        background: #e3f3ec;
+        color: #075643;
+        font-size: 1rem;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_web_client .busiimu-finance-view.o_account_kanban .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

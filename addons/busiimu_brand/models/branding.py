@@ -3,7 +3,7 @@ from base64 import b64decode, b64encode
 
 from markupsafe import Markup
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.tools import file_open
 
 
@@ -31,6 +31,17 @@ class ConfigParameter(models.Model):
         if notification_group.name == "Receive notifications in Odoo":
             notification_group.name = "Receive notifications in Busiimu"
 
+
+    @api.model
+    def _apply_busiimu_accounting_access(self):
+        # Provision the initial administrator once. Existing users and role definitions
+        # retain the permissions assigned by administrators.
+        key = "busiimu.accounting_admin_configured"
+        admin = self.env.ref("base.user_admin")
+        if not self.get_param(key) and admin.with_user(admin).has_group("account.group_account_manager"):
+            accountant = self.env.ref("account.group_account_user")
+            admin.write({"group_ids": [Command.link(accountant.id)]})
+            self.set_param(key, "1")
 
     @api.model
     def _brand_discuss_bot(self):
