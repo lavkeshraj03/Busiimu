@@ -1,0 +1,18 @@
+.busiimu-pos-ticket {
+    color: #112e46;
+
+    > div {
+        padding: clamp(1rem, 3vw, 2rem);
+        border: 1px solid #d6e2ec;
+        border-top: 3px solid #08745a;
+        border-radius: .9rem;
+        background: #f7fafc;
+    }
+    .form-control, .btn { border-radius: .55rem; }
+    .btn-primary {
+        --#{$prefix}btn-bg: #08745a;
+        --#{$prefix}btn-border-color: #08745a;
+        --#{$prefix}btn-hover-bg: #075743;
+        --#{$prefix}btn-hover-border-color: #075743;
+    }
+}

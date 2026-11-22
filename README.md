@@ -23,6 +23,12 @@ bills, payments, and journal entries. The initial administrator can use the
 Community accounting features through the existing accounting roles.
 The **Advanced Accounting** catalog entry requires a separate licensed package.
 
+## Point of Sale
+
+Activate **Point of Sale** from Apps to use the Busiimu register, including
+checkout, receipts, and the customer display. The design add-on activates
+automatically alongside Point of Sale.
+
 ## Nila AI
 
 Open **Nila AI** from the app launcher to type or dictate commands for live

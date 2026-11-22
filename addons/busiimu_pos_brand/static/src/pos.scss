@@ -1,0 +1,132 @@
+body.busiimu-pos {
+    --register-canvas: #edf3f7;
+    --register-panel: #fff;
+    --register-subtle: #f4f8fb;
+    --register-ink: #112e46;
+    --register-border: #d6e2ec;
+    --register-action: #08745a;
+    --register-action-hover: #075743;
+    --register-selected: #ddf3eb;
+
+    &.busiimu-pos-dark {
+        --register-canvas: #101e2d;
+        --register-panel: #182b3d;
+        --register-subtle: #20354a;
+        --register-ink: #e6edf4;
+        --register-border: #395369;
+        --register-selected: #164839;
+    }
+    .pos-content, .pos-content .screen { background: var(--register-canvas) !important; }
+    .pos-topheader {
+        min-height: 3.65rem;
+        background: #081e3a !important;
+        color: #edf4fa;
+        border-color: #2e4761 !important;
+
+        .btn-light, .btn-secondary {
+            background: #1a3853;
+            color: #f0f7fd;
+            border-color: #3d576c;
+
+            &:hover, &.active { background: #2a4c66; color: #fff; }
+            &.active { box-shadow: inset 0 -2px #ffa343; }
+        }
+        .navbar-menu { gap: .25rem; }
+        .navbar-separator { background: #456079; }
+    }
+    .busiimu-pos-brand {
+        flex: none;
+        align-items: center;
+        margin-inline-end: .55rem;
+        padding: .5rem .6rem;
+        border-radius: .5rem;
+        background: #fff;
+
+        img { width: 5.85rem; height: auto; }
+    }
+    .btn { border-radius: .55rem; }
+    .btn-primary {
+        --#{$prefix}btn-color: #fff;
+        --#{$prefix}btn-bg: var(--register-action);
+        --#{$prefix}btn-border-color: var(--register-action);
+        --#{$prefix}btn-hover-color: #fff;
+        --#{$prefix}btn-hover-bg: var(--register-action-hover);
+        --#{$prefix}btn-hover-border-color: var(--register-action-hover);
+        --#{$prefix}btn-active-color: #fff;
+        --#{$prefix}btn-active-bg: var(--register-action-hover);
+        --#{$prefix}btn-active-border-color: var(--register-action-hover);
+        --#{$prefix}btn-disabled-bg: var(--register-action);
+        --#{$prefix}btn-disabled-border-color: var(--register-action);
+    }
+    button:focus-visible, a:focus-visible {
+        outline: 2px solid #ff9e35;
+        outline-offset: -2px;
+    }
+    .busiimu-pos-pane-title {
+        margin: 0;
+        padding: .75rem .85rem .6rem;
+        font-size: 1rem;
+        font-weight: 720;
+        color: var(--register-ink);
+    }
+    .product-screen > .leftpane,
+    .ticket-screen .leftpane,
+    .ticket-screen .controls,
+    .payment-screen .left-content {
+        background: var(--register-panel) !important;
+        border-color: var(--register-border) !important;
+    }
+    .product-screen > .rightpane,
+    .payment-screen .main-content,
+    .receipt-screen .pos-receipt-container { background: var(--register-canvas) !important; }
+
+    .product-list {
+        gap: .65rem !important;
+        padding: .6rem .75rem .9rem !important;
+
+        .product {
+            background: var(--register-panel);
+            color: var(--register-ink);
+            border: 1px solid var(--register-border);
+            box-shadow: 0 2px 5px #081e3a12;
+
+            &:hover { border-color: #398d77; }
+        }
+    }
+    .product-screen .orderline.selected { background: var(--register-selected) !important; }
+    .product-screen .pads { border-top: 1px solid var(--register-border); }
+    .payment-screen .left-content { padding: .8rem !important; }
+    .payment-screen .paymentmethod {
+        background: var(--register-panel);
+        color: var(--register-ink);
+        border: 1px solid var(--register-border);
+
+        &:hover, &.active { background: var(--register-selected); }
+    }
+    .paymentlines-container {
+        padding: 1rem;
+        border: 1px solid var(--register-border);
+        border-radius: .9rem;
+        background: var(--register-panel);
+        color: var(--register-ink);
+
+        .total { font-size: clamp(2rem, 6vw, 4.25rem) !important; color: var(--register-ink) !important; }
+    }
+    .busiimu-pos-due-label { margin: 0; text-align: center; font-size: 1rem; font-weight: 650; }
+    .receipt-screen .actions { background: var(--register-panel); }
+    .receipt-screen .pos-receipt {
+        background: #fff;
+        color: #12293b;
+    }
+    .partner-list, .ticket-screen .rightpane { color: var(--register-ink); }
+    .feedback-screen { background: var(--register-canvas) !important; color: var(--register-ink); }
+    .modal-content {
+        border: 1px solid var(--register-border);
+        border-radius: .9rem;
+        box-shadow: 0 12px 44px #081e3a36;
+    }
+    .login-overlay {
+        background: radial-gradient(ellipse at 80% 20%, #18574b, #081e3a 63%);
+        color: #f2f9ff;
+    }
+}

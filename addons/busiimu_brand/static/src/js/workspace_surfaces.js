@@ -12,10 +12,12 @@ UserMenu.template = "busiimu_brand.ProfileMenu";
 
 patch(View.prototype, {
     async loadView(props) {
-        const financeClass = props.resModel?.startsWith("account.") ? "busiimu-finance-view" : "";
+        const model = props.resModel ?? "";
+        const financeClass = model.startsWith("account.") ? "busiimu-finance-view" : "";
+        const posClass = model.startsWith("pos.") || model === "report.pos.order" ? "busiimu-pos-admin" : "";
         await super.loadView({
             ...props,
-            className: [props.className, financeClass].filter(Boolean).join(" "),
+            className: [props.className, financeClass, posClass].filter(Boolean).join(" "),
             useSampleModel: false,
         });
 
