@@ -1,5 +1,5 @@
 import re
-from base64 import b64encode
+from base64 import b64decode, b64encode
 
 from markupsafe import Markup
 
@@ -118,3 +118,13 @@ class MailBot(models.AbstractModel):
         if answer:
             answer = answer.replace("OdooBot", "Busiimu Bot")
         return answer
+
+
+class AvatarMixin(models.AbstractModel):
+    _inherit = "avatar.mixin"
+
+    def _avatar_generate_svg(self):
+        avatar = b64decode(super()._avatar_generate_svg())
+        palette = (b"#235b79", b"#08745a", b"#123653", b"#a65203")
+        color = palette[self.id % len(palette)]
+        return b64encode(re.sub(rb'fill="hsl\([^"]+\)"', b'fill="' + color + b'"', avatar, count=1))

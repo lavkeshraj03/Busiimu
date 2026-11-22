@@ -39,13 +39,22 @@ class WorkspaceLauncher extends Component {
         return this.props.apps.filter((app) => app.name.toLocaleLowerCase().includes(search));
     }
 
-    icon(app) {
-        if (app.xmlid === "base.menu_administration") {
-            return ["cog", "blue"];
-        }
-        const module = app.xmlid?.split(".")[0];
-        return appIcons[module] || ["th-large", "blue"];
+    icon = appIcon;
+}
+
+function appIcon(app) {
+    if (app.xmlid === "base.menu_administration") {
+        return ["cog", "blue"];
     }
+    const module = app.xmlid?.split(".")[0];
+    return appIcons[module] || ["th-large", "blue"];
+}
+
+class WorkspaceRail extends Component {
+    static template = "busiimu_brand.AppRail";
+    static props = { apps: Array, open: Function, active: { type: Number, optional: true } };
+
+    icon = appIcon;
 }
 
 function isHome() {
@@ -53,13 +62,15 @@ function isHome() {
         && !router.current.action && !router.current.menu_id && !router.current.model;
 }
 
-WebClient.components = { ...WebClient.components, WorkspaceLauncher };
+WebClient.components = { ...WebClient.components, WorkspaceLauncher, WorkspaceRail };
 patch(WebClient.prototype, {
     setup() {
         super.setup(...arguments);
         this.state.busiimuHome = isHome();
+        this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
         useBus(this.env.bus, "MENUS:APP-CHANGED", () => {
             this.state.busiimuHome = false;
+            this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
         });
     },
 

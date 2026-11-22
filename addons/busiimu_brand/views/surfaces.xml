@@ -13,6 +13,43 @@
         <xpath expr="//t[@t-set='title']" position="replace">
             <t t-set="title">Busiimu is offline</t>
         </xpath>
+        <xpath expr="//t[@t-set='head']/style" position="replace">
+            <style>
+                body {
+                    margin: 0;
+                    min-height: 100dvh;
+                    display: grid;
+                    place-items: center;
+                    padding: 1.5rem;
+                    box-sizing: border-box;
+                    background: #edf2f7;
+                    color: #081e3a;
+                    font: 1rem/1.5 system-ui, sans-serif;
+                }
+                .card {
+                    width: min(100%, 26rem);
+                    padding: clamp(1rem, 5vw, 3rem);
+                    box-sizing: border-box;
+                    border: 1px solid #dce4ee;
+                    border-radius: 1.25rem;
+                    background: #fff;
+                    color: #081e3a;
+                    box-shadow: 0 12px 40px #081e3a14;
+                }
+                .card img { width: 9rem; height: auto; }
+                .card p { color: #4d5f76; }
+                .card button {
+                    background: #ff941b;
+                    color: #081e3a;
+                    border: 1px solid #e57d0b;
+                    border-radius: .65rem;
+                    padding: .55rem 1rem;
+                    cursor: pointer;
+                    font: inherit;
+                    font-weight: 700;
+                }
+            </style>
+        </xpath>
         <xpath expr="//div[@class='card']/img" position="replace">
             <img src="/busiimu_brand/static/img/wordmark.png" alt="Busiimu"/>
         </xpath>

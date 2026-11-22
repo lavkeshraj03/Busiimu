@@ -5,7 +5,28 @@
             <WorkspaceLauncher t-if="state.busiimuHome"
                                apps="menuService.getApps().filter((app) => app.actionID)"
                                open.bind="openWorkspaceApp"/>
+            <WorkspaceRail t-elif="!state.fullscreen"
+                           apps="menuService.getApps().filter((app) => app.actionID)"
+                           active="state.busiimuApp"
+                           open.bind="openWorkspaceApp"/>
         </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.AppRail">
+        <nav class="busiimu-rail" aria-label="Workspace navigation">
+            <a class="busiimu-rail-home" href="/busiimu" title="All apps" aria-label="All apps">
+                <i class="fa fa-th-large" aria-hidden="true"/>
+            </a>
+            <ul>
+                <li t-foreach="props.apps" t-as="app" t-key="app.id">
+                    <button type="button" t-att-title="app.name" t-att-aria-label="app.name"
+                            t-att-aria-current="props.active === app.id ? 'true' : undefined"
+                            t-on-click="() => props.open(app)">
+                        <i t-attf-class="fa fa-#{icon(app)[0]}" aria-hidden="true"/>
+                    </button>
+                </li>
+            </ul>
+        </nav>
     </t>
 
     <t t-name="busiimu_brand.Launcher">
