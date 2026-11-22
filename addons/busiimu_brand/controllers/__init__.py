@@ -1,1 +1,1 @@
-from . import workspace, manifest
+from . import analyst, manifest, workspace

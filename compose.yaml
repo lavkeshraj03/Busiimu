@@ -40,6 +40,10 @@ services:
 
   erp:
     <<: *erp
+    environment:
+      <<: *erp-environment
+      BUSIIMU_AI_DEMO_DB: ${BUSIIMU_AI_DEMO_DB:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
       - "127.0.0.1:${BUSIIMU_ERP_PORT:-8069}:8069"
     depends_on:

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_analyst" model="ir.actions.client">
+        <field name="name">Ask Busiimu</field>
+        <field name="tag">busiimu_brand.analyst</field>
+        <field name="path">ask-busiimu</field>
+    </record>
+    <menuitem id="menu_analyst" name="Ask Busiimu" action="action_analyst"
+              groups="base.group_system" sequence="51"/>
+</odoo>

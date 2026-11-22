@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.AskBusiimu">
+        <main class="o_action busiimu-analyst">
+            <div class="busiimu-analyst-inner">
+                <header class="busiimu-analyst-header">
+                    <h1>Ask Busiimu</h1>
+                    <p>Explore shipments and posted invoices using a synthetic activity report.</p>
+                </header>
+
+                <p t-if="state.config and !state.config.enabled" class="busiimu-analyst-panel" role="status">
+                    The analyst demo is disabled for this workspace.
+                </p>
+
+                <form t-if="state.config?.enabled" class="busiimu-analyst-panel" t-on-submit.prevent="analyze">
+                    <div class="busiimu-analyst-fields">
+                        <label>
+                            <span>Question</span>
+                            <select class="form-select" t-model="state.question">
+                                <option value="overview">Summarize business activity</option>
+                                <option value="shipments">Summarize shipments</option>
+                                <option value="invoices">Summarize posted invoices</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>From date</span>
+                            <input class="form-control" type="date" required="required"
+                                   t-att-max="state.config.to_date" t-model="state.fromDate"/>
+                        </label>
+                        <label>
+                            <span>To date</span>
+                            <input class="form-control" type="date" required="required"
+                                   t-att-min="state.fromDate" t-att-max="state.config.to_date" t-model="state.toDate"/>
+                        </label>
+                        <button class="btn btn-primary" type="submit" t-att-disabled="state.pending">
+                            <t t-if="state.pending">Loading…</t>
+                            <t t-elif="state.config.gemini_available">Ask Busiimu</t>
+                            <t t-else="">View report</t>
+                        </button>
+                    </div>
+                    <p t-if="!state.config.gemini_available" class="busiimu-analyst-note">
+                        Gemini is unconfigured. You can view the demo report.
+                    </p>
+                </form>
+
+                <p t-if="state.error" class="alert alert-warning" role="alert" t-esc="state.error"/>
+                <section t-if="state.answer" class="busiimu-analyst-panel" aria-label="Gemini explanation" aria-live="polite">
+                    <h2>Gemini explanation</h2>
+                    <p class="busiimu-analyst-answer" t-esc="state.answer"/>
+                    <small class="text-muted" t-esc="state.model"/>
+                </section>
+
+                <section t-if="state.report" class="busiimu-analyst-panel" aria-label="Source report">
+                    <h2>Source report</h2>
+                    <p class="busiimu-analyst-note">
+                        Synthetic commercial activity · <t t-esc="state.report.from_date"/> to <t t-esc="state.report.to_date"/> · UTC
+                    </p>
+                    <dl class="busiimu-analyst-metrics">
+                        <div><dt>Orders shipped</dt><dd t-esc="state.report.totals.orders_shipped"/></div>
+                        <div><dt>Invoices posted</dt><dd t-esc="state.report.totals.invoices_posted"/></div>
+                    </dl>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr><th scope="col">Date</th><th scope="col">Orders shipped</th><th scope="col">Invoices posted</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="state.report.items" t-as="row" t-key="row.day">
+                                    <th scope="row" t-esc="row.day"/><td t-esc="row.orders_shipped"/><td t-esc="row.invoices_posted"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </t>
+</templates>

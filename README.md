@@ -23,6 +23,12 @@ bills, payments, and journal entries. The initial administrator can use the
 Community accounting features through the existing accounting roles.
 The **Advanced Accounting** catalog entry requires a separate licensed package.
 
+## Ask Busiimu
+
+Ask Busiimu is a local analyst demo for shipments and posted invoices.
+It gives ERP administrators a synthetic source report and can use Gemini
+to explain it. [Setup and API contract](docs/development/ASK_BUSIIMU.md)
+
 ## Project layout
 
 [System architecture](docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md)

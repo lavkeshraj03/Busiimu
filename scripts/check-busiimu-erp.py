@@ -4,6 +4,8 @@ import http.cookiejar
 import json
 import os
 import re
+import urllib.error
+import urllib.parse
 import urllib.request
 from uuid import uuid4
 
@@ -64,6 +66,39 @@ def main():
     assert 'rel="apple-touch-icon" href="/busiimu_brand/static/img/app-192.png"' in backend
     scripts = re.findall(r'src="(/web/assets/[^"]+\.js)"', backend)
     assert any(b"busiimu_brand" in read(path) for path in scripts), "Missing backend brand assets"
+
+    status = json.loads(read("/busiimu/analyst/status"))
+    assert isinstance(status["enabled"], bool)
+    token = re.search(r'csrf_token:\s*"([^"]+)"', backend)[1]
+
+    def analyst_post(params, expected, csrf=True):
+        body = urllib.parse.urlencode(
+            {**params, **({"csrf_token": token} if csrf else {})}
+        ).encode()
+        try:
+            with client.open(origin + "/busiimu/analyst/report", data=body, timeout=30) as response:
+                assert response.status == expected
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            assert error.code == expected, error.code
+            return json.load(error) if csrf else None
+
+    request_fields = {
+        "from_date": status["from_date"], "to_date": status["to_date"], "question": "overview"
+    }
+    analyst_post(request_fields, 400, csrf=False)
+    if status["enabled"] and not status["gemini_available"]:
+        assert analyst_post({**request_fields, "question": "other"}, 400)["error"] == "invalid_question"
+        assert analyst_post({**request_fields, "from_date": "bad"}, 400)["error"] == "invalid_date_range"
+        result = analyst_post(request_fields, 200)
+        assert result["mode"] == "source_only" and result["answer"] is None
+        report = result["report"]
+        assert report["source"] == "synthetic_commercial_activity"
+        assert len(report["items"]) == 7
+        for key, total in report["totals"].items():
+            assert total == sum(item[key] for item in report["items"])
+    elif not status["enabled"]:
+        assert analyst_post(request_fields, 404)["error"] == "demo_disabled"
 
     invite_id = model(
         "ir.model.data", "search_read",

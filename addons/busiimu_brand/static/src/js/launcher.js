@@ -43,6 +43,9 @@ class WorkspaceLauncher extends Component {
 }
 
 function appIcon(app) {
+    if (app.xmlid === "busiimu_brand.menu_analyst") {
+        return ["bar-chart", "green"];
+    }
     if (app.xmlid === "base.menu_administration") {
         return ["cog", "blue"];
     }

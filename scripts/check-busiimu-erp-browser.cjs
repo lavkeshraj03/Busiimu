@@ -211,6 +211,22 @@ async function main() {
       }
     }
 
+    const analystStatus = await context.request.get(`${origin}/busiimu/analyst/status`);
+    assert.ok(analystStatus.ok());
+    const analystConfig = await analystStatus.json();
+    await rail.getByRole("button", { name: "Ask Busiimu", exact: true }).click();
+    const analyst = page.locator(".busiimu-analyst");
+    await analyst.getByRole("heading", { name: "Ask Busiimu", exact: true }).waitFor();
+    if (!analystConfig.enabled) {
+      await analyst.getByText("The analyst demo is disabled for this workspace.").waitFor();
+    } else if (!analystConfig.gemini_available) {
+      await analyst.getByLabel("Question").selectOption("shipments");
+      await analyst.getByRole("button", { name: "View report", exact: true }).click();
+      await analyst.getByRole("heading", { name: "Source report", exact: true }).waitFor();
+      assert.equal(await analyst.locator("tbody tr").count(), 7);
+      assert.equal(await analyst.getByRole("heading", { name: "Gemini explanation" }).count(), 0);
+    }
+
     const worker = await context.request.get(`${origin}/web/service-worker.js`);
     assert.equal(worker.headers()["service-worker-allowed"], "/busiimu");
 
