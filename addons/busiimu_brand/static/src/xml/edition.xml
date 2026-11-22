@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <templates xml:space="preserve">
     <t t-name="busiimu_brand.Edition" t-inherit="res_config_edition" t-inherit-mode="extension">
-        <xpath expr="//h3" position="replace">
-            <h3 class="px-0">Busiimu <t t-esc="serverVersion"/></h3>
-        </xpath>
-        <xpath expr="//div[@id='settings']/small" position="replace">
-            <details>
-                <summary>Upstream software and license</summary>
-                <div>$0</div>
-            </details>
+        <xpath expr="//Setting" position="replace">
+            <article class="busiimu-about" aria-labelledby="busiimu-about-title">
+                <img src="/busiimu_brand/static/img/app-192.png" width="44" height="44" alt=""/>
+                <div>
+                    <h3 id="busiimu-about-title" class="mb-2">Busiimu <t t-esc="serverVersion"/></h3>
+                    <p class="mb-2">Manage CRM, sales, purchasing, inventory, and accounting in one workspace.</p>
+                    <p class="text-muted mb-3">Use Nila AI to run reports, create CRM leads, and prepare draft quotations.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/busiimu/nila" target="_blank" rel="noopener">Open Nila AI</a>
+                        <a href="/busiimu_brand/static/media/launch.html?v=2" target="_blank" rel="noopener">Watch the Busiimu launch film</a>
+                    </div>
+                </div>
+            </article>
         </xpath>
     </t>
     <t t-name="busiimu_brand.SessionExpired" t-inherit="web.SessionExpiredDialog" t-inherit-mode="extension">

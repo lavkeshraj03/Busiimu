@@ -70,6 +70,7 @@ def main():
 
     settings = ElementTree.fromstring(model("res.config.settings", "get_view", view_type="form")["arch"])
     assert settings.find(".//*[@id='iap_portal']") is None
+    assert settings.find(".//setting[@id='ringover-voip']") is None
     users_help = settings.find(".//widget[@name='documentation_link'][@icon='fa-question-circle']")
     assert users_help.attrib["path"] == "https://www.busiimu.com/documentation/19.0/applications/general/users.html"
     documentation = [node.attrib["documentation"] for node in settings.findall(".//setting[@documentation]")]
