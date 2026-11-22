@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from uuid import uuid4
+from xml.etree import ElementTree
 
 
 def main():
@@ -66,6 +67,19 @@ def main():
     assert 'rel="apple-touch-icon" href="/busiimu_brand/static/img/app-192.png"' in backend
     scripts = re.findall(r'src="(/web/assets/[^"]+\.js)"', backend)
     assert any(b"busiimu_brand" in read(path) for path in scripts), "Missing backend brand assets"
+
+    settings = ElementTree.fromstring(model("res.config.settings", "get_view", view_type="form")["arch"])
+    assert settings.find(".//*[@id='iap_portal']") is None
+    users_help = settings.find(".//widget[@name='documentation_link'][@icon='fa-question-circle']")
+    assert users_help.attrib["path"] == "https://www.busiimu.com/documentation/19.0/applications/general/users.html"
+    documentation = [node.attrib["documentation"] for node in settings.findall(".//setting[@documentation]")]
+    links = [node.attrib["href"] for node in settings.findall(".//a[@href]")]
+    assert any(url.startswith("https://www.busiimu.com/documentation/19.0/") and url.endswith("#assign-leads")
+               for url in documentation)
+    assert any(url.startswith("https://www.busiimu.com/documentation/latest/") and url.endswith("third_party_shipper.html")
+               for url in links)
+    assert "https://www.barcodelookup.com/api-documentation" in documentation
+    assert not any(urllib.parse.urlsplit(url).hostname in {"odoo.com", "www.odoo.com"} for url in documentation + links)
 
     status = json.loads(read("/busiimu/analyst/status"))
     assert isinstance(status["enabled"], bool)

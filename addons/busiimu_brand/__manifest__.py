@@ -1,10 +1,10 @@
 {
     "name": "Busiimu Workspace",
     "summary": "Busiimu sign-in, navigation and workspace design",
-    "version": "19.0.1.9.6",
+    "version": "19.0.1.9.7",
     "category": "Hidden",
     "author": "Busiimu",
-    "depends": ["account", "base_setup", "crm", "mail_bot", "portal", "purchase", "sale_management", "spreadsheet_dashboard", "stock", "web"],
+    "depends": ["account", "base_setup", "crm", "iap", "mail_bot", "portal", "purchase", "sale_management", "spreadsheet_dashboard", "stock", "web"],
     "license": "LGPL-3",
     "data": ["views/branding.xml", "views/surfaces.xml", "views/app_catalog.xml", "views/accounting.xml", "views/analyst.xml", "views/copilot.xml"],
     "assets": {

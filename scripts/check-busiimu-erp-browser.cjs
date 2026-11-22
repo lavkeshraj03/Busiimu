@@ -73,6 +73,10 @@ async function main() {
     await settings.getByRole("link", { name: "General Settings", exact: true }).waitFor();
     assert.equal(await page.locator(".settings_tab").count(), 0);
     await page.locator(".busiimu-settings-section").filter({ has: page.getByRole("heading", { name: "Users", exact: true }) }).waitFor();
+    const usersHelp = page.locator('.busiimu-settings-section a.o_doc_link[href$="/applications/general/users.html"]');
+    assert.equal(await usersHelp.getAttribute("href"), "https://www.busiimu.com/documentation/19.0/applications/general/users.html");
+    assert.equal(await page.locator("#iap_portal").count(), 0);
+    assert.equal(await page.getByText("Odoo IAP", { exact: true }).count(), 0);
     const settingsSearch = page.getByRole("searchbox");
     await settingsSearch.fill("Email Templates");
     await page.locator(".busiimu-settings-grid").getByText("Email Templates", { exact: true }).waitFor();
