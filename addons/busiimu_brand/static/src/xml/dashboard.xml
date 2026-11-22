@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.DashboardWorkspace" t-inherit="spreadsheet_dashboard.DashboardAction" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']" position="attributes">
+            <attribute name="t-if">env.isSmall or !loader.getActiveDashboard()?.isSample</attribute>
+        </xpath>
+        <xpath expr="//SpreadsheetShareButton" position="attributes">
+            <attribute name="t-if">!loader.getActiveDashboard()?.isSample</attribute>
+        </xpath>
+        <xpath expr="//a[@title='Toggle favorite']" position="attributes">
+            <attribute name="t-if">loader.getActiveDashboard() and !loader.getActiveDashboard().isSample</attribute>
+        </xpath>
+        <xpath expr="//div[contains(@class, 'o_search_toggler')]" position="attributes">
+            <attribute name="t-if">env.isSmall and !loader.getActiveDashboard()?.isSample</attribute>
+        </xpath>
+        <xpath expr="//div[contains(@class, 'o_component_with_search_panel')]" position="attributes">
+            <attribute name="class" add="busiimu-dashboard-layout" separator=" "/>
+        </xpath>
+        <xpath expr="//h3[contains(@class, 'dashboard-loading-status')][@t-if='!dashboard']" position="before">
+            <header class="busiimu-dashboard-heading" t-if="dashboard">
+                <div>
+                    <p t-if="activeDashboardGroupName and activeDashboardGroupName !== dashboard.data.name"
+                       t-esc="activeDashboardGroupName"/>
+                    <h1 t-esc="dashboard.data.name"/>
+                </div>
+                <div t-if="dashboard.isSample" class="busiimu-dashboard-sample" role="status">
+                    <i class="fa fa-info-circle" aria-hidden="true"/>
+                    <div>
+                        <strong>Example data</strong>
+                        <p>This report will show your figures once records are available.</p>
+                    </div>
+                </div>
+            </header>
+        </xpath>
+    </t>
+
+    <t t-name="busiimu_brand.DashboardNavigation" t-inherit="spreadsheet_dashboard.DashboardAction.Expanded" t-inherit-mode="extension">
+        <xpath expr="//div[contains(@class, 'mt-2')]" position="replace">
+            <h2 class="busiimu-report-navigation-title">Reports</h2>
+        </xpath>
+        <xpath expr="//button" position="attributes">
+            <attribute name="aria-label">Collapse reports</attribute>
+        </xpath>
+        <xpath expr="//li[@t-foreach]" position="attributes">
+            <attribute name="t-att-aria-current">dashboard.data.id === loader.getActiveDashboard()?.data.id ? 'page' : undefined</attribute>
+        </xpath>
+    </t>
+</templates>

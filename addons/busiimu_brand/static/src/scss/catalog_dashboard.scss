@@ -1,0 +1,197 @@
+.o_web_client .busiimu-catalog.o_kanban_view {
+    .o_kanban_renderer.o_kanban_ungrouped {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+        gap: 1rem;
+        align-content: start;
+        padding: var(--busiimu-gutter);
+
+        > .o_kanban_ghost { display: none; }
+
+        > .o_kanban_record {
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            padding: 1rem;
+            border-radius: .85rem;
+            border-color: #d5e3ed;
+            box-shadow: 0 3px 12px #081e3a0a;
+        }
+
+        > .busiimu-empty-view { grid-column: 1 / -1; }
+    }
+
+    .o_search_panel {
+        --SearchPanel-width: 13.5rem;
+        padding: .75rem;
+        border-inline-end-color: #dce4ee;
+        background: #f7f9fc;
+
+        .o_search_panel_section_header { color: #354f68; }
+        .list-group-item {
+            margin-bottom: .12rem;
+            padding: .4rem .55rem;
+            border-radius: .45rem;
+            color: #355069;
+            background: transparent;
+
+            &.active { color: #075643; background: #dff4eb; font-weight: 700; }
+        }
+    }
+
+    .o_dropdown_kanban { top: .4rem !important; inset-inline-end: .35rem !important; }
+    .o_dropdown_kanban .btn { border-radius: .4rem !important; color: #4d5f76; }
+}
+
+.busiimu-catalog-card {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+
+    h2 { margin: .7rem 0 .25rem; color: #081e3a; font-size: 1.12rem; font-weight: 730; }
+    p { margin: 0 0 .75rem; color: #4d5f76; }
+}
+
+.busiimu-catalog-card-header,
+.busiimu-catalog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .45rem;
+}
+
+.busiimu-catalog-card-header { padding-inline-end: 1.2rem; }
+
+.busiimu-catalog-icon {
+    flex: 0 0 2.65rem;
+    height: 2.65rem;
+    display: grid;
+    place-items: center;
+    border-radius: .72rem;
+    background: #e4edf8;
+    color: #123653;
+    font-size: 1.2rem;
+}
+
+.busiimu-catalog-status {
+    padding: .22rem .48rem;
+    border-radius: .38rem;
+    background: #edf2f7;
+    color: #466079;
+    font-size: .75rem;
+    font-weight: 700;
+
+    &.is-installed { color: #075643; background: #e2f4eb; }
+}
+
+.busiimu-catalog-actions {
+    margin-top: auto;
+    padding-top: .6rem;
+    border-top: 1px solid #e4ebf2;
+
+    .btn { border-radius: .45rem; font-weight: 670; }
+    .btn-link { display: inline-flex; align-items: center; gap: .35rem; padding-inline-start: 0; }
+}
+
+.o_web_client .o_spreadsheet_dashboard_action .busiimu-dashboard-layout {
+    --report-gap: clamp(.7rem, 2vw, 1.4rem);
+    background: #edf2f7;
+
+    .o_spreadsheet_dashboard_search_panel {
+        width: 12.5rem;
+        max-width: none;
+        padding: 1rem .7rem !important;
+        background: #fff !important;
+
+        .busiimu-report-navigation-title {
+            margin: 0 1.9rem .6rem .3rem;
+            color: #081e3a;
+            font-size: 1.03rem;
+            font-weight: 740;
+        }
+
+        .o_search_panel_section_header { padding-block: .75rem .3rem !important; }
+        .list-group-item {
+            margin-block: .12rem;
+            border-radius: .45rem;
+            color: #355069;
+            background: transparent;
+
+            &.active { color: #075643; background: #dff4eb; }
+        }
+    }
+
+    .busiimu-dashboard-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: .65rem;
+        margin: var(--report-gap) var(--report-gap) 0;
+        padding: .85rem 1rem;
+        border: 1px solid #dce4ee;
+        border-inline-start: 4px solid #08745a;
+        border-radius: .75rem;
+        background: #fff;
+        color: #081e3a;
+
+        h1 { margin: 0; font-size: 1.42rem; font-weight: 760; }
+        p { margin: 0; color: #4d5f76; }
+    }
+
+    .busiimu-dashboard-sample {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        padding: .45rem .65rem;
+        border-radius: .45rem;
+        color: #743d0b;
+        background: #fff2dd;
+
+        p { color: inherit; }
+    }
+
+    .o_renderer {
+        width: auto;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        margin: 0 var(--report-gap) var(--report-gap);
+        border: 1px solid #dce4ee;
+        border-radius: .75rem;
+        background: #fff;
+    }
+
+    .o-sample-dashboard .o-figure { opacity: 1; }
+    .o-figure:has(.o-scorecard) { border-radius: .65rem; overflow: hidden; }
+}
+
+@include media-breakpoint-up(md) {
+    .o_web_client .o_spreadsheet_dashboard_action .busiimu-dashboard-layout {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        row-gap: .75rem;
+
+        > :is(.o_spreadsheet_dashboard_search_panel, .o_search_panel_sidebar) {
+            grid-column: 1;
+            grid-row: 1 / -1;
+        }
+
+        > :is(.busiimu-dashboard-heading, .o_renderer, .dashboard-loading-status) { grid-column: 2; }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_web_client .busiimu-catalog.o_kanban_view .o_kanban_renderer.o_kanban_ungrouped {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .o_web_client .o_spreadsheet_dashboard_action .busiimu-dashboard-layout {
+        .busiimu-dashboard-heading { margin-bottom: .75rem; }
+        > .o-spreadsheet { padding-inline: var(--report-gap); }
+        .o_figure_row { gap: .5rem; margin-block-end: .5rem; }
+        .o-mobile-figure { background: #fff; border-radius: .6rem; }
+    }
+}

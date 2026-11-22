@@ -83,6 +83,25 @@ def main():
     identifier = model("res.partner", "create", {"name": name})
     try:
         assert model("res.partner", "read", [identifier], fields=["name"])[0]["name"] == name
+        [sales_dashboard] = model(
+            "ir.model.data", "search_read",
+            [["module", "=", "spreadsheet_dashboard_sale"], ["name", "=", "spreadsheet_dashboard_sales"]],
+            fields=["res_id"],
+        )
+        dashboard_url = f"/spreadsheet/dashboard/data/{sales_dashboard['res_id']}"
+        order = model("sale.order", "create", {"partner_id": identifier, "client_order_ref": name})
+        try:
+            dashboard = json.loads(read(dashboard_url))
+            assert not dashboard.get("is_sample"), "A real record should enable the live report"
+            snapshot = dashboard["snapshot"]
+            assert snapshot["globalFilters"], "Dashboard filters were lost"
+            figures = snapshot["sheets"][0]["figures"]
+            assert figures[0]["data"]["background"] == "#eef7f4"
+            line_chart = next(figure["data"] for figure in figures if figure["data"].get("type") == "odoo_line")
+            assert line_chart["dataSets"][0]["backgroundColor"] == "#08745a"
+            assert line_chart["metaData"]["resModel"] == "sale.report"
+        finally:
+            model("sale.order", "unlink", [order])
     finally:
         model("res.partner", "unlink", [identifier])
     print("Busiimu branding, session, installed applications and real ORM writes passed.")

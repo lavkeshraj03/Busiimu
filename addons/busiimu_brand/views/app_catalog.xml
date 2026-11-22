@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="app_catalog_kanban" model="ir.ui.view">
+        <field name="name">Busiimu app catalog</field>
+        <field name="model">ir.module.module</field>
+        <field name="inherit_id" ref="base.module_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="class" add="busiimu-catalog" separator=" "/>
+            </xpath>
+            <xpath expr="//t[@t-name='menu']/a[@t-att-href]" position="replace"/>
+            <xpath expr="//t[@t-name='card']" position="replace">
+                <t t-name="card" class="busiimu-catalog-card">
+                    <t t-set="module_key" t-value="record.name.raw_value"/>
+                    <t t-set="icons" t-value="{
+                        sale_management: 'line-chart', pos_restaurant: 'cutlery',
+                        account: 'file-text-o', crm: 'bullseye', mrp: 'industry',
+                        mrp_workorder: 'industry', website: 'globe', stock: 'cubes',
+                        account_accountant: 'balance-scale', knowledge: 'book',
+                        purchase: 'shopping-cart', point_of_sale: 'credit-card', project: 'tasks',
+                        website_sale: 'shopping-bag', mass_mailing: 'paper-plane-o',
+                        hr_timesheet: 'clock-o', hr_expense: 'money', web_studio: 'pencil-square-o',
+                        contacts: 'address-book-o', spreadsheet_dashboard: 'bar-chart',
+                    }"/>
+                    <div class="busiimu-catalog-card-header">
+                        <span class="busiimu-catalog-icon" aria-hidden="true">
+                            <i t-attf-class="fa fa-#{icons[module_key] || 'cube'}" aria-hidden="true"/>
+                        </span>
+                        <span t-if="record.state.raw_value === 'installed'" class="busiimu-catalog-status is-installed">
+                            <i class="fa fa-check" aria-hidden="true"/> Installed
+                        </span>
+                        <span t-elif="record.state.raw_value === 'to install'" class="busiimu-catalog-status">Installing</span>
+                        <span t-elif="record.state.raw_value === 'to remove'" class="busiimu-catalog-status">Removing</span>
+                        <span t-elif="record.state.raw_value === 'to upgrade'" class="busiimu-catalog-status">Updating</span>
+                        <span t-elif="record.to_buy.raw_value" class="busiimu-catalog-status">License required</span>
+                        <span t-elif="record.state.raw_value !== 'uninstalled'" class="busiimu-catalog-status">Unavailable</span>
+                    </div>
+                    <h2><field name="shortdesc"/></h2>
+                    <p><field name="summary"/></p>
+                    <footer class="busiimu-catalog-actions">
+                        <a type="open" class="btn btn-link">Details <i class="fa fa-angle-right" aria-hidden="true"/></a>
+                        <button type="object" name="button_immediate_install" string="Activate"
+                                t-if="!record.to_buy.raw_value" invisible="state != 'uninstalled'"
+                                groups="base.group_system" class="btn btn-primary"/>
+                    </footer>
+                </t>
+            </xpath>
+        </field>
+    </record>
+</odoo>

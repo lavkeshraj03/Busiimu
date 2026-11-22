@@ -1,2 +1,3 @@
 from . import branding
+from . import dashboard
 from . import workspace_assets

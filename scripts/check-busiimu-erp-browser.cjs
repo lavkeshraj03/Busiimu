@@ -152,6 +152,35 @@ async function main() {
       if (app === "Discuss") {
         assert.equal(await page.getByText(/Odoo ?Bot/i).count(), 0);
       }
+      if (app === "Dashboards") {
+        const reports = page.locator(".o_spreadsheet_dashboard_search_panel");
+        await reports.getByRole("heading", { name: "Reports", exact: true }).waitFor();
+        await reports.locator("li[data-name='Sales']").click();
+        const reportHeader = page.locator(".busiimu-dashboard-heading");
+        await reportHeader.getByRole("heading", { name: "Sales", exact: true }).waitFor();
+        await page.locator(".busiimu-dashboard-layout .o-figure canvas").first().waitFor();
+        if (await page.locator(".o-sample-dashboard").count()) {
+          await reportHeader.getByText("Example data", { exact: true }).waitFor();
+        }
+        await reports.locator("li[data-name='Product']").click();
+        await reportHeader.getByRole("heading", { name: "Product", exact: true }).waitFor();
+        await reports.locator("li[data-name='Product'][aria-current='page']").waitFor();
+      }
+      if (app === "Apps") {
+        const catalog = page.locator(".busiimu-catalog");
+        const salesCard = catalog.locator(".busiimu-catalog-card").filter({
+          has: page.getByRole("heading", { name: "Sales", exact: true }),
+        });
+        await salesCard.getByText("Installed", { exact: true }).waitFor();
+        assert.equal(await catalog.getByText("Learn More", { exact: true }).count(), 0);
+        assert.equal(await cssColor(catalog.locator(".o_kanban_renderer"), "display"), "grid");
+        const projectCard = catalog.locator(".busiimu-catalog-card").filter({
+          has: page.getByRole("heading", { name: "Project", exact: true }),
+        });
+        await projectCard.getByRole("button", { name: "Activate", exact: true }).waitFor();
+        await salesCard.getByText("Details", { exact: true }).click();
+        await page.locator(".o_form_view").waitFor();
+      }
     }
 
     const worker = await context.request.get(`${origin}/web/service-worker.js`);
@@ -175,6 +204,14 @@ async function main() {
     await page.goto(`${origin}/busiimu`);
     await page.locator(".busiimu-app-card").filter({ hasText: /^Settings$/ }).click();
     await page.getByRole("navigation", { name: "Settings categories" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(`${origin}/busiimu`);
+    await page.locator(".busiimu-app-card").filter({ hasText: /^Apps$/ }).click();
+    await page.locator(".busiimu-catalog-card").first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await page.goto(`${origin}/busiimu`);
+    await page.locator(".busiimu-app-card").filter({ hasText: /^Dashboards$/ }).click();
+    await page.locator(".busiimu-dashboard-heading h1").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
