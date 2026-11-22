@@ -68,6 +68,21 @@
     gap: .45rem;
 }
 
+.busiimu-app-details {
+    .o_form_sheet h1 > .text-muted {
+        margin-block: .25rem .75rem;
+        font-size: 1rem !important;
+    }
+
+    .busiimu-app-details-meta {
+        margin-block-start: .75rem;
+        padding: .75rem 1rem;
+        border: 1px solid #dce4ee;
+        border-radius: .65rem;
+        background: #f4f7fb;
+    }
+}
+
 .busiimu-catalog-card-header { padding-inline-end: 1.2rem; }
 
 .busiimu-catalog-icon {

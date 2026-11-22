@@ -1,7 +1,7 @@
 {
     "name": "Busiimu Workspace",
     "summary": "Busiimu sign-in, navigation and workspace design",
-    "version": "19.0.1.6.0",
+    "version": "19.0.1.7.0",
     "category": "Hidden",
     "author": "Busiimu",
     "depends": ["account", "base_setup", "mail_bot", "portal", "spreadsheet_dashboard", "web"],

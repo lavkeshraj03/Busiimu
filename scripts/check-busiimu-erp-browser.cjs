@@ -185,13 +185,29 @@ async function main() {
         });
         await salesCard.getByText("Installed", { exact: true }).waitFor();
         assert.equal(await catalog.getByText("Learn More", { exact: true }).count(), 0);
+        await page.locator(".o_menu_sections").getByRole("button", { name: "Apps", exact: true }).click();
+        const appsMenu = page.locator(".busiimu-section-menu");
+        await appsMenu.getByText("Main Apps", { exact: true }).waitFor();
+        assert.equal(await appsMenu.getByText(/Theme Store|Third-Party Apps/).count(), 0);
+        await page.keyboard.press("Escape");
         assert.equal(await cssColor(catalog.locator(".o_kanban_renderer"), "display"), "grid");
         const projectCard = catalog.locator(".busiimu-catalog-card").filter({
           has: page.getByRole("heading", { name: "Project", exact: true }),
         });
         await projectCard.getByRole("button", { name: "Activate", exact: true }).waitFor();
         await salesCard.getByText("Details", { exact: true }).click();
-        await page.locator(".o_form_view").waitFor();
+        const details = page.locator(".busiimu-app-details");
+        await details.locator(".busiimu-app-details-meta").waitFor();
+        assert.doesNotMatch(await details.innerText(), /\bOdoo(?: S\.A\.)?\b/i);
+        assert.equal(await details.locator('a[href*="odoo.com"]').count(), 0);
+        await page.goto(`${origin}/busiimu/apps`);
+        const licensedCard = catalog.locator(".busiimu-catalog-card").filter({
+          has: page.getByRole("heading", { name: "Advanced Accounting", exact: true }),
+        });
+        await licensedCard.getByRole("button", { name: "Details" }).click();
+        await details.getByText("License required", { exact: true }).waitFor();
+        assert.doesNotMatch(await details.innerText(), /\bOdoo(?: S\.A\.)?\b/i);
+        assert.equal(await details.locator('a[href*="odoo.com"]').count(), 0);
       }
     }
 
