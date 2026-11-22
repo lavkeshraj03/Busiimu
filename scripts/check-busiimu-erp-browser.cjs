@@ -26,6 +26,11 @@ async function main() {
     const cssColor = (locator, property) => locator.evaluate(
       (node, name) => getComputedStyle(node).getPropertyValue(name), property
     );
+    const launcherHeading = page.getByRole("heading", { name: "Workspace apps", exact: true });
+    const launcherIcons = page.locator(".busiimu-app-grid .busiimu-launcher-icon");
+    assert.ok(parseFloat(await cssColor(launcherHeading, "font-size")) <= 22);
+    assert.ok((await launcherIcons.first().boundingBox()).width <= 56);
+    assert.ok((await page.locator(".busiimu-launcher-header").boundingBox()).height <= 60);
     assert.equal(await cssColor(page.locator(".o_main_navbar"), "background-color"), "rgb(8, 30, 58)");
     const styles = await page.locator('link[rel="stylesheet"][href*="/web/assets/"]').evaluateAll(
       (links) => links.map((link) => link.href)
@@ -286,6 +291,7 @@ async function main() {
     await page.goto(`${origin}/busiimu`);
     await page.locator(".busiimu-navbar-logo img").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    assert.ok((await launcherIcons.first().boundingBox()).width <= 48);
     await page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true }).click();
     await page.locator(".o_control_panel").waitFor();
     assert.equal(await rail.isVisible(), false);

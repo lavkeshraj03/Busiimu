@@ -12,44 +12,41 @@
 
 .busiimu-launcher-inner {
     width: 100%;
-    max-width: 72rem;
+    max-width: 43rem;
     margin-inline: auto;
-    padding: clamp(1.4rem, 4vw, 4rem);
+    padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1rem, 3vw, 2rem);
 }
 
 .busiimu-launcher-header {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.2rem;
-    margin-bottom: clamp(1.3rem, 4vw, 2.8rem);
-    padding: clamp(1rem, 3vw, 2rem);
-    background: #fff;
-    border: 1px solid #dce4ee;
-    border-inline-start: .3rem solid #ff941b;
-    border-radius: .85rem;
-    box-shadow: 0 4px 18px #081e3a0b;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: .85rem;
+    border-bottom: 1px solid #d2dee9;
 
     h1 {
+        min-width: 0;
         margin: 0;
-        font-size: clamp(1.9rem, 4vw, 3rem);
-        font-weight: 730;
-        letter-spacing: -.045em;
+        font-size: clamp(1.1rem, 3vw, 1.35rem);
+        font-weight: 700;
+        letter-spacing: -.025em;
     }
 }
 
 .busiimu-app-search {
     display: flex;
     align-items: center;
-    gap: .65rem;
-    width: 100%;
-    max-width: 19rem;
-    padding: .58rem .85rem;
+    gap: .5rem;
+    flex: 0 1 14rem;
+    min-width: 0;
+    padding: .45rem .65rem;
     color: #4d5f76;
     background: #fff;
     border: 1px solid #d7e1eb;
-    border-radius: .75rem;
+    border-radius: .5rem;
+    font-size: .875rem;
 
     &:focus-within {
         outline: 2px solid #08745a;
@@ -68,8 +65,8 @@
 
 .busiimu-app-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: clamp(1rem, 3vw, 2.4rem);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(.55rem, 2vw, 1.25rem);
     justify-items: center;
     padding: 0;
     margin: 0;
@@ -80,7 +77,7 @@
 
 .busiimu-app-card {
     display: block;
-    padding: 0;
+    padding: .25rem;
     border: 0;
     border-radius: 26%;
     background: transparent;
@@ -92,10 +89,10 @@
 
 .busiimu-launcher-icon {
     display: block;
-    width: clamp(3.9rem, 9vw, 6.65rem);
+    width: 3.5rem;
     aspect-ratio: 1;
     object-fit: contain;
-    filter: drop-shadow(0 .48rem .65rem #19334c40);
+    filter: drop-shadow(0 .2rem .32rem #19334c29);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -103,10 +100,8 @@
     .busiimu-app-card:hover .busiimu-launcher-icon { transform: translateY(-.18rem); }
 }
 
-@media (min-width: 1050px) {
-    .busiimu-app-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
-
-@media (max-width: 480px) {
-    .busiimu-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 575px) {
+    .busiimu-app-search { flex-basis: 45%; }
+    .busiimu-app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .busiimu-launcher-icon { width: 3rem; }
 }
