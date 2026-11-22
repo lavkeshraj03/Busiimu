@@ -168,7 +168,8 @@
     }
 
     .o_view_nocontent .o_nocontent_help {
-        max-width: min(34rem, calc(100% - 2rem));
+        width: calc(100% - 2rem);
+        max-width: 34rem;
         padding: clamp(.8rem, 2vw, 1.5rem);
         border: 1px solid var(--busiimu-line);
         border-radius: 1rem;

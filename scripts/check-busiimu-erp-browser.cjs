@@ -35,7 +35,9 @@ async function main() {
     for (const href of styles) {
       const asset = await context.request.get(href);
       assert.ok(asset.ok(), `Could not read ${href}`);
-      assert.doesNotMatch(await asset.text(), legacyColors, `Legacy theme color in ${href}`);
+      const stylesheet = await asset.text();
+      assert.doesNotMatch(stylesheet, /css_error_message\s*\{/i, `Stylesheet compilation failed in ${href}`);
+      assert.doesNotMatch(stylesheet, legacyColors, `Legacy theme color in ${href}`);
     }
     const workspaceScript = await page.locator('script[src*="/web/assets/"][src*="web.assets_web.min.js"]')
       .first().getAttribute("src");
