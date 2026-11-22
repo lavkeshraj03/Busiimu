@@ -167,23 +167,6 @@
         font-weight: 720;
     }
 
-    .o_view_nocontent .o_nocontent_help {
-        width: calc(100% - 2rem);
-        max-width: 34rem;
-        padding: clamp(.8rem, 2vw, 1.5rem);
-        border: 1px solid var(--busiimu-line);
-        border-radius: 1rem;
-        background: var(--busiimu-panel);
-        color: var(--busiimu-navy);
-        box-shadow: 0 .65rem 2.2rem #081e3a16;
-
-        :is(.o_view_nocontent_smiling_face,
-            .o_view_nocontent_neutral_face,
-            .o_view_nocontent_empty_folder):before {
-            display: none;
-        }
-    }
-
     // Keep the view's own scrolling and sticky headers.
     .o_list_view .o_list_renderer {
         padding: var(--busiimu-gutter);
@@ -261,26 +244,6 @@
                 border-color: var(--busiimu-line);
                 font-weight: 720;
             }
-        }
-    }
-
-    .o_base_settings_view .o_setting_container {
-        .settings_tab { background: var(--busiimu-navy); }
-        .settings_tab .selected { box-shadow: inset 3px 0 var(--busiimu-amber); background: #233f59; }
-        .settings { background: var(--busiimu-canvas); }
-        .settings h2 {
-            margin: .65rem 1rem 0;
-            padding: .65rem .8rem;
-            border-radius: .55rem;
-            background: #dfe9f3;
-            color: var(--busiimu-navy);
-            font-weight: 740;
-        }
-        .app_settings_block > .o_settings_container {
-            margin: 0 1rem 1rem;
-            border: 1px solid var(--busiimu-line);
-            border-radius: .65rem;
-            background: var(--busiimu-panel);
         }
     }
 

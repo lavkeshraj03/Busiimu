@@ -49,12 +49,32 @@ async function main() {
     assert.doesNotMatch(await offlineResponse.text(), legacyColors);
     await page.locator(".o_user_menu .dropdown-toggle").click();
     await page.getByText("My Preferences", { exact: true }).waitFor();
+    await page.locator(".busiimu-account-identity").getByText("Busiimu account", { exact: true }).waitFor();
+    assert.equal(await cssColor(page.locator(".busiimu-profile-trigger img"), "border-radius"), "50%");
     assert.equal(await page.getByText("My Odoo.com Account", { exact: true }).count(), 0);
     await page.locator(".o_user_menu .dropdown-toggle").click();
+
+    await page.getByRole("img", { name: "Activities", exact: true }).click();
+    await page.locator(".busiimu-header-menu .busiimu-menu-title").filter({ hasText: /^Activities$/ }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("img", { name: "Messages", exact: true }).click();
+    await page.locator(".o-dropdown--menu .busiimu-menu-title").filter({ hasText: /^Messages$/ }).waitFor();
+    await page.keyboard.press("Escape");
 
     await page.locator(".busiimu-app-card").filter({ hasText: /^Settings$/ }).click();
     await page.getByRole("heading", { name: /^Busiimu 19/ }).waitFor();
     assert.equal(await page.getByRole("heading", { name: /Odoo/ }).count(), 0);
+    const settings = page.getByRole("navigation", { name: "Settings categories" });
+    await settings.getByRole("link", { name: "General Settings", exact: true }).waitFor();
+    assert.equal(await page.locator(".settings_tab").count(), 0);
+    await page.locator(".busiimu-settings-section").filter({ has: page.getByRole("heading", { name: "Users", exact: true }) }).waitFor();
+    const settingsSearch = page.getByRole("searchbox");
+    await settingsSearch.fill("Email Templates");
+    await page.locator(".busiimu-settings-grid").getByText("Email Templates", { exact: true }).waitFor();
+    assert.equal(await page.locator(".busiimu-settings-empty").isVisible(), false);
+    await settingsSearch.fill("no-matching-busiimu-setting");
+    await page.locator(".busiimu-settings-empty").getByText("No settings found", { exact: true }).waitFor();
+    await settingsSearch.clear();
     const attribution = page.getByRole("link", { name: "Odoo S.A." });
     assert.equal(await attribution.count(), 0);
     await page.getByText("Upstream software and license", { exact: true }).click();
@@ -67,9 +87,20 @@ async function main() {
     assert.match(await page.title(), /Busiimu/);
     await page.waitForURL(`${origin}/busiimu/**`);
     const salesURL = page.url();
+    const empty = page.locator(".busiimu-empty-view");
+    await empty.waitFor();
+    assert.equal(await page.locator(".o_view_sample_data").count(), 0);
+    assert.equal(await empty.locator("a, iframe, video").count(), 0);
+    assert.equal(await page.getByText(/Beat competitors with stunning quotations/i).count(), 0);
+    await page.getByRole("button", { name: "Configuration", exact: true }).click();
+    const sectionMenu = page.locator(".busiimu-section-menu");
+    await sectionMenu.getByText("Configuration", { exact: true }).waitFor();
+    await sectionMenu.getByText("Sales Teams", { exact: true }).click();
+    await page.getByText("Sales Teams", { exact: true }).first().waitFor();
+    await page.goto(salesURL, { waitUntil: "domcontentloaded" });
     const rail = page.getByRole("navigation", { name: "Workspace navigation" });
     const salesIcon = rail.getByRole("button", { name: "Sales", exact: true });
-    assert.equal(await salesIcon.getAttribute("aria-current"), "true");
+    await salesIcon.and(page.locator('[aria-current="true"]')).waitFor();
     const salesHeader = page.locator(".o_list_table thead th").first();
     await salesHeader.waitFor();
     assert.equal(await cssColor(salesHeader, "background-color"), "rgb(227, 235, 244)");
@@ -118,6 +149,9 @@ async function main() {
     ]) {
       await rail.getByRole("button", { name: app, exact: true }).click();
       await page.locator(surface).first().waitFor();
+      if (app === "Discuss") {
+        assert.equal(await page.getByText(/Odoo ?Bot/i).count(), 0);
+      }
     }
 
     const worker = await context.request.get(`${origin}/web/service-worker.js`);
@@ -135,6 +169,13 @@ async function main() {
     await page.locator(".o_app_menu_sidebar").waitFor();
     await page.getByRole("button", { name: "Close menu" }).click();
     await page.locator(".o_app_menu_sidebar").waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Toggle menu" }).click();
+    await page.locator(".o_burger_menu").getByText("My Preferences", { exact: true }).waitFor();
+    await page.locator(".o_burger_menu").getByRole("button", { name: "Close menu" }).click();
+    await page.goto(`${origin}/busiimu`);
+    await page.locator(".busiimu-app-card").filter({ hasText: /^Settings$/ }).click();
+    await page.getByRole("navigation", { name: "Settings categories" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

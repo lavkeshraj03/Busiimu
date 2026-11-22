@@ -1,7 +1,7 @@
 {
     "name": "Busiimu Workspace",
     "summary": "Busiimu sign-in, navigation and workspace design",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "category": "Hidden",
     "author": "Busiimu",
     "depends": ["base_setup", "mail_bot", "portal", "web"],
@@ -24,6 +24,9 @@
             "busiimu_brand/static/src/scss/launcher.scss",
             "busiimu_brand/static/src/js/account_menu.js",
             "busiimu_brand/static/src/xml/edition.xml",
+            "busiimu_brand/static/src/js/workspace_surfaces.js",
+            "busiimu_brand/static/src/xml/workspace_surfaces.xml",
+            "busiimu_brand/static/src/scss/workspace_surfaces.scss",
         ],
     },
 }

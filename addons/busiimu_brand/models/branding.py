@@ -3,8 +3,11 @@ from base64 import b64decode, b64encode
 
 from markupsafe import Markup
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
 from odoo.tools import file_open
+
+
+_LEGACY_BOT = re.compile(r"\bodoo\s*bot\b", re.IGNORECASE)
 
 
 class ConfigParameter(models.Model):
@@ -16,25 +19,11 @@ class ConfigParameter(models.Model):
         if self.get_param("web.web_app_name") in (False, "Odoo"):
             self.set_param("web.web_app_name", "Busiimu")
 
-        bot = self.env.ref("base.partner_root")
-        if bot.name == "OdooBot":
-            with file_open("busiimu_brand/static/img/app-192.png", "rb") as icon:
-                bot.write({"name": "Busiimu Bot", "image_1920": b64encode(icon.read())})
-
-        announcement = self.env.ref("mail.module_install_notification", raise_if_not_found=False)
-        if announcement and announcement.subject == "Welcome to Odoo!":
-            announcement.subject = "Welcome to Busiimu!"
-
-        old_greeting = "Odoo's chat helps employees collaborate efficiently."
-        greetings = self.env["mail.message"].search([
-            ("author_id", "=", bot.id),
-            ("model", "=", "discuss.channel"),
-            ("body", "like", old_greeting),
+        self._brand_discuss_bot()
+        companies = self.env["res.company"].search([
+            ("email_secondary_color", "in", ["#875A7B", "#875a7b", "#714B67", "#714b67"]),
         ])
-        for message in greetings:
-            message.body = message.body.replace(
-                old_greeting, "Busiimu Discuss helps employees collaborate efficiently."
-            )
+        companies.write({"email_secondary_color": "#08745a"})
 
         self._brand_stock_sign_in_templates()
 
@@ -42,6 +31,45 @@ class ConfigParameter(models.Model):
         if notification_group.name == "Receive notifications in Odoo":
             notification_group.name = "Receive notifications in Busiimu"
 
+
+    @api.model
+    def _brand_discuss_bot(self):
+        bot = self.env.ref("base.partner_root")
+        if _LEGACY_BOT.fullmatch(bot.name or "") or (bot.name == "Busiimu Bot" and not bot.image_1920):
+            with file_open("busiimu_brand/static/img/app-192.png", "rb") as icon:
+                bot.write({"name": "Busiimu Bot", "image_1920": b64encode(icon.read())})
+
+        announcement = self.env.ref("mail.module_install_notification", raise_if_not_found=False)
+        if announcement and announcement.subject == "Welcome to Odoo!":
+            announcement.subject = "Welcome to Busiimu!"
+
+        chats = self.env["discuss.channel"].search([
+            ("channel_type", "=", "chat"), ("channel_member_ids.partner_id", "=", bot.id),
+        ])
+        for chat in chats:
+            labels = (chat.name or "").split(", ")
+            renamed = [bot.name if _LEGACY_BOT.fullmatch(label) else label for label in labels]
+            if renamed != labels:
+                chat.name = ", ".join(renamed)
+        for member in chats.channel_member_ids:
+            if _LEGACY_BOT.fullmatch(member.custom_channel_name or ""):
+                member.custom_channel_name = bot.name
+
+        messages = self.env["mail.message"].search([
+            ("author_id", "=", bot.id), ("model", "=", "discuss.channel"),
+            ("body", "ilike", "odoo"),
+        ])
+        for message in messages:
+            body = self._brand_bot_copy(message.body)
+            if body != message.body:
+                message.body = body
+
+    @api.model
+    def _brand_bot_copy(self, body):
+        return _LEGACY_BOT.sub("Busiimu Bot", body).replace(
+            "Odoo's chat helps employees collaborate efficiently.",
+            "Busiimu Discuss helps employees collaborate efficiently.",
+        ).replace("Enjoy exploring Odoo!", "Enjoy exploring Busiimu!")
 
     @api.model
     def _brand_stock_sign_in_templates(self):
@@ -116,8 +144,15 @@ class MailBot(models.AbstractModel):
     def _get_answer(self, channel, body, values, command=False):
         answer = super()._get_answer(channel, body, values, command=command)
         if answer:
-            answer = answer.replace("OdooBot", "Busiimu Bot")
+            branded = self.env["ir.config_parameter"]._brand_bot_copy(answer)
+            answer = Markup(branded) if isinstance(answer, Markup) else branded
         return answer
+
+
+class ResCompany(models.Model):
+    _inherit = "res.company"
+
+    email_secondary_color = fields.Char(default="#08745a")
 
 
 class AvatarMixin(models.AbstractModel):

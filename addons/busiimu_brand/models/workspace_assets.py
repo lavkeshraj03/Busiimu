@@ -14,6 +14,7 @@ from odoo.tools import file_open
 _THEME_ASSETS = frozenset({
     "/html_editor/static/src/main/link/link_popover.js",
     "/html_editor/static/src/main/table/table_picker.scss",
+    "/mail/static/src/core/common/out_of_focus_service.js",
     "/point_of_sale/static/src/app/components/odoo_logo/odoo_logo.xml",
     "/pos_self_order/static/src/app/kiosk_style.js",
     "/pos_self_order/static/src/app/pages/landing_page/landing_page.xml",
@@ -36,6 +37,11 @@ def _workspace_asset(filename, last_modified):
     with file_open(filename, "r") as source:
         original = source.read()
     content = _LEGACY_THEME_COLOR.sub("#08745a", original)
+    if filename.endswith("/out_of_focus_service.js"):
+        content = content.replace(
+            "/mail/static/src/img/odoobot_transparent.png",
+            "/busiimu_brand/static/img/app-192.png",
+        )
     if content == original:
         return None
     if filename.endswith(".xml"):

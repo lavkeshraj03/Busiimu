@@ -80,7 +80,9 @@ patch(WebClient.prototype, {
             this.title.setParts({ action: null });
             return;
         }
-        return super.loadRouterState(...arguments);
+        const result = await super.loadRouterState(...arguments);
+        this.state.busiimuApp = this.menuService.getCurrentApp()?.id;
+        return result;
     },
 
     async openWorkspaceApp(app) {
