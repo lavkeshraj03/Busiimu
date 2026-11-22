@@ -61,7 +61,7 @@ async function main() {
     await page.locator(".o-dropdown--menu .busiimu-menu-title").filter({ hasText: /^Messages$/ }).waitFor();
     await page.keyboard.press("Escape");
 
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Settings$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("heading", { name: /^Busiimu 19/ }).waitFor();
     assert.equal(await page.getByRole("heading", { name: /Odoo/ }).count(), 0);
     const settings = page.getByRole("navigation", { name: "Settings categories" });
@@ -81,7 +81,11 @@ async function main() {
     await attribution.waitFor();
     await page.getByRole("link", { name: "Workspace apps", exact: true }).click();
     await page.waitForURL(`${origin}/busiimu`, { waitUntil: "domcontentloaded" });
-    const sales = page.locator(".busiimu-app-card").filter({ hasText: /^Sales$/ });
+    const sales = page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true });
+    assert.equal(await sales.getAttribute("title"), "Sales");
+    assert.equal((await sales.textContent()).trim(), "");
+    assert.equal(await cssColor(sales, "background-color"), "rgba(0, 0, 0, 0)");
+    assert.equal(await cssColor(sales.locator("img"), "border-top-width"), "0px");
     await sales.click();
     await page.locator(".o_menu_brand").filter({ hasText: /^Sales$/ }).waitFor();
     assert.match(await page.title(), /Busiimu/);
@@ -113,12 +117,12 @@ async function main() {
     await page.getByRole("link", { name: "Workspace home" }).click();
     await page.waitForURL(`${origin}/busiimu`, { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Workspace apps" }).waitFor();
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Sales$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true }).click();
     await page.waitForURL(`${origin}/busiimu/**`);
     await page.goBack();
     await page.getByRole("heading", { name: "Workspace apps" }).waitFor();
 
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Contacts$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Contacts", exact: true }).click();
     await page.locator(".o_menu_brand").filter({ hasText: /^Contacts$/ }).waitFor();
     const recordRow = page.locator(".o_kanban_record:not(.o_kanban_ghost), .o_data_row .o_data_cell").first();
     await recordRow.click();
@@ -282,7 +286,7 @@ async function main() {
     await page.goto(`${origin}/busiimu`);
     await page.locator(".busiimu-navbar-logo img").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Sales$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Sales", exact: true }).click();
     await page.locator(".o_control_panel").waitFor();
     assert.equal(await rail.isVisible(), false);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
@@ -294,15 +298,15 @@ async function main() {
     await page.locator(".o_burger_menu").getByText("My Preferences", { exact: true }).waitFor();
     await page.locator(".o_burger_menu").getByRole("button", { name: "Close menu" }).click();
     await page.goto(`${origin}/busiimu`);
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Settings$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("navigation", { name: "Settings categories" }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.goto(`${origin}/busiimu`);
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Apps$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Apps", exact: true }).click();
     await page.locator(".busiimu-catalog-card").first().waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.goto(`${origin}/busiimu`);
-    await page.locator(".busiimu-app-card").filter({ hasText: /^Dashboards$/ }).click();
+    await page.locator(".busiimu-launcher").getByRole("button", { name: "Dashboards", exact: true }).click();
     await page.locator(".busiimu-dashboard-heading h1").waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.addInitScript(() => {
@@ -329,7 +333,7 @@ async function main() {
     await page.setViewportSize({ width: 390, height: 568 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`${origin}/busiimu`);
-    const nilaApp = page.locator(".busiimu-app-card").filter({ hasText: /^Nila AI$/ });
+    const nilaApp = page.locator(".busiimu-launcher").getByRole("button", { name: "Nila AI", exact: true });
     assert.ok(await nilaApp.locator("img").evaluate((img) => img.decode().then(() => img.naturalWidth)));
     await nilaApp.click();
     assert.equal(await intro.evaluate((el) => getComputedStyle(el).display), "none");
@@ -365,6 +369,7 @@ async function main() {
     });
     await launchPage.waitForFunction(() => document.querySelector("video").currentTime > 0.4);
     assert.equal(await player.evaluate((video) => video.videoWidth), 1920);
+    assert.ok(await player.evaluate((video) => video.duration >= 83 && video.duration < 84));
     const download = launchPage.waitForEvent("download");
     await launchPage.getByRole("link", { name: "Download MP4" }).click();
     assert.equal((await download).suggestedFilename(), "busiimu-launch.mp4");

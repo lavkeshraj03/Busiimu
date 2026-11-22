@@ -42,9 +42,9 @@
                 </header>
                 <ul class="busiimu-app-grid">
                     <li t-foreach="visibleApps" t-as="app" t-key="app.id">
-                        <button type="button" class="busiimu-app-card" t-on-click="() => props.open(app)">
+                        <button type="button" class="busiimu-app-card" t-att-aria-label="app.name"
+                                t-att-title="app.name" t-on-click="() => props.open(app)">
                             <img class="busiimu-launcher-icon" t-att-src="app.webIconData || fallbackIcon" alt=""/>
-                            <span t-esc="app.name"/>
                         </button>
                     </li>
                 </ul>

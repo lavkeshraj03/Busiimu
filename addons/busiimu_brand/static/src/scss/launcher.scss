@@ -69,7 +69,8 @@
 .busiimu-app-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
-    gap: clamp(.6rem, 1.7vw, 1.4rem);
+    gap: clamp(1rem, 3vw, 2.4rem);
+    justify-items: center;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -78,37 +79,28 @@
 }
 
 .busiimu-app-card {
-    display: flex;
-    width: 100%;
-    min-height: 9rem;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: .8rem;
-    padding: .75rem .35rem;
-    color: #081e3a;
-    background: #ffffffcc;
-    border: 1px solid #dce4ee;
-    border-radius: 1.1rem;
-    font-size: .96rem;
-    font-weight: 680;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 26%;
+    background: transparent;
 
-    &:hover { background: #fff; border-color: #92b9ae; }
-    &:focus-visible { outline: 2px solid #08745a; outline-offset: 2px; }
+    &:focus-visible { outline: 2px solid #08745a; outline-offset: 5px; }
 }
 
 .busiimu-rail-mark { width: 1.9rem; height: 1.9rem; }
 
 .busiimu-launcher-icon {
     display: block;
-    width: clamp(3.9rem, 8vw, 5.4rem);
+    width: clamp(3.9rem, 9vw, 6.65rem);
     aspect-ratio: 1;
     object-fit: contain;
-    border: 1px solid #fff;
-    border-radius: 1.28rem;
-    box-shadow: 0 .55rem 1.45rem #19334c12;
+    filter: drop-shadow(0 .48rem .65rem #19334c40);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .busiimu-launcher-icon { transition: transform .16s ease-out; }
+    .busiimu-app-card:hover .busiimu-launcher-icon { transform: translateY(-.18rem); }
 }
 
 @media (min-width: 1050px) {
@@ -116,6 +108,5 @@
 }
 
 @media (max-width: 480px) {
-    .busiimu-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .busiimu-app-card { min-height: 7.4rem; }
+    .busiimu-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
