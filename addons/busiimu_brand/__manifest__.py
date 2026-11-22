@@ -1,12 +1,13 @@
 {
     "name": "Busiimu Workspace",
     "summary": "Busiimu sign-in, navigation and workspace design",
-    "version": "19.0.1.10.0",
+    "version": "19.0.1.11.0",
     "category": "Hidden",
     "author": "Busiimu",
     "depends": ["account", "base_setup", "crm", "iap", "mail_bot", "portal", "purchase", "sale_management", "spreadsheet_dashboard", "stock", "web"],
     "license": "LGPL-3",
-    "data": ["views/branding.xml", "views/surfaces.xml", "views/app_catalog.xml", "views/accounting.xml", "views/analyst.xml", "views/copilot.xml"],
+    "external_dependencies": {"python": ["cryptography"]},
+    "data": ["views/branding.xml", "views/surfaces.xml", "views/app_catalog.xml", "views/accounting.xml", "views/analyst.xml", "views/copilot.xml", "views/meta_leads.xml"],
     "assets": {
         "web._assets_primary_variables": [
             ("prepend", "busiimu_brand/static/src/scss/palette.scss"),
@@ -39,6 +40,9 @@
             "busiimu_brand/static/src/js/copilot.js",
             "busiimu_brand/static/src/xml/copilot.xml",
             "busiimu_brand/static/src/scss/copilot.scss",
+            "busiimu_brand/static/src/js/meta_leads.js",
+            "busiimu_brand/static/src/xml/meta_leads.xml",
+            "busiimu_brand/static/src/scss/meta_leads.scss",
         ],
     },
 }

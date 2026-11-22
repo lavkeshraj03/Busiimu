@@ -36,6 +36,12 @@ ERP reports and preview CRM leads and draft quotations. Reporting and record
 creation follow the signed-in user's ERP permissions and active company.
 [Commands, permissions and API contract](docs/development/ASK_BUSIIMU.md)
 
+## Meta Lead Ads
+
+Open **CRM → Configuration → Meta Lead Ads**, paste the Meta App ID, App Secret,
+and Page access token, then select **Connect Page**. Busiimu detects the Page
+and syncs submissions into CRM every five minutes. [Meta Lead Ads setup](docs/development/META_LEAD_ADS.md)
+
 ## Project layout
 
 [System architecture](docs/architecture/BUSIIMU_SYSTEM_ARCHITECTURE.md)

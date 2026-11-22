@@ -1,0 +1,32 @@
+.o_web_client > .o_action_manager:has(> .busiimu-meta-leads) { min-height: 0; }
+.o_web_client .o_action_manager > .busiimu-meta-leads {
+    display: block;
+    overflow: auto;
+    background: #edf2f7;
+    color: #081e3a;
+}
+.busiimu-meta-leads-inner { max-width: 49rem; padding: clamp(1rem, 4vw, 2.5rem); margin-inline: auto; }
+.busiimu-meta-leads-heading {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1.1rem;
+
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 730; }
+    p { color: #475f74; margin: .15rem 0 0; }
+}
+.busiimu-meta-panel {
+    padding: clamp(1rem, 3vw, 1.7rem);
+    border: 1px solid #d7e3ed;
+    border-radius: .85rem;
+    background: #fff;
+
+    h2 { font-size: 1.16rem; font-weight: 700; margin-bottom: .55rem; }
+    .btn { border-radius: .5rem; }
+}
+.busiimu-meta-fields { display: grid; gap: .4rem; max-width: 26rem; }
+.busiimu-meta-fields label { margin-top: .5rem; font-weight: 650; }
+.busiimu-meta-fields input { padding: .55rem .65rem; border: 1px solid #c7d7e5; border-radius: .45rem; }
+.busiimu-meta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.busiimu-meta-details { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1rem; margin: 1rem 0; }
+.busiimu-meta-details dd { margin: 0; overflow-wrap: anywhere; }

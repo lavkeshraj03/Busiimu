@@ -291,6 +291,18 @@ async function main() {
     }), true);
     await nila.getByRole("button", { name: "Cancel", exact: true }).click();
     await nila.getByRole("heading", { name: "Review operation", exact: true }).waitFor({ state: "hidden" });
+    await rail.getByRole("button", { name: "CRM", exact: true }).click();
+    await page.locator(".o_menu_sections").getByRole("button", { name: "Configuration", exact: true }).click();
+    await page.getByText("Meta Lead Ads", { exact: true }).click();
+    const meta = page.locator(".busiimu-meta-leads");
+    await meta.getByRole("heading", { name: "Meta Lead Ads", exact: true }).waitFor();
+    await meta.getByLabel("App ID", { exact: true }).fill("invalid");
+    await meta.getByLabel("App Secret", { exact: true }).fill("not-a-real-secret");
+    await meta.getByLabel("Page access token", { exact: true }).fill("fake-token");
+    await meta.getByRole("button", { name: "Connect Page", exact: true }).click();
+    await meta.getByRole("alert").getByText("Enter a Meta App ID, App Secret, and Page access token.").waitFor();
+    assert.equal(await meta.getByLabel("App Secret", { exact: true }).inputValue(), "");
+    assert.equal(await meta.getByLabel("Page access token", { exact: true }).inputValue(), "");
     await page.goto(`${origin}/busiimu/ask-busiimu`);
     const analyst = page.locator(".busiimu-analyst");
     await analyst.getByRole("heading", { name: "Ask Busiimu", exact: true }).waitFor();

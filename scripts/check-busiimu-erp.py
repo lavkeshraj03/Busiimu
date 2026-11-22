@@ -148,6 +148,12 @@ def main():
             "db": "busiimu", "login": staff_login, "password": staff_password,
         }, browser=staff)
         staff_csrf = re.search(r'csrf_token:\s*"([^"]+)"', read("/busiimu", browser=staff).decode())[1]
+        try:
+            read("/busiimu/meta-leads/status", browser=staff)
+        except urllib.error.HTTPError as error:
+            assert error.code == 403
+        else:
+            raise AssertionError("A user without CRM manager access read the Meta connection status")
         nila_post("command", {"command": "Show posted invoices"}, 403, staff, staff_csrf)
         nila_post("command", {"command": "Create a CRM lead named Restricted"}, 403, staff, staff_csrf)
     finally:

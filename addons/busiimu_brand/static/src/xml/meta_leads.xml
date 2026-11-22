@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="busiimu_brand.MetaLeadAds">
+        <main class="o_action busiimu-meta-leads">
+            <div class="busiimu-meta-leads-inner">
+                <header class="busiimu-meta-leads-heading">
+                    <img src="/busiimu_brand/static/img/apps/crm.svg" width="52" height="52" alt=""/>
+                    <div>
+                        <h1>Meta Lead Ads</h1>
+                        <p t-if="state.info" t-esc="state.info.company"/>
+                    </div>
+                </header>
+                <p t-if="state.error" class="alert alert-warning" role="alert" t-esc="state.error"/>
+                <p t-if="state.notice" class="alert alert-success" role="status" t-esc="state.notice"/>
+                <section t-if="state.info?.connected and !state.edit" class="busiimu-meta-panel" aria-label="Connected Page">
+                    <h2 t-esc="state.info.page"/>
+                    <dl class="busiimu-meta-details">
+                        <dt>Status</dt><dd t-esc="connectionStatus"/>
+                        <dt>Last sync</dt><dd t-esc="lastSync"/>
+                        <dt>Last import</dt><dd t-esc="state.info.last_count"/>
+                    </dl>
+                    <div class="busiimu-meta-actions">
+                        <button class="btn btn-primary" t-on-click="viewLeads">View imported leads</button>
+                        <button class="btn btn-outline-secondary" t-on-click="() => this.send('sync', {})" t-att-disabled="state.pending">Sync now</button>
+                        <button class="btn btn-link" t-on-click="() => this.send('status')" t-att-disabled="state.pending">Refresh status</button>
+                        <button class="btn btn-link" t-on-click="() => state.edit = true" t-att-disabled="state.pending">Reconnect</button>
+                        <button class="btn btn-link text-danger" t-on-click="() => this.send('disconnect', {})" t-att-disabled="state.pending">Disconnect</button>
+                    </div>
+                </section>
+                <form t-elif="state.info" class="busiimu-meta-panel" t-on-submit.prevent="connect" autocomplete="off">
+                    <h2>Connect a Facebook Page</h2>
+                    <p>Enter credentials from the same Meta App. New form submissions sync into CRM automatically.</p>
+                    <div class="busiimu-meta-fields">
+                        <label for="meta-app-id">App ID</label>
+                        <input id="meta-app-id" class="form-control" name="app_id" inputmode="numeric" maxlength="32" required="required"
+                               t-att-value="state.info.app_id"/>
+                        <label for="meta-app-secret">App Secret</label>
+                        <input id="meta-app-secret" class="form-control" name="app_secret" type="password" autocomplete="new-password" maxlength="32" required="required"/>
+                        <label for="meta-page-token">Page access token</label>
+                        <input id="meta-page-token" class="form-control" name="page_token" type="password" autocomplete="new-password" maxlength="4096" required="required"/>
+                        <p class="text-muted mb-0">
+                            Use the token for the Page that owns the lead forms.
+                            <a href="https://developers.facebook.com/documentation/facebook-login/guides/access-tokens/get-long-lived#get-a-long-lived-page-access-token"
+                               target="_blank" rel="noopener noreferrer">Get a Page token</a>
+                        </p>
+                    </div>
+                    <div class="busiimu-meta-actions mt-3">
+                        <button type="submit" class="btn btn-primary" t-att-disabled="state.pending">Connect Page</button>
+                        <button t-if="state.edit" type="button" class="btn btn-outline-secondary" t-on-click="() => state.edit = false">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </t>
+</templates>
